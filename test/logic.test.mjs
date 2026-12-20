@@ -168,3 +168,15 @@ test("арт навыков: путь из папки мира, без папк�
   assert.equal(doc.querySelectorAll(".disco-skill.has-art").length, 24);
   assert.ok(doc.querySelector(".disco-skill[data-skill=logic]").getAttribute("style").includes('url("disco-skills/logic.webp")'));
 });
+
+test("data/pregens.json совпадает с компендием и годится для создания актёров", async () => {
+  const { PREGENS } = await import("../tools/pregens-data.mjs");
+  const data = JSON.parse(readFileSync(new URL("data/pregens.json", ROOT), "utf8"));
+  assert.equal(data.length, PREGENS.length);
+  for (const d of data) {
+    assert.equal(d._id, undefined);
+    assert.equal(d.type, "disco.cop");
+    assert.deepEqual(d.items, []);
+    assert.ok(d.flags.disco.pregen);
+  }
+});

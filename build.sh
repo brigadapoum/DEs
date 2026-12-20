@@ -7,5 +7,5 @@ grep -q "dist/disco-$V.zip" module.json || { echo "download в module.json не 
 mkdir -p dist  # старые архивы не удаляем: пока GitHub кэширует старый манифест, он должен находить свой архив
 rm -f "dist/disco-$V.zip"
 rm -f packs/*/LOCK
-zip -qr "dist/disco-$V.zip" module.json scripts templates styles fonts lang art packs README.md -x "packs/*/LOCK"
+zip -qr "dist/disco-$V.zip" module.json scripts templates styles fonts lang art packs data README.md -x "packs/*/LOCK"
 echo "dist/disco-$V.zip"

@@ -1,0 +1,842 @@
+[
+  {
+    "name": "Мариса",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/01-marisa.webp",
+    "system": {
+      "abilities": {
+        "int": 3,
+        "psy": 3,
+        "fys": 3,
+        "mot": 3
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "composure",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Безупречный коп",
+      "quote": "Идеально отглаженный мундир и самообладание, подавляющее людей вокруг. Эталонная серая мышь, идеальная сотрудница РГМ.",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Мариса",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/01-marisa.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 100,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "01"
+      }
+    }
+  },
+  {
+    "name": "Диего",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/02-diego.webp",
+    "system": {
+      "abilities": {
+        "int": 3,
+        "psy": 4,
+        "fys": 2,
+        "mot": 3
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "drama",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Пляжный коп",
+      "quote": "Йоу. Этому району нужно больше солнца. Ты принес его в отражении своих черных очков.",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Диего",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/02-diego.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 200,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "02"
+      }
+    }
+  },
+  {
+    "name": "Гастон",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/03-gaston.webp",
+    "system": {
+      "abilities": {
+        "int": 1,
+        "psy": 3,
+        "fys": 4,
+        "mot": 4
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "physicalInstrument",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Суперкоп",
+      "quote": "Координация, мощь, непроходимая тупость. Ты ввязываешься в неприятности, потому что ты суперкоп — все должны это понять.",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Гастон",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/03-gaston.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 300,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "03"
+      }
+    }
+  },
+  {
+    "name": "Вал",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/04-val.webp",
+    "system": {
+      "abilities": {
+        "int": 5,
+        "psy": 4,
+        "fys": 2,
+        "mot": 1
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "visualCalculus",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Винтаж-коп",
+      "quote": "Дореволюционное, манерное, стильное. Нет, ты не старомодна — ты вневременная икона РГМ.",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Вал",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/04-val.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 400,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "04"
+      }
+    }
+  },
+  {
+    "name": "Реми",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/05-remi.webp",
+    "system": {
+      "abilities": {
+        "int": 3,
+        "psy": 5,
+        "fys": 2,
+        "mot": 2
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "espritDeCorps",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Передающий дела коп",
+      "quote": "Три недели — и все, прощай, РГМ, здравствуй, старость.",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Реми",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/05-remi.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 500,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "05"
+      }
+    }
+  },
+  {
+    "name": "Лааз",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/06-laaz.webp",
+    "system": {
+      "abilities": {
+        "int": 2,
+        "psy": 2,
+        "fys": 6,
+        "mot": 2
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "halfLight",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Сумеречный коп",
+      "quote": "Ты играешь с людьми в тревожные игры. Часто им это не нравится. Для РГМ ты — находка!",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Лааз",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/06-laaz.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 600,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "06"
+      }
+    }
+  },
+  {
+    "name": "Хлоя",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/07-chloe.webp",
+    "system": {
+      "abilities": {
+        "int": 6,
+        "psy": 2,
+        "fys": 3,
+        "mot": 1
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "encyclopedia",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Архивный коп",
+      "quote": "Угрожающе поправляя очки на переносице, ты мстительно утаскиваешь недоумков в бездонные недра пыльных хранилищ. Королева пыли. Повелительница тишины. Муза знаний.",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Хлоя",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/07-chloe.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 700,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "07"
+      }
+    }
+  },
+  {
+    "name": "Ноэль",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/08-noel.webp",
+    "system": {
+      "abilities": {
+        "int": 4,
+        "psy": 2,
+        "fys": 3,
+        "mot": 3
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "conceptualization",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Арт-коп",
+      "quote": "Концептуализация восприятия рутинного бытия внушает воспринимающему грусть и созерцание. Всё не то, чем кажется. Сейчас ты это им объяснишь.",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Ноэль",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/08-noel.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 800,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "08"
+      }
+    }
+  },
+  {
+    "name": "Бруно",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/09-bruno.webp",
+    "system": {
+      "abilities": {
+        "int": 2,
+        "psy": 4,
+        "fys": 4,
+        "mot": 2
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "electrochemistry",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Помятый коп",
+      "quote": "Что вчера было-то? Это бухло..? Сигаретки не найдется? Где у вас уборная? Боже, ну и рожа! А, это моя...",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Бруно",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/09-bruno.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 900,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "09"
+      }
+    }
+  },
+  {
+    "name": "Жанна",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/10-jeanne.webp",
+    "system": {
+      "abilities": {
+        "int": 4,
+        "psy": 2,
+        "fys": 2,
+        "mot": 4
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "interfacing",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Технокоп",
+      "quote": "Тыц-тыц. Пиу-пиу. Бип-бип. Музыка нечеловеческих объектов приятнее, чем бесконечное людское нытье.",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Жанна",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/10-jeanne.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 1000,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "10"
+      }
+    }
+  },
+  {
+    "name": "Джен",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/11-jen.webp",
+    "system": {
+      "abilities": {
+        "int": 2,
+        "psy": 4,
+        "fys": 3,
+        "mot": 3
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "shivers",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Бомбер-коп",
+      "quote": "Плоть от плоти города. Неясно, как тебя вообще занесло в РГМ. Твои шнурованные ботинки привыкли хрустеть по битому стеклу.",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Джен",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/11-jen.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 1100,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "11"
+      }
+    }
+  },
+  {
+    "name": "Стебан",
+    "type": "disco.cop",
+    "img": "modules/disco/art/portraits/12-steban.webp",
+    "system": {
+      "abilities": {
+        "int": 4,
+        "psy": 4,
+        "fys": 2,
+        "mot": 2
+      },
+      "skills": {
+        "logic": 0,
+        "encyclopedia": 0,
+        "rhetoric": 0,
+        "drama": 0,
+        "conceptualization": 0,
+        "visualCalculus": 0,
+        "volition": 0,
+        "inlandEmpire": 0,
+        "empathy": 0,
+        "authority": 0,
+        "espritDeCorps": 0,
+        "suggestion": 0,
+        "endurance": 0,
+        "painThreshold": 0,
+        "physicalInstrument": 0,
+        "electrochemistry": 0,
+        "shivers": 0,
+        "halfLight": 0,
+        "handEyeCoordination": 0,
+        "perception": 0,
+        "reactionSpeed": 0,
+        "savoirFaire": 0,
+        "interfacing": 0,
+        "composure": 0
+      },
+      "signature": "empathy",
+      "health": {
+        "value": null
+      },
+      "morale": {
+        "value": null
+      },
+      "archetype": "Уютный коп",
+      "quote": "Ты котик. Уютный свитер, приятный баритон и элегантный желтый блокнот.",
+      "notes": "",
+      "state": "",
+      "props": {}
+    },
+    "prototypeToken": {
+      "name": "Стебан",
+      "actorLink": true,
+      "disposition": 1,
+      "texture": {
+        "src": "modules/disco/art/portraits/12-steban.webp"
+      }
+    },
+    "items": [],
+    "effects": [],
+    "sort": 1200,
+    "ownership": {
+      "default": 0
+    },
+    "flags": {
+      "disco": {
+        "pregen": "12"
+      }
+    }
+  }
+]

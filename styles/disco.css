@@ -756,3 +756,11 @@
     #0f0d0b;
 }
 .disco-skill.has-art::before { display: none; }
+
+/* Кнопка «Прегены Disco» в списке актёров и окно выбора */
+button.disco-pregens-btn { flex: 1 1 100%; }
+.disco-pregen-list { gap: 4px; max-height: 70vh; overflow-y: auto; }
+.disco-pregen-list .disco-pregen-row { display: flex; align-items: center; gap: 8px; justify-content: flex-start; }
+.disco-pregen-list img { width: 32px; height: 40px; object-fit: cover; border: 1px solid #3a332a; }
+.disco-pregen-list span { color: var(--d-muted); font-size: 12px; }
+.disco-pregen-list .is-has { opacity: 0.5; }

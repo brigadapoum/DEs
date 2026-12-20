@@ -96,7 +96,7 @@ Hooks.once("init", async () => {
   ]);
 
   // Для макросов: game.modules.get("disco").api.rollSkill(actor, "logic")
-  game.modules.get(MODULE_ID).api = { rollSkill, rollPassive, skillVoice };
+  game.modules.get(MODULE_ID).api = { rollSkill, rollPassive, skillVoice, createPregens };
   console.log(`${MODULE_ID} | лист копа подключён`);
 });
 
@@ -119,4 +119,65 @@ Hooks.on("preCreateItem", (item, data) => {
   if (data.img) return;
   if (item.type === THOUGHT_TYPE) item.updateSource({ img: "icons/svg/daze.svg" });
   else if (item.type === GEAR_TYPE) item.updateSource({ img: "icons/svg/item-bag.svg" });
+});
+
+// ── Прегены без компендия: кнопка мастера в списке актёров ──────────────────
+
+const PREGEN_FOLDER = "Прегены Disco";
+
+async function pregenFolder() {
+  const found = game.folders.find((f) => f.type === "Actor" && f.name === PREGEN_FOLDER);
+  if (found) return found;
+  return Folder.create({ name: PREGEN_FOLDER, type: "Actor", color: "#d9a63a" });
+}
+
+/** Окно с галочками по 12 прегенам → чистые копы в папке «Прегены Disco». Уже созданных не дублирует. */
+export async function createPregens() {
+  if (!game.user.isGM) return;
+  let docs;
+  try {
+    const res = await fetch(foundry.utils.getRoute(`modules/${MODULE_ID}/data/pregens.json`));
+    docs = await res.json();
+  } catch (err) {
+    console.error(`${MODULE_ID} | не прочитал data/pregens.json`, err);
+    return ui.notifications.error("Disco: не удалось прочитать список прегенов.");
+  }
+  const exists = (d) => game.actors.some((a) => a.getFlag(MODULE_ID, "pregen") === d.flags.disco.pregen);
+  const rows = docs.map((d, i) => {
+    const has = exists(d);
+    return `<label class="disco-inline disco-pregen-row${has ? " is-has" : ""}">
+      <input type="checkbox" name="p${i}" ${has ? "disabled" : "checked"}>
+      <img src="${d.img}" alt=""><b>${d.name}</b><span>${d.system.archetype}${has ? " — уже в мире" : ""}</span></label>`;
+  }).join("");
+  const picked = await foundry.applications.api.DialogV2.wait({
+    window: { title: "Прегены Disco", icon: "fa-solid fa-user-secret" },
+    classes: ["disco", "disco-dialog"],
+    content: `<div class="disco-roll-dialog disco-pregen-list">${rows}</div>`,
+    rejectClose: false,
+    buttons: [
+      { action: "ok", label: "Создать отмеченных", icon: "fa-solid fa-user-plus", default: true,
+        callback: (event, button) => docs.filter((d, i) => button.form.elements[`p${i}`]?.checked) },
+      { action: "cancel", label: "Отмена" },
+    ],
+  });
+  if (!Array.isArray(picked) || !picked.length) return;
+  const folder = await pregenFolder();
+  const created = await Actor.implementation.createDocuments(
+    picked.map((d) => ({ ...foundry.utils.deepClone(d), folder: folder?.id ?? null })),
+  );
+  ui.notifications.info(`Disco: созданы прегены — ${created.map((a) => a.name).join(", ")}.`);
+}
+
+Hooks.on("renderActorDirectory", (app, html) => {
+  if (!game.user.isGM) return;
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  if (!root || root.querySelector(".disco-pregens-btn")) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "disco-pregens-btn";
+  btn.innerHTML = `<i class="fa-solid fa-user-secret"></i> Прегены Disco`;
+  btn.addEventListener("click", () => createPregens());
+  const actions = root.querySelector(".header-actions") ?? root.querySelector(".directory-header");
+  if (actions) actions.append(btn);
+  else root.prepend(btn);
 });

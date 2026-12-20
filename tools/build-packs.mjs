@@ -1,4 +1,4 @@
-// Прегены → packs-src/pregens/*.json → packs/pregens (LevelDB для Foundry 13). node tools/build-packs.mjs
+// Прегены → packs-src/pregens/*.json → packs/pregens (LevelDB для Foundry 13) и data/pregens.json. node tools/build-packs.mjs
 import fs from "node:fs";
 import path from "node:path";
 import { compilePack } from "@foundryvtt/foundryvtt-cli";
@@ -14,4 +14,13 @@ for (const p of PREGENS) {
 }
 fs.rmSync(dest, { recursive: true, force: true });
 await compilePack(src, dest);
+fs.rmSync(path.join(dest, "LOCK"), { force: true });
+// Те же прегены без компендия — для кнопки «Прегены Disco» в списке актёров.
+fs.mkdirSync(path.join(root, "data"), { recursive: true });
+const plain = PREGENS.map((p) => {
+  const { _id, _key, folder, ...doc } = pregenDoc(p);
+  doc.flags = { disco: { pregen: p.n } };
+  return doc;
+});
+fs.writeFileSync(path.join(root, "data", "pregens.json"), JSON.stringify(plain, null, 2));
 console.log(`packs/pregens: ${PREGENS.length}`);
