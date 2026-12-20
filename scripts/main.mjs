@@ -48,9 +48,15 @@ Hooks.once("init", async () => {
   class GearData extends foundry.abstract.TypeDataModel {
     static defineSchema() {
       return {
+        // keep — памятная вещь или оружие (бонусы, пока при себе); consumable — расходник (употребить → бонус на сцену)
+        kind: new f.StringField({ required: true, initial: "keep", choices: ["keep", "consumable"] }),
         active: new f.BooleanField({ initial: true }),
         bonus: text(),
         damage: new f.NumberField({ required: true, integer: true, min: 0, max: 3, initial: 0 }),
+        effect: text(),
+        cost: text(),
+        quantity: new f.NumberField({ required: true, integer: true, min: 0, initial: 1 }),
+        inEffect: new f.BooleanField({ initial: false }),
         text: text(),
         props: new f.ObjectField({ required: false, initial: {} }),
       };

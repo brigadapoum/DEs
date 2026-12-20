@@ -1,6 +1,7 @@
 // Лист копа и лист вещи/мысли. Base — HandlebarsApplicationMixin(ActorSheetV2 / ItemSheetV2).
 import {
   MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, buildCopContext, computeCop, trackClick, parseBonuses, esc,
+  costAlternatives, applyCost, signed,
 } from "./logic.mjs";
 import { itemsOf, rollSkill, rollPassive, skillVoice, artFolder } from "./roll.mjs";
 
@@ -29,6 +30,8 @@ export function makeCopSheet(Base) {
         toggleItem: DiscoCopSheet.#onToggleItem,
         editPortrait: DiscoCopSheet.#onEditPortrait,
         pickGear: DiscoCopSheet.#onPickGear,
+        useItem: DiscoCopSheet.#onUseItem,
+        endScene: DiscoCopSheet.#onEndScene,
       },
     };
 
@@ -143,12 +146,13 @@ export function makeCopSheet(Base) {
       return item.update({ "system.status": item.system.status === "done" ? "research" : "done" });
     }
 
-    /** Предметы дела из списка модуля (data/gear.json): галочки → вещи на листе. */
-    static async #onPickGear() {
+    /** Списки модуля (data/gear.json — предметы дела, data/consumables.json — расходники): галочки → вещи на листе. */
+    static async #onPickGear(event, target) {
       if (!this.isEditable) return;
+      const consumables = target?.dataset?.list === "consumables";
       let list;
       try {
-        list = await (await fetch(foundry.utils.getRoute(`modules/${MODULE_ID}/data/gear.json`))).json();
+        list = await (await fetch(foundry.utils.getRoute(`modules/${MODULE_ID}/data/${consumables ? "consumables" : "gear"}.json`))).json();
       } catch (err) {
         console.error("disco | не прочитал data/gear.json", err);
         return ui.notifications.error("Disco: не удалось прочитать список предметов.");
@@ -156,11 +160,15 @@ export function makeCopSheet(Base) {
       const has = new Set(this.actor.items.map((i) => i.name));
       const rows = list.map((g, i) => `<label class="disco-inline disco-pregen-row${has.has(g.name) ? " is-has" : ""}">
         <input type="checkbox" name="g${i}" ${has.has(g.name) ? "disabled" : ""}>
-        <b>${esc(g.name)}</b><span>${esc(g.system.bonus || (g.system.damage ? `урон ${g.system.damage}` : ""))}${has.has(g.name) ? " — уже есть" : ""}</span></label>`).join("");
+        <b>${esc(g.name)}</b><span>${esc(consumables
+          ? [g.system.effect && `${g.system.effect} на сцену`, g.system.cost].filter(Boolean).join("; ")
+          : g.system.bonus || (g.system.damage ? `урон ${g.system.damage}` : ""))}${has.has(g.name) ? " — уже есть" : ""}</span></label>`).join("");
       const picked = await foundry.applications.api.DialogV2.wait({
-        window: { title: "Предметы дела", icon: "fa-solid fa-list" },
+        window: { title: consumables ? "Расходники" : "Предметы дела", icon: `fa-solid ${consumables ? "fa-wine-bottle" : "fa-list"}` },
         classes: ["disco", "disco-dialog"],
-        content: `<div class="disco-roll-dialog disco-pregen-list"><p class="disco-small">Обычно игрок берёт 1–2 вещи.</p>${rows}</div>`,
+        content: `<div class="disco-roll-dialog disco-pregen-list"><p class="disco-small">${consumables
+          ? "Каждый — одна порция. Количество меняется на листе вещи."
+          : "Обычно игрок берёт 1–2 вещи."}</p>${rows}</div>`,
         rejectClose: false,
         buttons: [
           { action: "ok", label: "Взять", icon: "fa-solid fa-briefcase", default: true,
@@ -175,6 +183,48 @@ export function makeCopSheet(Base) {
         console.error("disco | не удалось выдать предметы", err);
         ui.notifications.error(`Disco: не удалось выдать предметы — ${err?.message ?? err}`, { permanent: true });
       }
+    }
+
+    /** Употребить расходник: цена сразу (Здоровье/Мораль), бонус — до конца сцены, порция −1, строка в чат. */
+    static async #onUseItem(event, target) {
+      const item = this.actor.items.get(target.dataset.itemId);
+      if (!item || !this.isEditable) return;
+      const s = item.system;
+      if ((s.quantity ?? 0) <= 0) return ui.notifications.warn(`Disco: «${item.name}» кончилось.`);
+      const alts = costAlternatives(s.cost);
+      let cost = alts[0] ?? "";
+      if (alts.length > 1) {
+        cost = await foundry.applications.api.DialogV2.wait({
+          window: { title: item.name, icon: "fa-solid fa-hand-holding-droplet" },
+          classes: ["disco", "disco-dialog"],
+          content: `<p>Что даёт «${esc(item.name)}»?</p>`,
+          rejectClose: false,
+          buttons: alts.map((a, i) => ({ action: `a${i}`, label: a, default: i === 0, callback: () => a })),
+        });
+        if (typeof cost !== "string") return;
+      }
+      const before = computeCop(this.actor.system, itemsOf(this.actor));
+      const r = applyCost(before, cost);
+      await item.update({ "system.quantity": s.quantity - 1, "system.inEffect": !!s.effect });
+      await this.actor.update({ "system.health.value": r.health, "system.morale.value": r.morale });
+      const parts = [];
+      if (s.effect) parts.push(`${esc(s.effect)} до конца сцены`);
+      if (r.healthDelta) parts.push(`Здоровье ${signed(r.healthDelta)} (${r.health})`);
+      if (r.moraleDelta) parts.push(`Мораль ${signed(r.moraleDelta)} (${r.morale})`);
+      return ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+        content: `<div class="disco-voice" style="--ab:#d9a63a"><span class="disco-voice-skill">${esc(this.actor.name)}</span><span class="disco-voice-dash"> — </span><span class="disco-voice-text">${esc(item.name)}${parts.length ? `: ${parts.join(", ")}` : ""}.</span></div>`,
+        flags: { disco: { use: { item: item.name } } },
+      });
+    }
+
+    /** Конец сцены: бонусы всех расходников копа снимаются. */
+    static async #onEndScene() {
+      if (!this.isEditable) return;
+      const updates = this.actor.items
+        .filter((i) => i.type === GEAR_TYPE && i.system.inEffect)
+        .map((i) => ({ _id: i.id, "system.inEffect": false }));
+      if (updates.length) await this.actor.updateEmbeddedDocuments("Item", updates);
     }
 
     static #onEditPortrait() {
@@ -195,7 +245,10 @@ export function buildItemContext(item) {
     kindClass: thought ? "is-thought" : "is-gear",
     researching: s.status !== "done",
     textPlaceholder: thought ? "О чём эта мысль, откуда взялась" : "Как выглядит, откуда взялась",
+    isConsumable: !thought && s.kind === "consumable",
     bonusUnknown: parseBonuses(s.bonus).unknown,
+    effectUnknown: thought ? [] : parseBonuses(s.effect).unknown,
+    costUnknown: thought ? [] : costAlternatives(s.cost).flatMap((c) => parseBonuses(c).unknown),
     researchUnknown: thought ? parseBonuses(s.researchBonus).unknown : [],
   };
 }

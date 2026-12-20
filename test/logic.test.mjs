@@ -195,3 +195,39 @@ test("предметы дела: 12, бонусы распознаются по�
   assert.equal(gear[0].system.damage, 3);
   assert.equal(gear[3].system.damage, 2);
 });
+
+test("расходники: бонус только пока действует, цена сразу, «или» — выбор", async () => {
+  const { costAlternatives, applyCost } = await import("../scripts/logic.mjs");
+  const list = JSON.parse(readFileSync(new URL("data/consumables.json", ROOT), "utf8"));
+  assert.equal(list.length, 8);
+  for (const c of list) {
+    assert.deepEqual(parseBonuses(c.system.effect).unknown, [], c.name);
+    for (const a of costAlternatives(c.system.cost)) assert.deepEqual(parseBonuses(a).unknown, [], c.name);
+  }
+  assert.deepEqual(costAlternatives("Здоровье +1 или Мораль +1"), ["Здоровье +1", "Мораль +1"]);
+  assert.deepEqual(costAlternatives(""), []);
+
+  const sys = { abilities: { int: 3, psy: 3, fys: 3, mot: 3 }, health: { value: 2 }, morale: { value: null } };
+  const alco = { type: GEAR_TYPE, name: "Алкоголь", system: { kind: "consumable", effect: "Физиология +1", cost: "Мораль −1", inEffect: false } };
+  assert.equal(computeCop(sys, [alco]).skills.physicalInstrument.total, 3);
+  assert.equal(computeCop(sys, [{ ...alco, system: { ...alco.system, inEffect: true } }]).skills.physicalInstrument.total, 4);
+
+  const c = computeCop(sys, []);
+  assert.deepEqual(applyCost(c, "Мораль −1"), { health: 2, morale: 2, healthDelta: 0, moraleDelta: -1 });
+  assert.deepEqual(applyCost(c, "Здоровье +3"), { health: 3, morale: 3, healthDelta: 1, moraleDelta: 0 }); // не выше максимума
+  assert.equal(applyCost(computeCop({ ...sys, health: { value: 0 } }, []), "Здоровье −1").health, 0);
+
+  const ctx = buildCopContext({ name: "X", img: "", sys, items: [{ id: "c1", ...alco, system: { ...alco.system, quantity: 2, inEffect: true } }], editable: true });
+  const doc = new JSDOM(tpl("cop.hbs")(ctx)).window.document;
+  assert.ok(doc.querySelector(".disco-row.is-consumable.is-in-effect [data-action=useItem]"));
+  assert.equal(doc.querySelector(".disco-qty").textContent, "×2");
+  assert.ok(doc.querySelector("[data-action=endScene]"));
+});
+
+test("лист расходника рендерится", () => {
+  const html = tpl("item.hbs")(buildItemContext({ type: GEAR_TYPE, name: "Еда", img: "i.svg", system: { kind: "consumable", effect: "", cost: "Здоровье +1 или Мораль +1", quantity: 1, text: "" } }));
+  const doc = new JSDOM(html).window.document;
+  assert.ok(doc.querySelector("input[name='system.cost']"));
+  assert.ok(!doc.querySelector("input[name='system.bonus']"));
+  assert.equal(doc.querySelectorAll(".disco-warn").length, 0);
+});

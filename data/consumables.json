@@ -1,0 +1,186 @@
+[
+  {
+    "name": "Алкоголь",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 100,
+    "system": {
+      "kind": "consumable",
+      "active": true,
+      "bonus": "",
+      "damage": 0,
+      "effect": "Физиология +1",
+      "cost": "Мораль −1",
+      "quantity": 1,
+      "inEffect": false,
+      "text": "",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "consumable": 1
+      }
+    }
+  },
+  {
+    "name": "Сигареты",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 200,
+    "system": {
+      "kind": "consumable",
+      "active": true,
+      "bonus": "",
+      "damage": 0,
+      "effect": "Интеллект +1",
+      "cost": "Здоровье −1",
+      "quantity": 1,
+      "inEffect": false,
+      "text": "",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "consumable": 2
+      }
+    }
+  },
+  {
+    "name": "Пирролидон",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 300,
+    "system": {
+      "kind": "consumable",
+      "active": true,
+      "bonus": "",
+      "damage": 0,
+      "effect": "Психика +1",
+      "cost": "Здоровье −1",
+      "quantity": 1,
+      "inEffect": false,
+      "text": "Даёт галлюцинации.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "consumable": 3
+      }
+    }
+  },
+  {
+    "name": "Амфетамины",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 400,
+    "system": {
+      "kind": "consumable",
+      "active": true,
+      "bonus": "",
+      "damage": 0,
+      "effect": "Моторика +1",
+      "cost": "Мораль −1",
+      "quantity": 1,
+      "inEffect": false,
+      "text": "",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "consumable": 4
+      }
+    }
+  },
+  {
+    "name": "Нозафед",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 500,
+    "system": {
+      "kind": "consumable",
+      "active": true,
+      "bonus": "",
+      "damage": 0,
+      "effect": "",
+      "cost": "Здоровье +1",
+      "quantity": 1,
+      "inEffect": false,
+      "text": "",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "consumable": 5
+      }
+    }
+  },
+  {
+    "name": "Магний",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 600,
+    "system": {
+      "kind": "consumable",
+      "active": true,
+      "bonus": "",
+      "damage": 0,
+      "effect": "",
+      "cost": "Мораль +1",
+      "quantity": 1,
+      "inEffect": false,
+      "text": "",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "consumable": 6
+      }
+    }
+  },
+  {
+    "name": "Друамин",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 700,
+    "system": {
+      "kind": "consumable",
+      "active": true,
+      "bonus": "",
+      "damage": 0,
+      "effect": "",
+      "cost": "Здоровье +3",
+      "quantity": 1,
+      "inEffect": false,
+      "text": "",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "consumable": 7
+      }
+    }
+  },
+  {
+    "name": "Еда",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 800,
+    "system": {
+      "kind": "consumable",
+      "active": true,
+      "bonus": "",
+      "damage": 0,
+      "effect": "",
+      "cost": "Здоровье +1 или Мораль +1",
+      "quantity": 1,
+      "inEffect": false,
+      "text": "",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "consumable": 8
+      }
+    }
+  }
+]

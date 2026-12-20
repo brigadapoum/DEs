@@ -5,9 +5,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 100,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "",
       "damage": 3,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -23,9 +28,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 200,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "Самообладание +1, Авторитет −1",
       "damage": 0,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -41,9 +51,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 300,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "Эквилибристика +1, Визуальный анализ −1",
       "damage": 0,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -59,9 +74,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 400,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "",
       "damage": 2,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -77,9 +97,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 500,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "Трепет +1, Сумрак −1",
       "damage": 0,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -95,9 +120,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 600,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "Техника +1, Эмпатия −1",
       "damage": 0,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -113,9 +143,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 700,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "Сила воли +1, Авторитет −1",
       "damage": 0,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -131,9 +166,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 800,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "Электрохимия +1, Полицейская волна −1",
       "damage": 0,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -149,9 +189,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 900,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "Энциклопедия +1, Болевой порог −1",
       "damage": 0,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -167,9 +212,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 1000,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "Авторитет +1, Скорость реакции −1",
       "damage": 0,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -185,9 +235,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 1100,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "Внушение +1, Концептуализация −1",
       "damage": 0,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },
@@ -203,9 +258,14 @@
     "img": "icons/svg/item-bag.svg",
     "sort": 1200,
     "system": {
+      "kind": "keep",
       "active": true,
       "bonus": "Внутренняя империя +1, Эквилибристика −1",
       "damage": 0,
+      "effect": "",
+      "cost": "",
+      "quantity": 1,
+      "inEffect": false,
       "text": "Предмет дела.",
       "props": {}
     },

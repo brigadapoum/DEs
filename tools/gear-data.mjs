@@ -21,6 +21,6 @@ export const gearDoc = (g, i) => ({
   type: GEAR_TYPE,
   img: "icons/svg/item-bag.svg",
   sort: (i + 1) * 100,
-  system: { active: true, bonus: g.bonus, damage: g.damage ?? 0, text: "Предмет дела.", props: {} },
+  system: { kind: "keep", active: true, bonus: g.bonus, damage: g.damage ?? 0, effect: "", cost: "", quantity: 1, inEffect: false, text: "Предмет дела.", props: {} },
   flags: { disco: { gear: i + 1 } },
 });

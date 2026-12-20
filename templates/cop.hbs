@@ -61,18 +61,30 @@
       <section class="disco-panel disco-gear">
         <h3>Снаряжение
           {{#if editable}}<span class="disco-h3-actions">
-            <button type="button" class="disco-add" data-action="pickGear" title="Предметы дела — выбрать из списка"><i class="fa-solid fa-list"></i></button>
+            {{#if anyInEffect}}<button type="button" class="disco-add" data-action="endScene" title="Конец сцены: снять бонусы расходников"><i class="fa-solid fa-hourglass-end"></i></button>{{/if}}
+            <button type="button" class="disco-add" data-action="pickGear" data-list="gear" title="Предметы дела — выбрать из списка"><i class="fa-solid fa-list"></i></button>
+            <button type="button" class="disco-add" data-action="pickGear" data-list="consumables" title="Расходники — выбрать из списка"><i class="fa-solid fa-wine-bottle"></i></button>
             <button type="button" class="disco-add" data-action="createItem" data-kind="gear" title="Новая вещь"><i class="fa-solid fa-plus"></i></button>
           </span>{{/if}}
         </h3>
         {{#if hasGear}}
         <ul class="disco-list">
           {{#each gear}}
+          {{#if consumable}}
+          <li class="disco-row is-consumable{{#if empty}} is-off{{/if}}{{#if inEffect}} is-in-effect{{/if}}" data-item-id="{{id}}">
+            <button type="button" class="disco-check disco-use" data-action="useItem" data-item-id="{{id}}" title="{{#if empty}}Кончилось{{else}}Употребить{{/if}}">
+              <i class="fa-solid fa-hand-holding-droplet"></i>
+            </button>
+            <a class="disco-row-name" data-action="openItem" data-item-id="{{id}}">{{name}}</a>
+            <span class="disco-qty">×{{quantity}}</span>
+            {{#if inEffect}}<span class="disco-effect-badge" title="Бонус действует до конца сцены">действует</span>{{/if}}
+          {{else}}
           <li class="disco-row{{#unless active}} is-off{{/unless}}" data-item-id="{{id}}">
             <button type="button" class="disco-check" data-action="toggleItem" data-item-id="{{id}}" title="{{#if active}}При себе: бонусы действуют{{else}}Не при себе: бонусы не действуют{{/if}}">
               <i class="fa-{{#if active}}solid fa-square-check{{else}}regular fa-square{{/if}}"></i>
             </button>
             <a class="disco-row-name" data-action="openItem" data-item-id="{{id}}">{{name}}</a>
+          {{/if}}
             <span class="disco-row-bonus">{{bonusText}}{{#if damage}} · урон {{damage}}{{/if}}</span>
             {{#if ../editable}}<button type="button" class="disco-del" data-action="deleteItem" data-item-id="{{id}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}
           </li>

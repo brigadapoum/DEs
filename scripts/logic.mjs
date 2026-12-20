@@ -110,7 +110,9 @@ export function activeBonusSources(items) {
   for (const it of items ?? []) {
     const s = it.system ?? {};
     if (it.type === GEAR_TYPE) {
-      if (s.active) out.push({ name: it.name, text: s.bonus });
+      if (s.kind === "consumable") {
+        if (s.inEffect) out.push({ name: it.name, text: s.effect });
+      } else if (s.active) out.push({ name: it.name, text: s.bonus });
     } else if (it.type === THOUGHT_TYPE) {
       out.push({ name: it.name, text: s.status === "done" ? s.bonus : s.researchBonus });
     }
@@ -168,6 +170,27 @@ export function computeCop(sys, items) {
     health: { max: healthMax, value: clampInt(sys?.health?.value, 0, 99, healthMax) },
     morale: { max: moraleMax, value: clampInt(sys?.morale?.value, 0, 99, moraleMax) },
   };
+}
+
+// ── Расходники ────────────────────────────────────────────────────────────────
+
+/** «Здоровье +1 или Мораль +1» → ["Здоровье +1", "Мораль +1"]: из чего выбрать при употреблении. */
+export function costAlternatives(text) {
+  return String(text ?? "").split(/\s+или\s+|\s*\/\s*/i).map((t) => t.trim()).filter(Boolean);
+}
+
+/**
+ * Употребить: что станет со Здоровьем и Моралью. c — результат computeCop, cost — выбранная строка цены.
+ * Лечение не поднимает выше максимума, урон не опускает ниже нуля.
+ */
+export function applyCost(c, cost) {
+  let health = c.health.value;
+  let morale = c.morale.value;
+  for (const b of parseBonuses(cost).bonuses) {
+    if (b.kind === "health") health = Math.max(0, Math.min(c.health.max, health + b.value));
+    if (b.kind === "morale") morale = Math.max(0, Math.min(c.morale.max, morale + b.value));
+  }
+  return { health, morale, healthDelta: health - c.health.value, moraleDelta: morale - c.morale.value };
 }
 
 /** Подсказка к навыку: из чего сложено значение. */
@@ -321,7 +344,13 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
         time: s.time ?? "", bonusText: (done ? s.bonus : s.researchBonus) || "",
       });
     } else if (it.type === GEAR_TYPE) {
-      gear.push({ id: it.id, name: it.name, img: it.img, active: !!s.active, bonusText: s.bonus || "", damage: s.damage || 0 });
+      const consumable = s.kind === "consumable";
+      const qty = Number(s.quantity ?? 0);
+      gear.push({
+        id: it.id, name: it.name, img: it.img, active: !!s.active, damage: s.damage || 0,
+        consumable, quantity: qty, empty: consumable && qty <= 0, inEffect: consumable && !!s.inEffect,
+        bonusText: consumable ? [s.effect && `${s.effect} на сцену`, s.cost].filter(Boolean).join("; ") : (s.bonus || ""),
+      });
     }
   }
   return {
@@ -333,6 +362,7 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
     savoirFaire: c.skills.savoirFaire.passive,
     signatureLabel: c.signature ? skillInfo(c.signature).label : "",
     thoughts, gear, hasThoughts: thoughts.length > 0, hasGear: gear.length > 0,
+    anyInEffect: gear.some((g) => g.inEffect),
     abilitySum: ABILITY_KEYS.reduce((t, k) => t + c.abilities[k], 0),
   };
 }

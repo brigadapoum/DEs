@@ -833,3 +833,12 @@ li.chat-message.disco-msg .message-content .dice-roll { display: none; }
 }
 
 .disco-h3-actions { display: flex; gap: 2px; }
+
+/* Расходники */
+.disco-qty { font-family: var(--d-head); font-size: 12px; color: #5f5547; }
+.disco-effect-badge {
+  font-family: var(--d-head); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--d-gold); color: var(--d-ink); padding: 0 5px;
+}
+.disco-row.is-in-effect { box-shadow: inset 3px 0 0 var(--d-gold); padding-left: 6px; }
+.disco button.disco-use { color: #8a5a1c; }
