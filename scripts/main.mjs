@@ -269,6 +269,26 @@ async function fileToDataUrl(file, maxH = 300) {
   return canvas.toDataURL("image/webp", 0.82);
 }
 
+/**
+ * Системное окно выбора файлов, созданное прямо из кода (без окна Foundry, которое может срезать multiple).
+ * directory: true — выбрать папку целиком. Отмена — пустой список.
+ */
+function pickFiles({ directory = false } = {}) {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.multiple = true;
+    if (directory) input.webkitdirectory = true;
+    input.style.display = "none";
+    document.body.append(input);
+    const done = (files) => { input.remove(); resolve(files); };
+    input.addEventListener("change", () => done([...(input.files ?? [])].filter((f) => f.type.startsWith("image/") || /\.(webp|png|jpe?g|gif|avif)$/i.test(f.name))));
+    input.addEventListener("cancel", () => done([]));
+    input.click();
+  });
+}
+
 /** Окно мастера: выбрать 24 картинки навыков с компьютера → они сохраняются в мире и видны всем. */
 export async function uploadSkillArt() {
   if (!game.user.isGM) return;
@@ -277,13 +297,13 @@ export async function uploadSkillArt() {
     window: { title: "Арт навыков", icon: "fa-solid fa-images" },
     classes: ["disco", "disco-dialog"],
     content: `<div class="disco-roll-dialog">
-      <p>Выберите сразу все картинки навыков (Ctrl+A в окне выбора). Имена — как в архиве: <b>logic.webp</b>, <b>encyclopedia.webp</b>… или по-русски: «Логика.webp».</p>
-      <p class="disco-small">Картинки уменьшатся и сохранятся прямо в мире — папка и настройки не нужны. Сейчас в мире: ${have} из 24.</p>
-      <input type="file" name="files" accept="image/*" multiple>
+      <p><b>Выбрать папку</b> — укажите папку <b>disco-skills</b> целиком. <b>Выбрать картинки</b> — выделите все файлы (Ctrl+A).</p>
+      <p class="disco-small">Имена — как в архиве: logic.webp, encyclopedia.webp… или по-русски: «Логика.webp». Картинки уменьшатся и сохранятся прямо в мире, их увидят все. Сейчас в мире: ${have} из 24.</p>
     </div>`,
     rejectClose: false,
     buttons: [
-      { action: "ok", label: "Загрузить", icon: "fa-solid fa-upload", default: true, callback: (e, button) => [...(button.form.elements.files.files ?? [])] },
+      { action: "dir", label: "Выбрать папку", icon: "fa-solid fa-folder-open", default: true, callback: () => pickFiles({ directory: true }) },
+      { action: "files", label: "Выбрать картинки", icon: "fa-solid fa-images", callback: () => pickFiles() },
       ...(have ? [{ action: "clear", label: "Убрать арт из мира", icon: "fa-solid fa-trash" }] : []),
       { action: "cancel", label: "Отмена" },
     ],
@@ -297,6 +317,7 @@ export async function uploadSkillArt() {
   const match = artMapFromFiles(files.map((f) => f.name)); // навык → имя файла
   const data = { ...(game.settings.get(MODULE_ID, "skillArtData") ?? {}) };
   let ok = 0;
+  ui.notifications.info(`Disco: обрабатываю картинки (${Object.keys(match).length})…`);
   for (const [key, name] of Object.entries(match)) {
     try { data[key] = await fileToDataUrl(byName.get(name)); ok++; }
     catch (err) { console.warn(`${MODULE_ID} | не прочитал ${name}`, err); }
