@@ -13,6 +13,7 @@
     "@fontsource/oswald": "^5.3.1",
     "@fontsource/pt-serif": "^5.3.1",
     "@fortawesome/fontawesome-free": "^7.3.1",
+    "@foundryvtt/foundryvtt-cli": "^1.1.0",
     "handlebars": "^4.7.10",
     "jsdom": "^31.3.0"
   },

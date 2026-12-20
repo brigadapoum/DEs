@@ -282,7 +282,13 @@ export function voiceCardHtml({ skillKey, text, actorName }) {
 // ── Контекст листа ────────────────────────────────────────────────────────────
 
 /** Всё, что нужно шаблону листа копа. Чистая функция: на вход — данные, на выход — объект для Handlebars. */
-export function buildCopContext({ name, img, sys, items, editMode, editable }) {
+/** Путь к арту навыка в папке мира: <папка>/<ключ навыка>.webp. Пустая папка — без арта. */
+export function skillArtPath(folder, key) {
+  const f = String(folder ?? "").trim().replace(/\\/g, "/").replace(/\/+$/, "");
+  return f ? encodeURI(`${f}/${key}.webp`) : "";
+}
+
+export function buildCopContext({ name, img, sys, items, editMode, editable, artFolder = "" }) {
   const c = computeCop(sys, items);
   const boxes = (track) => Array.from({ length: Math.max(track.max, track.value) }, (_, i) => ({
     n: i + 1, filled: i < track.value, over: i >= track.max,
@@ -291,7 +297,7 @@ export function buildCopContext({ name, img, sys, items, editMode, editable }) {
     key: a.key, label: a.label, color: a.color, value: c.abilities[a.key],
     skills: a.skills.map(([key]) => {
       const s = c.skills[key];
-      return { ...s, tooltip: skillBreakdown(s), hasBonus: s.bonuses.length > 0 || s.dev !== 0 };
+      return { ...s, tooltip: skillBreakdown(s), hasBonus: s.bonuses.length > 0 || s.dev !== 0, art: skillArtPath(artFolder, key) };
     }),
   }));
   const thoughts = [];

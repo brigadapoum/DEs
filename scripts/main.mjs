@@ -57,6 +57,21 @@ Hooks.once("init", async () => {
     }
   }
 
+  game.settings.register(MODULE_ID, "skillArt", {
+    name: "Папка с артом навыков",
+    hint: "Папка в файлах мира с 24 картинками навыков: logic.webp, encyclopedia.webp и так далее. Пусто — карточки без арта. Арт в модуль не входит: загрузите его сами.",
+    scope: "world",
+    config: true,
+    type: String,
+    default: "",
+    filePicker: "folder",
+    onChange: () => {
+      for (const app of foundry.applications.instances?.values?.() ?? []) {
+        if (app.options?.classes?.includes("disco-cop")) app.render();
+      }
+    },
+  });
+
   CONFIG.Actor.dataModels[COP_TYPE] = CopData;
   CONFIG.Item.dataModels[THOUGHT_TYPE] = ThoughtData;
   CONFIG.Item.dataModels[GEAR_TYPE] = GearData;

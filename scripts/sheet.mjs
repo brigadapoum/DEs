@@ -4,6 +4,10 @@ import {
 } from "./logic.mjs";
 import { itemsOf, rollSkill, rollPassive, skillVoice } from "./roll.mjs";
 
+const artFolder = () => {
+  try { return game.settings.get(MODULE_ID, "skillArt"); } catch { return ""; }
+};
+
 const FP = () => foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
 
 function pickImage(doc) {
@@ -39,7 +43,7 @@ export function makeCopSheet(Base) {
       const context = await super._prepareContext(options);
       return Object.assign(context, buildCopContext({
         name: this.actor.name, img: this.actor.img, sys: this.actor.system, items: itemsOf(this.actor),
-        editMode: this.discoEdit, editable: this.isEditable,
+        editMode: this.discoEdit, editable: this.isEditable, artFolder: artFolder(),
       }));
     }
 

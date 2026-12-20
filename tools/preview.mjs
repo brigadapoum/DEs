@@ -1,8 +1,9 @@
-// Превью листа без Foundry: шаблоны + стили → HTML для скриншота. node tools/preview.mjs <out.html> [edit]
+// Превью листа без Foundry: шаблоны + стили → HTML для скриншота. node tools/preview.mjs <out.html> [view|edit] [папка арта] [прегенов slug]
 import { readFileSync, writeFileSync } from "node:fs";
 import Handlebars from "handlebars";
 import { buildCopContext, checkCardHtml, voiceCardHtml, passiveCardHtml, GEAR_TYPE, THOUGHT_TYPE } from "../scripts/logic.mjs";
 import { buildItemContext } from "../scripts/sheet.mjs";
+import { PREGENS, pregenDoc } from "./pregens-data.mjs";
 
 const out = process.argv[2];
 const edit = process.argv[3] === "edit";
@@ -15,13 +16,9 @@ const items = [
   { id: "t1", type: THOUGHT_TYPE, name: "Поисковый отряд", system: { status: "research", time: "2 сцены", researchBonus: "Эмпатия −1", bonus: "Восприятие +2" } },
   { id: "t2", type: THOUGHT_TYPE, name: "Голос в эфире", system: { status: "done", bonus: "Трепет +1" } },
 ];
-const sys = {
-  abilities: { int: 4, psy: 2, fys: 2, mot: 4 }, signature: "interfacing", skills: {},
-  health: { value: 1 }, morale: { value: null },
-  archetype: "Технокоп", quote: "Разберёт рацию быстрее, чем вы закончите фразу. Город слышит её — и она слышит Город.",
-  notes: "Лейтенант-детектив. Голос против: Трепет, Ревашоль.", state: "Не спала с прошлой смены.",
-};
-const ctx = buildCopContext({ name: "Жанна", img: "jeanne.png", sys, items, editMode: edit, editable: true });
+const p = PREGENS.find((x) => x.slug === (process.argv[5] || "jeanne"));
+const doc = pregenDoc(p);
+const ctx = buildCopContext({ name: doc.name, img: new URL(doc.img.replace("modules/disco/", ""), R).href, sys: doc.system, items: [], editMode: edit, editable: true, artFolder: process.argv[4] || "" });
 const sheet = t("cop.hbs")(ctx);
 const item = t("item.hbs")(buildItemContext({ ...items[3], img: "jeanne.png" }));
 const cards = [
@@ -36,7 +33,7 @@ writeFileSync(out, `<!doctype html><html><head><meta charset="utf-8">${css}
 <style>body{margin:0;background:#0b0a09;font-family:sans-serif;display:flex;gap:16px;padding:16px;align-items:flex-start}
 .application{background:#111;border:1px solid #444;box-shadow:0 0 20px #000}.window-header{height:30px;background:#222;color:#ccc;font:13px sans-serif;display:flex;align-items:center;padding:0 10px}
 .window-content{overflow:auto}#chat{width:300px;display:flex;flex-direction:column;gap:8px;background:#e9e4da;padding:8px}#chat .msg{background:#f4f1ea;padding:6px;border:1px solid #bbb}</style></head><body>
-<div class="application disco disco-cop" style="width:1100px;height:800px"><header class="window-header">Жанна</header><section class="window-content" style="height:770px"><form>${sheet}</form></section></div>
+<div class="application disco disco-cop" style="width:1100px;height:800px"><header class="window-header">${doc.name}</header><section class="window-content" style="height:770px"><form>${sheet}</form></section></div>
 <div style="display:flex;flex-direction:column;gap:16px"><div class="application disco disco-item" style="width:460px;height:520px"><header class="window-header">Поисковый отряд</header><section class="window-content" style="height:490px"><form>${item}</form></section></div>
 <div id="chat">${cards.map((c) => `<div class="msg">${c}</div>`).join("")}</div></div>
 </body></html>`);

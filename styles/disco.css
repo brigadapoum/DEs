@@ -747,3 +747,12 @@
 .disco-sheet.is-edit .disco-skill-passive { display: none; }
 .disco-sheet.is-edit .disco-sig-badge { display: none; }
 .disco-skill-dev span { display: none; }
+
+/* Арт навыка из папки мира (настройка «Папка с артом навыков»). */
+.disco-skill.has-art {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.82) 0, rgba(0, 0, 0, 0.35) 34%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%),
+    var(--art) center / cover no-repeat,
+    #0f0d0b;
+}
+.disco-skill.has-art::before { display: none; }

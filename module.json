@@ -1,21 +1,68 @@
 {
   "id": "disco",
   "title": "Disco — лист копа",
-  "description": "Модуль Мастерской для игр по Disco Elysium (правила Random Rules) поверх любой системы, на Sqyre — поверх Custom System Builder. Свой тип актёра «Коп»: 4 способности и 24 навыка в терминах официальной русской локализации, коронный навык, развитие, Здоровье = Стойкость и Мораль = Сила воли клетками, пассивные значения. Мысли (обдумывается → усвоена) и вещи с бонусами текстом («Энциклопедия +1, Драма −1»). Проверки 2к6 + навык: окно сложности с шансом успеха, совет навыка +2, белая или красная проверка, карточка в чате в духе игры; пассивная проверка по ПКМ; реплика навыка по Shift+клику.",
-  "version": "0.1.0",
-  "authors": [{ "name": "Мастерская" }],
+  "description": "Модуль Мастерской для игр по Disco Elysium (правила Random Rules) поверх любой системы, на Sqyre — поверх Custom System Builder. Свой тип актёра «Коп»: 4 способности и 24 навыка в терминах официальной русской локализации, коронный навык, развитие, Здоровье = Стойкость и Мораль = Сила воли клетками, пассивные значения. Мысли (обдумывается → усвоена) и вещи с бонусами текстом («Энциклопедия +1, Драма −1»). Проверки 2к6 + навык: окно сложности с шансом успеха, совет навыка +2, белая или красная проверка, карточка в чате в духе игры; пассивная проверка по ПКМ; реплика навыка по Shift+клику. Компендий с 12 прегенами «фонарей» (чистые: без вещей, мыслей и заметок, Здоровье и Мораль полные). Арт навыков — из папки мира, указывается в настройках модуля.",
+  "version": "0.2.0",
+  "authors": [
+    {
+      "name": "Мастерская"
+    }
+  ],
   "url": "https://github.com/brigadapoum/disco",
   "manifest": "https://raw.githubusercontent.com/brigadapoum/disco/main/module.json",
-  "download": "https://raw.githubusercontent.com/brigadapoum/disco/main/dist/disco-0.1.0.zip",
-  "compatibility": { "minimum": "13", "verified": "13.351" },
-  "documentTypes": {
-    "Actor": { "cop": {} },
-    "Item": { "thought": {}, "gear": {} }
+  "download": "https://raw.githubusercontent.com/brigadapoum/disco/main/dist/disco-0.2.0.zip",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13.351"
   },
-  "esmodules": ["scripts/main.mjs"],
-  "styles": ["styles/fonts.css", "styles/disco.css"],
+  "documentTypes": {
+    "Actor": {
+      "cop": {}
+    },
+    "Item": {
+      "thought": {},
+      "gear": {}
+    }
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/fonts.css",
+    "styles/disco.css"
+  ],
   "languages": [
-    { "lang": "ru", "name": "Русский", "path": "lang/ru.json" },
-    { "lang": "en", "name": "English", "path": "lang/en.json" }
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "lang/ru.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "packs": [
+    {
+      "name": "pregens",
+      "label": "Disco — прегены «фонари»",
+      "path": "packs/pregens",
+      "type": "Actor",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Disco",
+      "sorting": "m",
+      "color": "#2a241c",
+      "packs": [
+        "pregens"
+      ]
+    }
   ]
 }

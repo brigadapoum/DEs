@@ -1,0 +1,69 @@
+{
+  "_id": "discopregen00011",
+  "_key": "!actors!discopregen00011",
+  "name": "Джен",
+  "type": "disco.cop",
+  "img": "modules/disco/art/portraits/11-jen.webp",
+  "system": {
+    "abilities": {
+      "int": 2,
+      "psy": 4,
+      "fys": 3,
+      "mot": 3
+    },
+    "skills": {
+      "logic": 0,
+      "encyclopedia": 0,
+      "rhetoric": 0,
+      "drama": 0,
+      "conceptualization": 0,
+      "visualCalculus": 0,
+      "volition": 0,
+      "inlandEmpire": 0,
+      "empathy": 0,
+      "authority": 0,
+      "espritDeCorps": 0,
+      "suggestion": 0,
+      "endurance": 0,
+      "painThreshold": 0,
+      "physicalInstrument": 0,
+      "electrochemistry": 0,
+      "shivers": 0,
+      "halfLight": 0,
+      "handEyeCoordination": 0,
+      "perception": 0,
+      "reactionSpeed": 0,
+      "savoirFaire": 0,
+      "interfacing": 0,
+      "composure": 0
+    },
+    "signature": "shivers",
+    "health": {
+      "value": null
+    },
+    "morale": {
+      "value": null
+    },
+    "archetype": "Бомбер-коп",
+    "quote": "Плоть от плоти города. Неясно, как тебя вообще занесло в РГМ. Твои шнурованные ботинки привыкли хрустеть по битому стеклу.",
+    "notes": "",
+    "state": "",
+    "props": {}
+  },
+  "prototypeToken": {
+    "name": "Джен",
+    "actorLink": true,
+    "disposition": 1,
+    "texture": {
+      "src": "modules/disco/art/portraits/11-jen.webp"
+    }
+  },
+  "items": [],
+  "effects": [],
+  "folder": null,
+  "sort": 1100,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {}
+}

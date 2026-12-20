@@ -128,3 +128,43 @@ test("классы листов собираются на заглушке, вс
     assert.ok(Sheet.PARTS.main.template.startsWith("modules/disco/templates/"));
   }
 });
+
+test("прегены: 12, сумма способностей 12, чистые, полные Здоровье и Мораль", async () => {
+  const { PREGENS, pregenDoc } = await import("../tools/pregens-data.mjs");
+  const { existsSync } = await import("node:fs");
+  assert.equal(PREGENS.length, 12);
+  const ids = new Set();
+  for (const p of PREGENS) {
+    const d = pregenDoc(p);
+    assert.match(d._id, /^[a-zA-Z0-9]{16}$/);
+    ids.add(d._id);
+    assert.equal(p.a.reduce((t, v) => t + v, 0), 12, p.name);
+    assert.deepEqual(d.items, []);
+    assert.equal(d.system.notes, "");
+    assert.equal(d.system.state, "");
+    assert.equal(d.system.health.value, null);
+    assert.equal(d.system.morale.value, null);
+    assert.ok(SKILLS.some((s) => s.key === p.sig), p.sig);
+    assert.ok(existsSync(new URL(d.img.replace("modules/disco/", ""), ROOT)), d.img);
+    const c = computeCop(d.system, d.items);
+    assert.equal(c.health.value, c.health.max);
+    assert.equal(c.morale.value, c.morale.max);
+  }
+  assert.equal(ids.size, 12);
+  // сверка с листом прегенов: Гастон — Грубая сила 5, Здоровье 4; Хлоя — Энциклопедия 7
+  const g = computeCop(pregenDoc(PREGENS[2]).system, []);
+  assert.equal(g.skills.physicalInstrument.total, 5);
+  assert.equal(g.health.max, 4);
+  assert.equal(computeCop(pregenDoc(PREGENS[6]).system, []).skills.encyclopedia.total, 7);
+});
+
+test("арт навыков: путь из папки мира, без папки — без арта", async () => {
+  const { skillArtPath } = await import("../scripts/logic.mjs");
+  assert.equal(skillArtPath("", "logic"), "");
+  assert.equal(skillArtPath("disco-skills/", "logic"), "disco-skills/logic.webp");
+  assert.equal(skillArtPath("my art\\skills", "halfLight"), "my%20art/skills/halfLight.webp");
+  const ctx = buildCopContext({ name: "X", img: "", sys: {}, items: [], artFolder: "disco-skills" });
+  const doc = new JSDOM(tpl("cop.hbs")(ctx)).window.document;
+  assert.equal(doc.querySelectorAll(".disco-skill.has-art").length, 24);
+  assert.ok(doc.querySelector(".disco-skill[data-skill=logic]").getAttribute("style").includes('url("disco-skills/logic.webp")'));
+});

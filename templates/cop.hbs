@@ -37,7 +37,7 @@
       </div>
       <div class="disco-skills">
         {{#each skills}}
-        <div class="disco-skill{{#if signature}} is-signature{{/if}}{{#if overCap}} is-overcap{{/if}}" data-skill="{{key}}"
+        <div class="disco-skill{{#if signature}} is-signature{{/if}}{{#if overCap}} is-overcap{{/if}}{{#if art}} has-art{{/if}}" data-skill="{{key}}"{{#if art}} style="--art: url(&quot;{{art}}&quot;)"{{/if}}
              {{#unless ../../editMode}}data-action="rollSkill"{{/unless}}
              data-tooltip="{{tooltip}}{{#unless ../../editMode}}&lt;br&gt;ЛКМ — бросок, ПКМ — пассивная, Shift+ЛКМ — реплика навыка{{/unless}}">
           {{#if signature}}<span class="disco-sig-badge">Коронный</span>{{/if}}
