@@ -1,0 +1,21 @@
+{
+  "name": "disco",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/logic.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@fontsource/oswald": "^5.3.1",
+    "@fontsource/pt-serif": "^5.3.1",
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "handlebars": "^4.7.10",
+    "jsdom": "^31.3.0"
+  },
+  "type": "module",
+  "private": true
+}

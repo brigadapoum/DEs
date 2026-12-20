@@ -1,0 +1,749 @@
+/* Disco — лист копа. Вид — как лист прегенов «На улице Безымянного короля»: тёмный стол, бежевая бумага,
+   цвета способностей из игры. Всё внутри .disco, чтобы не трогать остальной Foundry. */
+
+.disco {
+  --d-ink: #1d1a16;
+  --d-bg: #191612;
+  --d-bg2: #24201b;
+  --d-paper: #dcd2bd;
+  --d-paper2: #cfc3aa;
+  --d-paper-ink: #2a241c;
+  --d-muted: #8b8172;
+  --d-gold: #d9a63a;
+  --d-health: #e07b2c;
+  --d-morale: #3f7fd0;
+  --d-red: #c2463d;
+  --d-head: "Disco Oswald", "Oswald", "Arial Narrow", sans-serif;
+  --d-serif: "Disco PT Serif", "PT Serif", Georgia, serif;
+}
+
+/* ── Окно ─────────────────────────────────────────────────────────────── */
+.disco.disco-cop .window-content,
+.disco.disco-item .window-content,
+.disco.disco-dialog .window-content {
+  padding: 0;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.05), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 5px),
+    var(--d-bg);
+  color: var(--d-paper);
+  font-family: var(--d-serif);
+}
+
+.disco input,
+.disco textarea,
+.disco select {
+  font-family: var(--d-serif);
+}
+
+.disco-sheet {
+  display: grid;
+  grid-template-columns: 210px 1fr 240px;
+  gap: 12px;
+  padding: 14px;
+  min-height: 100%;
+  box-sizing: border-box;
+  align-items: start;
+}
+
+.disco-left,
+.disco-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ── Левая колонка: портрет, имя, архетип, цитата ─────────────────────── */
+.disco-portrait {
+  aspect-ratio: 4 / 5;
+  background: #000;
+  border: 1px solid #3a332a;
+  overflow: hidden;
+  cursor: pointer;
+}
+.disco-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  display: block;
+}
+
+.disco-sheet input.disco-name,
+.disco-item-sheet input.disco-name {
+  font-family: var(--d-serif);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.1;
+  height: auto;
+  padding: 2px 0;
+  color: var(--d-paper);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+  box-shadow: none;
+  width: 100%;
+}
+.disco-sheet input.disco-archetype {
+  font-family: var(--d-head);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  color: var(--d-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+  height: auto;
+  padding: 0 0 4px;
+  box-shadow: none;
+  width: 100%;
+}
+.disco-sheet textarea.disco-quote {
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--d-paper);
+  background: transparent;
+  border: 0;
+  border-left: 3px solid var(--d-gold);
+  border-radius: 0;
+  padding: 2px 0 2px 10px;
+  resize: vertical;
+  min-height: 80px;
+  box-shadow: none;
+}
+.disco-sheet input.disco-name:hover,
+.disco-sheet input.disco-archetype:hover,
+.disco-item-sheet input.disco-name:hover {
+  border-bottom-color: #5a5146;
+}
+.disco-sheet input:focus,
+.disco-sheet textarea:focus,
+.disco-item-sheet input:focus,
+.disco-item-sheet textarea:focus {
+  outline: 1px solid var(--d-gold);
+  box-shadow: none;
+}
+
+/* ── Бумажные панели ──────────────────────────────────────────────────── */
+.disco-panel {
+  background: linear-gradient(180deg, var(--d-paper), var(--d-paper2));
+  color: var(--d-paper-ink);
+  padding: 8px 10px 10px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.disco-panel h3 {
+  font-family: var(--d-head);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(42, 36, 28, 0.35);
+  color: var(--d-paper-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.disco-panel textarea {
+  width: 100%;
+  min-height: 70px;
+  resize: vertical;
+  background: repeating-linear-gradient(180deg, transparent 0 21px, rgba(42, 36, 28, 0.22) 21px 22px);
+  border: 0;
+  border-radius: 0;
+  color: var(--d-paper-ink);
+  font-size: 13px;
+  line-height: 22px;
+  padding: 0 2px;
+  box-shadow: none;
+}
+.disco-notes textarea { min-height: 150px; }
+.disco-small {
+  font-size: 11px;
+  line-height: 1.3;
+  color: #5f5547;
+  margin: 6px 0 0;
+}
+.disco-warn {
+  font-size: 12px;
+  color: #a3271d;
+  font-weight: 700;
+  margin: 4px 0 0;
+}
+.disco-empty {
+  font-size: 12px;
+  font-style: italic;
+  color: #6b6152;
+  margin: 2px 0;
+}
+
+/* ── Верхняя строка и замок ───────────────────────────────────────────── */
+.disco-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--d-head);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+  color: var(--d-muted);
+  margin-bottom: 6px;
+}
+.disco-topline-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.disco-sum { color: var(--d-gold); }
+.disco button.disco-lock {
+  width: 28px;
+  height: 24px;
+  line-height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid #4a4238;
+  color: var(--d-muted);
+  border-radius: 2px;
+}
+.disco button.disco-lock.is-open {
+  color: var(--d-gold);
+  border-color: var(--d-gold);
+}
+
+/* ── Способности и навыки ─────────────────────────────────────────────── */
+.disco-ability {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.disco-ability-tile {
+  position: relative;
+  background: linear-gradient(180deg, var(--d-paper), var(--d-paper2));
+  color: var(--d-paper-ink);
+  border-left: 6px solid var(--ab);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 8px;
+}
+.disco-ability-label {
+  font-family: var(--d-head);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 11px;
+  font-weight: 600;
+}
+.disco-ability-value {
+  font-family: var(--d-serif);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  align-self: flex-end;
+}
+.disco-ability-tile input.disco-ability-value {
+  width: 62px;
+  height: 46px;
+  text-align: right;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--ab);
+  border-radius: 0;
+  color: var(--d-paper-ink);
+  padding: 0 4px;
+}
+
+.disco-skills {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.disco-skill {
+  position: relative;
+  height: 112px;
+  background:
+    radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--ab) 55%, transparent), transparent 70%),
+    linear-gradient(180deg, #0f0d0b, #1c1814);
+  border: 1px solid #2e2821;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.12s, transform 0.12s;
+}
+.disco-skill::before {
+  /* тонкая «гравюра» вместо арта навыка */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+.disco-skill:hover {
+  border-color: var(--ab);
+  transform: translateY(-1px);
+}
+.disco-skill-name {
+  position: absolute;
+  left: 5px;
+  right: 4px;
+  top: 5px;
+  font-family: var(--d-head);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 11px;
+  line-height: 1.15;
+  color: #efe6d4;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px #000;
+}
+.disco-skill-value {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  background: var(--d-paper);
+  color: var(--d-paper-ink);
+  font-family: var(--d-serif);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 26px;
+  text-align: center;
+}
+.disco-skill-value.has-bonus { box-shadow: inset 0 -3px 0 var(--ab); }
+.disco-skill-passive {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  font-family: var(--d-head);
+  font-size: 10px;
+  color: rgba(239, 230, 212, 0.55);
+  letter-spacing: 0.05em;
+}
+.disco-skill.is-signature {
+  border: 2px solid var(--d-gold);
+  box-shadow: 0 0 10px rgba(217, 166, 58, 0.35);
+}
+.disco-skill.is-signature .disco-skill-value {
+  background: var(--d-gold);
+}
+.disco-sig-badge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 33px;
+  text-align: center;
+  background: var(--d-gold);
+  color: var(--d-ink);
+  font-family: var(--d-head);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 5px;
+}
+.disco-skill.is-overcap .disco-skill-value { outline: 2px solid var(--d-red); }
+
+/* правка: звезда коронного и развитие */
+.disco-sheet.is-edit .disco-skill { cursor: default; }
+.disco-sheet.is-edit .disco-skill:hover { transform: none; }
+.disco button.disco-sig-star {
+  position: absolute;
+  right: 4px;
+  bottom: 36px;
+  width: 22px;
+  height: 22px;
+  line-height: 20px;
+  padding: 0;
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid #5a5146;
+  color: #6f6659;
+  border-radius: 50%;
+}
+.disco button.disco-sig-star.is-on {
+  color: var(--d-gold);
+  border-color: var(--d-gold);
+}
+.disco-skill-dev {
+  position: absolute;
+  left: 5px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--d-head);
+  font-size: 10px;
+  color: var(--d-muted);
+}
+.disco-skill-dev input {
+  width: 38px;
+  height: 20px;
+  padding: 0 2px;
+  background: rgba(220, 210, 189, 0.9);
+  color: var(--d-paper-ink);
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+}
+
+/* ── Нижний ряд: снаряжение и состояние ───────────────────────────────── */
+.disco-bottom {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+.disco-state textarea { min-height: 110px; }
+
+.disco-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.disco-row,
+.disco-thought {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(42, 36, 28, 0.2);
+  font-size: 13px;
+  position: relative;
+}
+.disco-row.is-off { opacity: 0.55; }
+.disco-row-name {
+  font-weight: 700;
+  color: var(--d-paper-ink);
+  cursor: pointer;
+}
+.disco-row-name:hover { text-decoration: underline; }
+.disco-row-bonus {
+  font-size: 12px;
+  color: #5f5547;
+  flex: 1 1 auto;
+}
+.disco button.disco-add,
+.disco button.disco-del,
+.disco button.disco-check {
+  width: auto;
+  height: auto;
+  line-height: 1;
+  padding: 2px 4px;
+  background: transparent;
+  border: 0;
+  color: #6b6152;
+  font-size: 12px;
+  flex: 0 0 auto;
+}
+.disco button.disco-add:hover,
+.disco button.disco-del:hover,
+.disco button.disco-check:hover { color: var(--d-paper-ink); }
+.disco button.disco-del {
+  margin-left: auto;
+  opacity: 0;
+}
+.disco-row:hover button.disco-del,
+.disco-thought:hover button.disco-del { opacity: 1; }
+
+.disco-thought { flex-direction: column; align-items: stretch; gap: 2px; padding-right: 18px; }
+.disco-thought button.disco-del { position: absolute; right: 0; top: 4px; }
+.disco button.disco-status {
+  align-self: flex-start;
+  width: auto;
+  height: auto;
+  line-height: 1.2;
+  padding: 1px 6px;
+  font-family: var(--d-head);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px dashed #6b6152;
+  border-radius: 0;
+  color: #6b6152;
+}
+.disco-thought.is-done button.disco-status {
+  background: var(--d-paper-ink);
+  border-style: solid;
+  color: var(--d-paper);
+}
+
+/* ── Урон: Здоровье и Мораль ──────────────────────────────────────────── */
+.disco-track { margin-bottom: 8px; }
+.disco-track-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 8px;
+  font-family: var(--d-head);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 12px;
+  color: #fff;
+}
+.disco-track.is-health .disco-track-bar { background: var(--d-health); }
+.disco-track.is-morale .disco-track-bar { background: var(--d-morale); }
+.disco-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.disco button.disco-box {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  flex: 0 0 auto;
+}
+.disco-track.is-health button.disco-box { border: 2px solid var(--d-health); }
+.disco-track.is-morale button.disco-box { border: 2px solid var(--d-morale); }
+.disco-track.is-health button.disco-box.is-filled { background: var(--d-health); }
+.disco-track.is-morale button.disco-box.is-filled { background: var(--d-morale); }
+.disco button.disco-box.is-over { border-style: dashed; }
+.disco-track.is-zero .disco-track-bar { background: #5b1f1a; }
+
+.disco-passive p { margin: 0; font-size: 13px; line-height: 1.35; }
+.disco-big {
+  font-size: 22px;
+  font-family: var(--d-serif);
+  margin-right: 4px;
+}
+
+/* ── Лист мысли и вещи ────────────────────────────────────────────────── */
+.disco-item-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  height: 100%;
+  box-sizing: border-box;
+}
+.disco-item-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.disco-item-head img {
+  width: 56px;
+  height: 56px;
+  border: 1px solid #3a332a;
+  background: #000;
+  object-fit: cover;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.disco-item-head > div { flex: 1; }
+.disco-item-kind {
+  font-family: var(--d-head);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+  color: var(--d-muted);
+}
+.disco-item-sheet.is-thought .disco-item-kind { color: var(--d-gold); }
+.disco-item-sheet label {
+  font-family: var(--d-head);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  color: var(--d-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.disco-item-sheet .disco-field-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+.disco-item-sheet .disco-field-row > label { flex: 1; }
+.disco-item-sheet label.disco-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--d-serif);
+  font-size: 13px;
+  color: var(--d-paper);
+}
+.disco-item-sheet input[type="text"],
+.disco-item-sheet input[type="number"],
+.disco-item-sheet select,
+.disco-item-sheet textarea {
+  background: var(--d-paper);
+  color: var(--d-paper-ink);
+  border: 0;
+  border-radius: 0;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.disco-item-sheet input[type="text"].disco-name {
+  background: transparent;
+  color: var(--d-paper);
+  font-size: 24px;
+}
+.disco-item-sheet .disco-grow { flex: 1; }
+.disco-item-sheet .disco-grow textarea {
+  flex: 1;
+  min-height: 120px;
+  resize: none;
+  line-height: 1.4;
+  padding: 6px 8px;
+}
+.disco-item-sheet .disco-small { color: var(--d-muted); }
+
+/* ── Окно броска ──────────────────────────────────────────────────────── */
+.disco.disco-dialog .window-content { padding: 12px 14px; }
+.disco-roll-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 300px;
+}
+.disco-roll-skill {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-left: 5px solid var(--ab);
+  padding-left: 8px;
+  font-family: var(--d-head);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 18px;
+  color: #efe6d4;
+}
+.disco-roll-skill b {
+  font-family: var(--d-serif);
+  font-size: 24px;
+  color: var(--d-paper-ink);
+  background: var(--d-paper);
+  padding: 0 8px;
+}
+.disco-roll-dialog label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.disco-roll-dialog label.disco-inline { justify-content: flex-start; }
+.disco-roll-dialog select,
+.disco-roll-dialog input[type="number"] { width: 170px; }
+.disco-roll-dialog textarea {
+  width: 100%;
+  min-height: 90px;
+  font-family: var(--d-serif);
+  font-size: 14px;
+}
+.disco-chance {
+  margin: 4px 0 0;
+  font-family: var(--d-head);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 13px;
+  color: var(--d-muted);
+}
+.disco-chance b {
+  color: var(--d-gold);
+  font-size: 18px;
+}
+
+/* ── Чат: карточки проверок и реплики навыков ─────────────────────────── */
+.disco-card,
+.disco-voice {
+  --d-paper: #dcd2bd;
+  --d-gold: #d9a63a;
+  background: linear-gradient(180deg, #1c1814, #121010);
+  color: #e9e0cd;
+  border-left: 5px solid var(--ab);
+  padding: 7px 9px 8px;
+  font-family: "Disco PT Serif", "PT Serif", Georgia, serif;
+}
+.disco-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  align-items: baseline;
+}
+.disco-card-skill,
+.disco-voice-skill {
+  font-family: "Disco Oswald", "Oswald", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ab);
+}
+.disco-card-verdict {
+  font-family: "Disco Oswald", "Oswald", sans-serif;
+  font-size: 14px;
+  color: #bdb29d;
+}
+.disco-card.is-success .disco-card-verdict { color: #f2e6c9; }
+.disco-card.is-fail .disco-card-verdict { color: #e0705f; }
+.disco-card-kind {
+  font-size: 11px;
+  font-family: "Disco Oswald", "Oswald", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #9c917e;
+  margin-top: 2px;
+}
+.disco-card.is-red .disco-card-kind { color: #e0705f; }
+.disco-card-dice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.disco-die {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  background: var(--d-paper);
+  color: #1d1a16;
+  font-weight: 700;
+}
+.disco-die.d6 { background: var(--d-gold); }
+.disco-die.d1 { background: #a3271d; color: #fff; }
+.disco-card-total { font-weight: 700; font-size: 16px; }
+.disco-card-vs { color: #9c917e; font-size: 12px; }
+.disco-card-mods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #bdb29d;
+}
+.disco-card-crit {
+  margin-top: 4px;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--d-gold);
+}
+.disco-card-who {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #7d7364;
+}
+.disco-voice { font-size: 14px; line-height: 1.4; }
+.disco-voice-skill { font-size: 14px; }
+.disco-voice-dash { color: #7d7364; }
+
+.disco-sheet.is-edit .disco-skill-passive { display: none; }
+.disco-sheet.is-edit .disco-sig-badge { display: none; }
+.disco-skill-dev span { display: none; }

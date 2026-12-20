@@ -1,0 +1,135 @@
+<div class="disco-sheet{{#if editMode}} is-edit{{/if}}" lang="ru">
+  <aside class="disco-left">
+    <div class="disco-portrait" data-action="editPortrait" title="Сменить портрет">
+      <img src="{{img}}" alt="">
+    </div>
+    <input class="disco-name" type="text" name="name" value="{{name}}" placeholder="Имя" spellcheck="false">
+    <input class="disco-archetype" type="text" name="system.archetype" value="{{archetype}}" placeholder="Архетип">
+    <textarea class="disco-quote" name="system.quote" rows="4" placeholder="Цитата курсивом">{{quote}}</textarea>
+    <section class="disco-panel disco-notes">
+      <h3>Заметки</h3>
+      <textarea name="system.notes" placeholder="…">{{notes}}</textarea>
+    </section>
+  </aside>
+
+  <main class="disco-center">
+    <header class="disco-topline">
+      <span>РГМ · Дивизион расследования исчезновений</span>
+      <span class="disco-topline-right">
+        {{#if editMode}}<span class="disco-sum" title="По правилам сумма способностей при создании — 12">Сумма способностей: {{abilitySum}}</span>{{/if}}
+        {{#if editable}}
+        <button type="button" class="disco-lock{{#if editMode}} is-open{{/if}}" data-action="toggleEdit" title="{{#if editMode}}Закончить правку{{else}}Править способности, коронный навык и развитие{{/if}}">
+          <i class="fa-solid {{#if editMode}}fa-lock-open{{else}}fa-lock{{/if}}"></i>
+        </button>
+        {{/if}}
+      </span>
+    </header>
+
+    {{#each abilities}}
+    <div class="disco-ability" style="--ab:{{color}}">
+      <div class="disco-ability-tile">
+        <span class="disco-ability-label">{{label}}</span>
+        {{#if ../editMode}}
+        <input class="disco-ability-value" type="number" name="system.abilities.{{key}}" value="{{value}}" min="0" max="12" data-dtype="Number">
+        {{else}}
+        <span class="disco-ability-value">{{value}}</span>
+        {{/if}}
+      </div>
+      <div class="disco-skills">
+        {{#each skills}}
+        <div class="disco-skill{{#if signature}} is-signature{{/if}}{{#if overCap}} is-overcap{{/if}}" data-skill="{{key}}"
+             {{#unless ../../editMode}}data-action="rollSkill"{{/unless}}
+             data-tooltip="{{tooltip}}{{#unless ../../editMode}}&lt;br&gt;ЛКМ — бросок, ПКМ — пассивная, Shift+ЛКМ — реплика навыка{{/unless}}">
+          {{#if signature}}<span class="disco-sig-badge">Коронный</span>{{/if}}
+          <span class="disco-skill-passive" title="Пассивно">пас. {{passive}}</span>
+          {{#if ../../editMode}}
+          <button type="button" class="disco-sig-star{{#if signature}} is-on{{/if}}" data-action="setSignature" data-skill="{{key}}" title="Сделать коронным"><i class="fa-solid fa-star"></i></button>
+          <label class="disco-skill-dev" title="Развитие: очки, вложенные в навык">
+            <span>разв.</span>
+            <input type="number" name="system.skills.{{key}}" value="{{dev}}" data-dtype="Number">
+          </label>
+          {{/if}}
+          <span class="disco-skill-name">{{label}}</span>
+          <span class="disco-skill-value{{#if hasBonus}} has-bonus{{/if}}">{{total}}</span>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+    {{/each}}
+
+    <div class="disco-bottom">
+      <section class="disco-panel disco-gear">
+        <h3>Снаряжение
+          {{#if editable}}<button type="button" class="disco-add" data-action="createItem" data-kind="gear" title="Добавить вещь"><i class="fa-solid fa-plus"></i></button>{{/if}}
+        </h3>
+        {{#if hasGear}}
+        <ul class="disco-list">
+          {{#each gear}}
+          <li class="disco-row{{#unless active}} is-off{{/unless}}" data-item-id="{{id}}">
+            <button type="button" class="disco-check" data-action="toggleItem" data-item-id="{{id}}" title="{{#if active}}При себе: бонусы действуют{{else}}Не при себе: бонусы не действуют{{/if}}">
+              <i class="fa-{{#if active}}solid fa-square-check{{else}}regular fa-square{{/if}}"></i>
+            </button>
+            <a class="disco-row-name" data-action="openItem" data-item-id="{{id}}">{{name}}</a>
+            <span class="disco-row-bonus">{{bonusText}}{{#if damage}} · урон {{damage}}{{/if}}</span>
+            {{#if ../editable}}<button type="button" class="disco-del" data-action="deleteItem" data-item-id="{{id}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+          </li>
+          {{/each}}
+        </ul>
+        {{else}}
+        <p class="disco-empty">Перетащи вещь сюда или нажми +</p>
+        {{/if}}
+      </section>
+      <section class="disco-panel disco-state">
+        <h3>Состояние</h3>
+        <textarea name="system.state" placeholder="Похмелье, синяк под глазом, не спал двое суток…">{{state}}</textarea>
+      </section>
+    </div>
+  </main>
+
+  <aside class="disco-right">
+    <section class="disco-panel disco-thoughts">
+      <h3>Шкафчик мыслей
+        {{#if editable}}<button type="button" class="disco-add" data-action="createItem" data-kind="thought" title="Новая мысль"><i class="fa-solid fa-plus"></i></button>{{/if}}
+      </h3>
+      {{#if hasThoughts}}
+      <ul class="disco-list">
+        {{#each thoughts}}
+        <li class="disco-thought{{#if done}} is-done{{/if}}" data-item-id="{{id}}">
+          <a class="disco-row-name" data-action="openItem" data-item-id="{{id}}">{{name}}</a>
+          <button type="button" class="disco-status" data-action="toggleItem" data-item-id="{{id}}" title="Сменить статус">{{statusLabel}}{{#unless done}}{{#if time}} · {{time}}{{/if}}{{/unless}}</button>
+          {{#if bonusText}}<span class="disco-row-bonus">{{bonusText}}</span>{{/if}}
+          {{#if ../editable}}<button type="button" class="disco-del" data-action="deleteItem" data-item-id="{{id}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{else}}
+      <p class="disco-empty">Мысль придумывает игрок, утверждает мастер</p>
+      {{/if}}
+    </section>
+
+    <section class="disco-panel disco-tracks">
+      <h3>Урон</h3>
+      <div class="disco-track is-health{{#if health.zero}} is-zero{{/if}}">
+        <div class="disco-track-bar"><span>Здоровье</span><b>{{health.value}} / {{health.max}}</b></div>
+        <div class="disco-boxes">
+          {{#each health.boxes}}<button type="button" class="disco-box{{#if filled}} is-filled{{/if}}{{#if over}} is-over{{/if}}" data-action="setTrack" data-track="health" data-n="{{n}}"></button>{{/each}}
+        </div>
+        {{#if health.zero}}<p class="disco-warn">Здоровье на нуле: проверка Болевого порога.</p>{{/if}}
+      </div>
+      <div class="disco-track is-morale{{#if morale.zero}} is-zero{{/if}}">
+        <div class="disco-track-bar"><span>Мораль</span><b>{{morale.value}} / {{morale.max}}</b></div>
+        <div class="disco-boxes">
+          {{#each morale.boxes}}<button type="button" class="disco-box{{#if filled}} is-filled{{/if}}{{#if over}} is-over{{/if}}" data-action="setTrack" data-track="morale" data-n="{{n}}"></button>{{/each}}
+        </div>
+        {{#if morale.zero}}<p class="disco-warn">Мораль на нуле: нервный срыв.</p>{{/if}}
+      </div>
+      <p class="disco-small">Здоровье = Стойкость, Мораль = Сила воли.</p>
+    </section>
+
+    <section class="disco-panel disco-passive">
+      <h3>Пассивно</h3>
+      <p><b class="disco-big">{{savoirFaire}}</b> Эквилибристика — по вам бьют против этого числа.</p>
+      <p class="disco-small">Любой навык без броска: значение + 6.</p>
+    </section>
+  </aside>
+</div>

@@ -1,0 +1,48 @@
+<div class="disco-item-sheet {{kindClass}}">
+  <header class="disco-item-head">
+    <img src="{{img}}" data-action="editImage" alt="" title="Сменить картинку">
+    <div>
+      <span class="disco-item-kind">{{kindLabel}}</span>
+      <input class="disco-name" type="text" name="name" value="{{name}}" spellcheck="false">
+    </div>
+  </header>
+
+  {{#if isThought}}
+  <div class="disco-field-row">
+    <label>Статус
+      <select name="system.status">
+        <option value="research" {{#if researching}}selected{{/if}}>обдумывается</option>
+        <option value="done" {{#unless researching}}selected{{/unless}}>усвоена</option>
+      </select>
+    </label>
+    <label>Время обдумывания
+      <input type="text" name="system.time" value="{{system.time}}" placeholder="например, 2 сцены">
+    </label>
+  </div>
+  <label class="disco-field">Пока обдумывается
+    <input type="text" name="system.researchBonus" value="{{system.researchBonus}}" placeholder="Логика −1">
+  </label>
+  {{#each researchUnknown}}<p class="disco-warn">Не понял: «{{this}}»</p>{{/each}}
+  <label class="disco-field">Когда усвоена
+    <input type="text" name="system.bonus" value="{{system.bonus}}" placeholder="Восприятие +2, Мораль +1">
+  </label>
+  {{#each bonusUnknown}}<p class="disco-warn">Не понял: «{{this}}»</p>{{/each}}
+  {{else}}
+  <div class="disco-field-row">
+    <label class="disco-inline"><input type="checkbox" name="system.active" {{#if system.active}}checked{{/if}}> При себе (бонусы действуют)</label>
+    <label>Урон
+      <input type="number" name="system.damage" value="{{system.damage}}" min="0" max="3" data-dtype="Number" title="Кулак 1, холодное 2, огнестрел 3">
+    </label>
+  </div>
+  <label class="disco-field">Бонусы и штрафы
+    <input type="text" name="system.bonus" value="{{system.bonus}}" placeholder="Энциклопедия +1, Драма −1">
+  </label>
+  {{#each bonusUnknown}}<p class="disco-warn">Не понял: «{{this}}»</p>{{/each}}
+  {{/if}}
+
+  <p class="disco-small">Пиши через запятую: навык или способность и число. Ещё понимаю «Здоровье +1» и «Мораль −1».</p>
+
+  <label class="disco-field disco-grow">Описание
+    <textarea name="system.text" placeholder="{{textPlaceholder}}">{{system.text}}</textarea>
+  </label>
+</div>
