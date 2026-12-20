@@ -26,6 +26,11 @@ export const absUrl = (u) => {
 
 /** Карта «навык → адрес», которую мастер собрал из папки арта (настройка skillArtUrls). Пусто — null. */
 export const artUrls = () => {
+  // Арт, загруженный кнопкой «Арт навыков», хранится в самом мире — он важнее папки.
+  try {
+    const data = game.settings.get("disco", "skillArtData");
+    if (data && typeof data === "object" && Object.keys(data).length) return data;
+  } catch { /* настройки ещё нет */ }
   let map = null;
   try { map = game.settings.get("disco", "skillArtUrls"); } catch { return null; }
   if (!map || typeof map !== "object" || !Object.keys(map).length) return null;

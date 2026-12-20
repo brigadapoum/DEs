@@ -90,13 +90,22 @@ Hooks.once("init", async () => {
 
   game.settings.register(MODULE_ID, "skillArt", {
     name: "Папка с артом навыков",
-    hint: "Папка в файлах мира с 24 картинками навыков: logic.webp, encyclopedia.webp и так далее. Пусто — карточки без арта. Арт в модуль не входит: загрузите его сами.",
+    hint: "Проще — кнопка «Арт навыков» вверху списка актёров: картинки загружаются с компьютера прямо в мир. Это поле — запасной путь: папка в файлах мира с logic.webp, encyclopedia.webp и так далее. Арт в модуль не входит.",
     scope: "world",
     config: true,
     type: String,
     default: "",
     filePicker: "folder",
     onChange: () => refreshSkillArt({ notify: true }),
+  });
+
+  // Арт навыков, загруженный кнопкой «Арт навыков»: картинки прямо в мире (data:-адреса), без папок и хостинга.
+  game.settings.register(MODULE_ID, "skillArtData", {
+    scope: "world",
+    config: false,
+    type: Object,
+    default: {},
+    onChange: () => rerenderCopSheets(),
   });
 
   // Адреса картинок навыков, как их отдаёт файловый браузер Foundry. Собирает мастер, читают все.
@@ -132,7 +141,7 @@ Hooks.once("init", async () => {
   ]);
 
   // Для макросов: game.modules.get("disco").api.rollSkill(actor, "logic")
-  game.modules.get(MODULE_ID).api = { rollSkill, rollPassive, skillVoice, createPregens, refreshSkillArt };
+  game.modules.get(MODULE_ID).api = { rollSkill, rollPassive, skillVoice, createPregens, refreshSkillArt, uploadSkillArt };
   console.log(`${MODULE_ID} | лист копа подключён`);
 });
 
@@ -163,6 +172,8 @@ export async function refreshSkillArt({ notify = false } = {}) {
   }
   const map = artMapFromFiles(files);
   const found = Object.keys(map).length;
+  const uploaded = Object.keys(game.settings.get(MODULE_ID, "skillArtData") ?? {}).length;
+  if (uploaded && !notify) return; // арт уже загружен в мир кнопкой — папка не нужна
   console.log(`${MODULE_ID} | арт навыков: в «${folder}» найдено ${found} из 24`, map);
   await game.settings.set(MODULE_ID, "skillArtUrls", map);
   if (notify || found < 24) {
@@ -244,18 +255,80 @@ export async function createPregens() {
   ui.notifications.info(`Disco: созданы прегены — ${created.map((a) => a.name).join(", ")}.`);
 }
 
+// ── Арт навыков: загрузка картинок с компьютера прямо в мир ─────────────────
+
+/** Файл → уменьшенная картинка data:image/webp (по высоте не больше 300 px). */
+async function fileToDataUrl(file, maxH = 300) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, maxH / bmp.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * k);
+  canvas.height = Math.round(bmp.height * k);
+  canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close?.();
+  return canvas.toDataURL("image/webp", 0.82);
+}
+
+/** Окно мастера: выбрать 24 картинки навыков с компьютера → они сохраняются в мире и видны всем. */
+export async function uploadSkillArt() {
+  if (!game.user.isGM) return;
+  const have = Object.keys(game.settings.get(MODULE_ID, "skillArtData") ?? {}).length;
+  const files = await foundry.applications.api.DialogV2.wait({
+    window: { title: "Арт навыков", icon: "fa-solid fa-images" },
+    classes: ["disco", "disco-dialog"],
+    content: `<div class="disco-roll-dialog">
+      <p>Выберите сразу все картинки навыков (Ctrl+A в окне выбора). Имена — как в архиве: <b>logic.webp</b>, <b>encyclopedia.webp</b>… или по-русски: «Логика.webp».</p>
+      <p class="disco-small">Картинки уменьшатся и сохранятся прямо в мире — папка и настройки не нужны. Сейчас в мире: ${have} из 24.</p>
+      <input type="file" name="files" accept="image/*" multiple>
+    </div>`,
+    rejectClose: false,
+    buttons: [
+      { action: "ok", label: "Загрузить", icon: "fa-solid fa-upload", default: true, callback: (e, button) => [...(button.form.elements.files.files ?? [])] },
+      ...(have ? [{ action: "clear", label: "Убрать арт из мира", icon: "fa-solid fa-trash" }] : []),
+      { action: "cancel", label: "Отмена" },
+    ],
+  });
+  if (files === "clear") {
+    await game.settings.set(MODULE_ID, "skillArtData", {});
+    return ui.notifications.info("Disco: арт навыков убран из мира.");
+  }
+  if (!Array.isArray(files) || !files.length) return;
+  const byName = new Map(files.map((f) => [f.name, f]));
+  const match = artMapFromFiles(files.map((f) => f.name)); // навык → имя файла
+  const data = { ...(game.settings.get(MODULE_ID, "skillArtData") ?? {}) };
+  let ok = 0;
+  for (const [key, name] of Object.entries(match)) {
+    try { data[key] = await fileToDataUrl(byName.get(name)); ok++; }
+    catch (err) { console.warn(`${MODULE_ID} | не прочитал ${name}`, err); }
+  }
+  await game.settings.set(MODULE_ID, "skillArtData", data);
+  const total = Object.keys(data).length;
+  const skipped = files.length - ok;
+  (total === 24 ? ui.notifications.info : ui.notifications.warn).call(ui.notifications,
+    `Disco: загружено ${ok} картинок, в мире ${total} из 24.${skipped ? ` Не подошли по имени: ${skipped}.` : ""}`);
+}
+
 Hooks.on("renderActorDirectory", (app, html) => {
   if (!game.user.isGM) return;
   const root = html instanceof HTMLElement ? html : html?.[0];
   if (!root || root.querySelector(".disco-pregens-btn")) return;
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "disco-pregens-btn";
-  btn.innerHTML = `<i class="fa-solid fa-user-secret"></i> Прегены Disco`;
-  btn.addEventListener("click", () => createPregens());
+  const make = (cls, icon, label, fn) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = cls;
+    btn.innerHTML = `<i class="fa-solid ${icon}"></i> ${label}`;
+    btn.addEventListener("click", fn);
+    return btn;
+  };
+  const row = document.createElement("div");
+  row.className = "disco-dir-row";
+  row.append(
+    make("disco-pregens-btn", "fa-user-secret", "Прегены Disco", () => createPregens()),
+    make("disco-art-btn", "fa-images", "Арт навыков", () => uploadSkillArt()),
+  );
   const actions = root.querySelector(".header-actions") ?? root.querySelector(".directory-header");
-  if (actions) actions.append(btn);
-  else root.prepend(btn);
+  if (actions) actions.append(row);
+  else root.prepend(row);
 });
 
 // ── Чат: сообщения Disco целиком в тёмном оформлении ────────────────────────
