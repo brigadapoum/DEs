@@ -4,8 +4,15 @@ import {
 } from "./logic.mjs";
 import { itemsOf, rollSkill, rollPassive, skillVoice } from "./roll.mjs";
 
+/**
+ * Папка арта навыков как абсолютный адрес. Относительный путь в CSS-переменной браузер достроил бы
+ * от папки стилей модуля (modules/disco/styles/…), поэтому превращаем его в путь от корня сервера.
+ */
 const artFolder = () => {
-  try { return game.settings.get(MODULE_ID, "skillArt"); } catch { return ""; }
+  let f = "";
+  try { f = String(game.settings.get(MODULE_ID, "skillArt") ?? "").trim(); } catch { return ""; }
+  if (!f || /^([a-z][a-z0-9+.-]*:)?\/\//i.test(f) || f.startsWith("/") || f.startsWith("data:")) return f;
+  return foundry.utils.getRoute(f);
 };
 
 const FP = () => foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;

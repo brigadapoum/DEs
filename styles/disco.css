@@ -753,6 +753,7 @@
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.82) 0, rgba(0, 0, 0, 0.35) 34%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%),
     var(--art) center / cover no-repeat,
+    radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--ab) 55%, transparent), transparent 70%),
     #0f0d0b;
 }
 .disco-skill.has-art::before { display: none; }
