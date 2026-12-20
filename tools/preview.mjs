@@ -18,6 +18,7 @@ const items = [
 ];
 const p = PREGENS.find((x) => x.slug === (process.argv[5] || "jeanne"));
 const doc = pregenDoc(p);
+doc.system.rank = process.argv[6] || "";
 const ctx = buildCopContext({ name: doc.name, img: new URL(doc.img.replace("modules/disco/", ""), R).href, sys: doc.system, items: [], editMode: edit, editable: true, artFolder: process.argv[4] || "" });
 const sheet = t("cop.hbs")(ctx);
 const item = t("item.hbs")(buildItemContext({ ...items[3], img: "jeanne.png" }));

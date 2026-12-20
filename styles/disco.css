@@ -110,10 +110,29 @@
   border-left: 3px solid var(--d-gold);
   border-radius: 0;
   padding: 2px 0 2px 10px;
-  resize: vertical;
-  min-height: 80px;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+  min-height: 2.8em;
   box-shadow: none;
 }
+.disco-sheet input.disco-rank {
+  font-family: var(--d-head);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  color: var(--d-gold);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+  height: auto;
+  padding: 0;
+  box-shadow: none;
+  width: 100%;
+}
+.disco-sheet input.disco-rank:hover { border-bottom-color: #5a5146; }
+.disco-sheet input.disco-rank::placeholder { color: #5a5146; }
 .disco-sheet input.disco-name:hover,
 .disco-sheet input.disco-archetype:hover,
 .disco-item-sheet input.disco-name:hover {

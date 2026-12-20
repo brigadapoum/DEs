@@ -12,6 +12,24 @@ function pickImage(doc) {
   return new Picker({ type: "image", current: doc.img, callback: (path) => doc.update({ img: path }) }).browse();
 }
 
+/** Арт навыков: один раз за сессию пробуем загрузить первую картинку и, если её нет, говорим, где искали. */
+const artChecked = new Set();
+function checkSkillArt(root) {
+  const card = root.querySelector(".disco-skill.has-art");
+  if (!card) return;
+  const m = /url\("?(.*?)"?\)/.exec(card.style.getPropertyValue("--art"));
+  const url = m?.[1];
+  if (!url || artChecked.has(url)) return;
+  artChecked.add(url);
+  const img = new Image();
+  img.onload = () => console.log(`disco | арт навыков найден: ${img.src}`);
+  img.onerror = () => {
+    console.warn(`disco | арт навыка не найден: ${img.src}`);
+    ui.notifications.warn(`Disco: не нашёл картинку навыка по адресу ${img.src}. Проверьте «Папку с артом навыков» в настройках модуля: в ней должны лежать logic.webp, encyclopedia.webp и остальные.`, { permanent: true });
+  };
+  img.src = url;
+}
+
 const WORLD_FOLDER = "Disco";
 
 /** Копия мысли или вещи в раздел «Предметы» мира (папка «Disco»), чтобы выдавать другим копам. */
@@ -58,7 +76,7 @@ export function makeCopSheet(Base) {
       return Object.assign(context, buildCopContext({
         name: this.actor.name, img: this.actor.img, sys: this.actor.system, items: itemsOf(this.actor),
         editMode: this.discoEdit, editable: this.isEditable, artFolder: artFolder(),
-      }));
+      }), { uid: this.id });
     }
 
     async _onRender(context, options) {
@@ -74,6 +92,15 @@ export function makeCopSheet(Base) {
           rollPassive(this.actor, el.dataset.skill);
         });
       });
+      // Цитата растёт под текст, без прокрутки.
+      root.querySelectorAll("textarea.disco-autosize").forEach((t) => {
+        const fit = () => { t.style.height = "auto"; t.style.height = `${t.scrollHeight + 2}px`; };
+        fit();
+        t.addEventListener("input", fit);
+        document.fonts?.ready?.then(fit);
+        requestAnimationFrame(fit);
+      });
+      checkSkillArt(root);
       // Перетаскивание вещей и мыслей на лист.
       root.addEventListener("dragover", (event) => event.preventDefault());
       root.addEventListener("drop", (event) => this.#onDrop(event));

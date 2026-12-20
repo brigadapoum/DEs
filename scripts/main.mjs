@@ -46,6 +46,7 @@ Hooks.once("init", async () => {
           inEffect: new f.BooleanField({ initial: false }),
           text: text(),
         })),
+        rank: text(),
         archetype: text(),
         quote: text(),
         notes: text(),

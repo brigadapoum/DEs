@@ -336,6 +336,13 @@ export function voiceCardHtml({ skillKey, text, actorName, art }) {
 </div>`.trim();
 }
 
+// ── Звания РГМ (Источники/Звания РГМ.md): подсказки к полю, вписать можно любое ──
+export const RANKS = [
+  "Младший офицер", "Патрульный офицер", "Сержант", "Лейтенант",
+  "Сержант-ефрейтор", "Лейтенант-ефрейтор", "Лейтенант-дважды-ефрейтор",
+  "Лейтенант-детектив", "Сержант-детектив", "Сателлит-сержант", "Сателлит-лейтенант",
+];
+
 // ── Контекст листа ────────────────────────────────────────────────────────────
 
 /** Всё, что нужно шаблону листа копа. Чистая функция: на вход — данные, на выход — объект для Handlebars. */
@@ -380,6 +387,7 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
   }
   return {
     name, img, editMode: !!editMode, editable: !!editable,
+    rank: sys?.rank ?? "", ranks: RANKS,
     archetype: sys?.archetype ?? "", quote: sys?.quote ?? "", notes: sys?.notes ?? "", state: sys?.state ?? "",
     abilities,
     health: { ...c.health, boxes: boxes(c.health), zero: c.health.value === 0 },

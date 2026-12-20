@@ -50,6 +50,7 @@ export function pregenDoc(p) {
       gear: [],
       health: { value: null },
       morale: { value: null },
+      rank: "",
       archetype: p.archetype,
       quote: p.quote,
       notes: "",
