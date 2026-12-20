@@ -47,7 +47,7 @@ export function makeCopSheet(Base) {
   return class DiscoCopSheet extends Base {
     static DEFAULT_OPTIONS = {
       classes: ["disco", "disco-cop"],
-      position: { width: 1100, height: 800 },
+      position: { width: 1300, height: 920 },
       window: { resizable: true, icon: "fa-solid fa-user-secret" },
       form: { submitOnChange: true, closeOnSubmit: false },
       actions: {

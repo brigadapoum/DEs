@@ -181,7 +181,7 @@ export async function skillVoice(actor, skillKey) {
   if (typeof text !== "string" || !text.trim() || text === "cancel") return null;
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: voiceCardHtml({ skillKey, text: text.trim(), art: artUrls()?.[skillKey] ?? skillArtPath(artFolder(), skillKey) }),
+    content: voiceCardHtml({ skillKey, text: text.trim() }),
     flags: { disco: { voice: { skill: skillKey } } },
   });
 }

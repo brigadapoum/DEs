@@ -1,8 +1,8 @@
 // Disco — модуль Мастерской: свой лист копа поверх любой системы (на Sqyre — Custom System Builder).
 // Коп, мысль и вещь — собственные типы модуля (disco.cop, disco.thought, disco.gear), данные CSB не трогаем.
-import { MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, SKILL_KEYS, ABILITY_KEYS, artMapFromFiles } from "./logic.mjs";
+import { MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, SKILL_KEYS, ABILITY_KEYS, artMapFromFiles, skillArtPath } from "./logic.mjs";
 import { makeCopSheet, makeItemSheet } from "./sheet.mjs";
-import { wireRollDialog, rollSkill, rollPassive, skillVoice } from "./roll.mjs";
+import { wireRollDialog, rollSkill, rollPassive, skillVoice, artUrls, artFolder } from "./roll.mjs";
 
 Hooks.once("init", async () => {
   const f = foundry.data.fields;
@@ -105,7 +105,7 @@ Hooks.once("init", async () => {
     config: false,
     type: Object,
     default: {},
-    onChange: () => rerenderCopSheets(),
+    onChange: () => { rerenderCopSheets(); ui.chat?.render?.(); },
   });
 
   // Адреса картинок навыков, как их отдаёт файловый браузер Foundry. Собирает мастер, читают все.
@@ -357,5 +357,14 @@ function markDiscoMessage(message, html) {
   const el = html instanceof HTMLElement ? html : html?.[0];
   if (!el || !message?.flags?.disco) return;
   el.classList.add("disco-msg");
+  // Миниатюры навыков — из арта мира (кнопка «Арт навыков») или папки; нет арта — прячем место.
+  const urls = artUrls() ?? {};
+  const folder = artFolder();
+  el.querySelectorAll(".disco-card-skillart[data-skill]").forEach((slot) => {
+    const key = slot.dataset.skill;
+    const url = urls[key] ?? (folder ? skillArtPath(folder, key) : "");
+    if (url) slot.style.backgroundImage = `url("${url}")`;
+    else slot.classList.add("is-empty");
+  });
 }
 Hooks.on("renderChatMessageHTML", markDiscoMessage);
