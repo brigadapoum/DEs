@@ -104,7 +104,10 @@
   <aside class="disco-right">
     <section class="disco-panel disco-thoughts">
       <h3>Шкафчик мыслей
-        {{#if editable}}<button type="button" class="disco-add" data-action="createItem" data-kind="thought" title="Новая мысль"><i class="fa-solid fa-plus"></i></button>{{/if}}
+        {{#if editable}}<span class="disco-h3-actions">
+          <button type="button" class="disco-add" data-action="pickThought" title="Мысли из раздела «Предметы»"><i class="fa-solid fa-list"></i></button>
+          <button type="button" class="disco-add" data-action="createItem" data-kind="thought" title="Новая мысль"><i class="fa-solid fa-plus"></i></button>
+        </span>{{/if}}
       </h3>
       {{#if hasThoughts}}
       <ul class="disco-list">

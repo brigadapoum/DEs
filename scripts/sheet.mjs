@@ -12,6 +12,19 @@ function pickImage(doc) {
   return new Picker({ type: "image", current: doc.img, callback: (path) => doc.update({ img: path }) }).browse();
 }
 
+const WORLD_FOLDER = "Disco";
+
+/** Копия мысли или вещи в раздел «Предметы» мира (папка «Disco»), чтобы выдавать другим копам. */
+async function toWorldItems(type, entry) {
+  let folder = game.folders.find((f) => f.type === "Item" && f.name === WORLD_FOLDER);
+  if (!folder) folder = await Folder.create({ name: WORLD_FOLDER, type: "Item", color: "#d9a63a" });
+  const { id, name, img, ...system } = entry;
+  if (type === GEAR_TYPE) system.inEffect = false;
+  const item = await Item.implementation.create({ name, img, type, folder: folder?.id ?? null, system });
+  if (item) ui.notifications.info(`Disco: «${name}» — копия в «Предметах», папка «${WORLD_FOLDER}».`);
+  else ui.notifications.error("Disco: не удалось положить копию в «Предметы».");
+}
+
 export function makeCopSheet(Base) {
   return class DiscoCopSheet extends Base {
     static DEFAULT_OPTIONS = {
@@ -30,6 +43,7 @@ export function makeCopSheet(Base) {
         toggleItem: DiscoCopSheet.#onToggleItem,
         editPortrait: DiscoCopSheet.#onEditPortrait,
         pickGear: DiscoCopSheet.#onPickGear,
+        pickThought: DiscoCopSheet.#onPickThought,
         useItem: DiscoCopSheet.#onUseItem,
         endScene: DiscoCopSheet.#onEndScene,
       },
@@ -103,6 +117,8 @@ export function makeCopSheet(Base) {
           callback: (event, button) => foundry.utils.expandObject(new FDE(button.form).object) },
       ];
       if (!isNew) buttons.push({ action: "delete", label: "Убрать с листа", icon: "fa-solid fa-trash" });
+      if (game.user.isGM) buttons.push({ action: "toWorld", label: "Копию в «Предметы»", icon: "fa-solid fa-box-archive",
+        callback: (event, button) => ({ ...foundry.utils.expandObject(new FDE(button.form).object), toWorld: true }) });
       buttons.push({ action: "cancel", label: "Отмена" });
       const res = await foundry.applications.api.DialogV2.wait({
         window: { title: entry.name, icon: list === "thoughts" ? "fa-solid fa-brain" : "fa-solid fa-briefcase", resizable: true },
@@ -116,6 +132,7 @@ export function makeCopSheet(Base) {
       if (!res || typeof res !== "object") return null;
       const out = { ...entry, ...(res.system ?? {}), name: String(res.name ?? entry.name).trim() || entry.name };
       for (const k of ["damage", "quantity"]) if (k in out) out[k] = Math.max(0, Math.round(Number(out[k]) || 0));
+      if (res.toWorld) await toWorldItems(type, out);
       return out;
     }
 
@@ -210,38 +227,83 @@ export function makeCopSheet(Base) {
       return this.#save(found.list, arr);
     }
 
-    /** Списки модуля (data/gear.json — предметы дела, data/consumables.json — расходники): галочки → вещи на листе. */
+    /** Окно с галочками. docs — [{doc, origin}], describe(doc) — серая подпись. Возвращает отмеченные doc. */
+    async #pickDialog({ title, icon, hint, docs, has, describe }) {
+      const rows = docs.map(({ doc, origin }, i) => {
+        const dup = has.has(doc.name);
+        return `<label class="disco-inline disco-pregen-row${dup ? " is-has" : ""}">
+        <input type="checkbox" name="g${i}" ${dup ? "disabled" : ""}>
+        <b>${esc(doc.name)}</b><span>${esc(describe(doc))}${origin ? ` · ${esc(origin)}` : ""}${dup ? " — уже есть" : ""}</span></label>`;
+      }).join("");
+      const picked = await foundry.applications.api.DialogV2.wait({
+        window: { title, icon },
+        classes: ["disco", "disco-dialog"],
+        content: `<div class="disco-roll-dialog disco-pregen-list"><p class="disco-small">${hint}</p>${rows}</div>`,
+        rejectClose: false,
+        buttons: [
+          { action: "ok", label: "Взять", icon: "fa-solid fa-check", default: true,
+            callback: (event, button) => docs.filter((d, i) => button.form.elements[`g${i}`]?.checked).map((d) => d.doc) },
+          { action: "cancel", label: "Отмена" },
+        ],
+      });
+      return Array.isArray(picked) ? picked : [];
+    }
+
+    /** Наши вещи и мысли из раздела «Предметы» мира. */
+    static worldDocs(type, filter = () => true) {
+      return (game.items?.contents ?? [])
+        .filter((i) => i.type === type && filter(i.system ?? {}))
+        .sort((a, b) => a.name.localeCompare(b.name, "ru"))
+        .map((i) => ({ doc: i.toObject(), origin: "из предметов мира" }));
+    }
+
+    /**
+     * Вещи на выбор: список модуля (data/gear.json — предметы дела, data/consumables.json — расходники)
+     * и наши вещи из раздела «Предметы» мира того же вида.
+     */
     static async #onPickGear(event, target) {
       if (!this.isEditable) return;
       const consumables = target?.dataset?.list === "consumables";
-      let list;
+      let list = [];
       try {
         list = await (await fetch(foundry.utils.getRoute(`modules/${MODULE_ID}/data/${consumables ? "consumables" : "gear"}.json`))).json();
       } catch (err) {
         console.error("disco | не прочитал список", err);
-        return ui.notifications.error("Disco: не удалось прочитать список.");
       }
-      const has = new Set((this.actor.system.gear ?? []).map((e) => e.name));
-      const rows = list.map((g, i) => `<label class="disco-inline disco-pregen-row${has.has(g.name) ? " is-has" : ""}">
-        <input type="checkbox" name="g${i}" ${has.has(g.name) ? "disabled" : ""}>
-        <b>${esc(g.name)}</b><span>${esc(consumables
-          ? [g.system.effect && `${g.system.effect} на сцену`, g.system.cost].filter(Boolean).join("; ")
-          : g.system.bonus || (g.system.damage ? `урон ${g.system.damage}` : ""))}${has.has(g.name) ? " — уже есть" : ""}</span></label>`).join("");
-      const picked = await foundry.applications.api.DialogV2.wait({
-        window: { title: consumables ? "Расходники" : "Предметы дела", icon: `fa-solid ${consumables ? "fa-wine-bottle" : "fa-list"}` },
-        classes: ["disco", "disco-dialog"],
-        content: `<div class="disco-roll-dialog disco-pregen-list"><p class="disco-small">${consumables
+      const docs = [
+        ...list.map((doc) => ({ doc, origin: "" })),
+        ...DiscoCopSheet.worldDocs(GEAR_TYPE, (s) => (s.kind === "consumable") === consumables),
+      ];
+      const picked = await this.#pickDialog({
+        title: consumables ? "Расходники" : "Предметы дела",
+        icon: `fa-solid ${consumables ? "fa-wine-bottle" : "fa-list"}`,
+        hint: consumables
           ? "Каждый — одна порция. Количество меняется в окне вещи (клик по названию)."
-          : "Обычно игрок берёт 1–2 вещи."}</p>${rows}</div>`,
-        rejectClose: false,
-        buttons: [
-          { action: "ok", label: "Взять", icon: "fa-solid fa-briefcase", default: true,
-            callback: (event, button) => list.filter((g, i) => button.form.elements[`g${i}`]?.checked) },
-          { action: "cancel", label: "Отмена" },
-        ],
+          : "Обычно игрок берёт 1–2 вещи. Свои вещи — «Вещь (Disco)» в разделе «Предметы».",
+        docs,
+        has: new Set((this.actor.system.gear ?? []).map((e) => e.name)),
+        describe: (g) => consumables
+          ? [g.system?.effect && `${g.system.effect} на сцену`, g.system?.cost].filter(Boolean).join("; ")
+          : g.system?.bonus || (g.system?.damage ? `урон ${g.system.damage}` : ""),
       });
-      if (!Array.isArray(picked) || !picked.length) return;
-      return this.#add("gear", picked.map((g) => entryFromDoc(g, foundry.utils.randomID()).entry));
+      if (picked.length) return this.#add("gear", picked.map((g) => entryFromDoc(g, foundry.utils.randomID()).entry));
+    }
+
+    /** Мысли на выбор: «Мысль (Disco)» из раздела «Предметы» мира. */
+    static async #onPickThought() {
+      if (!this.isEditable) return;
+      const docs = DiscoCopSheet.worldDocs(THOUGHT_TYPE);
+      if (!docs.length) {
+        return ui.notifications.info("Disco: в разделе «Предметы» пока нет мыслей. Создайте там «Мысль (Disco)» — и она появится в этом списке.");
+      }
+      const picked = await this.#pickDialog({
+        title: "Мысли", icon: "fa-solid fa-brain",
+        hint: "Мысли из раздела «Предметы». Мысль ложится в шкафчик со своим статусом.",
+        docs,
+        has: new Set((this.actor.system.thoughts ?? []).map((e) => e.name)),
+        describe: (t) => [t.system?.researchBonus && `пока обдумывается: ${t.system.researchBonus}`, t.system?.bonus && `усвоена: ${t.system.bonus}`].filter(Boolean).join("; "),
+      });
+      if (picked.length) return this.#add("thoughts", picked.map((t) => entryFromDoc(t, foundry.utils.randomID()).entry));
     }
 
     /** Употребить расходник: цена сразу (Здоровье/Мораль), бонус — до конца сцены, порция −1, строка в чат. */
