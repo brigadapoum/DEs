@@ -101,6 +101,24 @@ export function makeCopSheet(Base) {
         requestAnimationFrame(fit);
       });
       checkSkillArt(root);
+      // «Своё звание…» — окно для своего текста вместо пункта списка.
+      root.querySelector("select.disco-rank")?.addEventListener("change", async (event) => {
+        if (event.target.value !== "__custom__") return;
+        event.stopPropagation();
+        const prev = this.actor.system.rank ?? "";
+        event.target.value = prev;
+        const text = await foundry.applications.api.DialogV2.wait({
+          window: { title: "Своё звание", icon: "fa-solid fa-id-badge" },
+          classes: ["disco", "disco-dialog"],
+          content: `<div class="disco-roll-dialog"><input type="text" name="rank" value="${esc(prev)}" placeholder="Например, лейтенант-сателлит" autofocus></div>`,
+          rejectClose: false,
+          buttons: [
+            { action: "ok", label: "Готово", default: true, callback: (e, button) => button.form.elements.rank.value.trim() },
+            { action: "cancel", label: "Отмена" },
+          ],
+        });
+        if (typeof text === "string" && text !== "cancel" && text !== prev) await this.actor.update({ "system.rank": text });
+      });
       // Перетаскивание вещей и мыслей на лист.
       root.addEventListener("dragover", (event) => event.preventDefault());
       root.addEventListener("drop", (event) => this.#onDrop(event));

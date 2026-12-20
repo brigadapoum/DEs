@@ -281,3 +281,15 @@ test("арт навыков по списку файлов: регистр, ра
   assert.equal(ctx.abilities[0].skills[0].art, "/a/logic.webp");
   assert.equal(ctx.abilities[0].skills[1].art, "");
 });
+
+test("звание: выпадающий список со своим вариантом", () => {
+  const render = (rank) => new JSDOM(tpl("cop.hbs")(buildCopContext({ name: "X", img: "", sys: { rank }, items: [] }))).window.document;
+  let doc = render("Сержант-ефрейтор");
+  const sel = doc.querySelector("select.disco-rank");
+  assert.equal(sel.value, "Сержант-ефрейтор");
+  assert.ok(sel.querySelector("option[value=__custom__]"));
+  doc = render("Капитан-фантом");
+  assert.equal(doc.querySelector("select.disco-rank").value, "Капитан-фантом");
+  doc = render("");
+  assert.ok(doc.querySelector("select.disco-rank.is-empty"));
+});

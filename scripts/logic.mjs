@@ -406,7 +406,9 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
   }
   return {
     name, img, editMode: !!editMode, editable: !!editable,
-    rank: sys?.rank ?? "", ranks: RANKS,
+    rank: sys?.rank ?? "",
+    rankOptions: [...RANKS, ...(sys?.rank && !RANKS.includes(sys.rank) ? [sys.rank] : [])]
+      .map((value) => ({ value, selected: value === sys?.rank })),
     archetype: sys?.archetype ?? "", quote: sys?.quote ?? "", notes: sys?.notes ?? "", state: sys?.state ?? "",
     abilities,
     health: { ...c.health, boxes: boxes(c.health), zero: c.health.value === 0 },

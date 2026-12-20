@@ -4,8 +4,11 @@
       <img src="{{img}}" alt="">
     </div>
     <input class="disco-name" type="text" name="name" value="{{name}}" placeholder="Имя" spellcheck="false">
-    <input class="disco-rank" type="text" name="system.rank" value="{{rank}}" placeholder="Звание" list="disco-ranks-{{uid}}" autocomplete="off">
-    <datalist id="disco-ranks-{{uid}}">{{#each ranks}}<option value="{{this}}"></option>{{/each}}</datalist>
+    <select class="disco-rank{{#unless rank}} is-empty{{/unless}}" name="system.rank" title="Звание">
+      <option value=""{{#unless rank}} selected{{/unless}}>Звание —</option>
+      {{#each rankOptions}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{value}}</option>{{/each}}
+      <option value="__custom__">Своё звание…</option>
+    </select>
     <input class="disco-archetype" type="text" name="system.archetype" value="{{archetype}}" placeholder="Архетип">
     <textarea class="disco-quote disco-autosize" name="system.quote" rows="2" placeholder="Цитата курсивом">{{quote}}</textarea>
     <section class="disco-panel disco-notes">
