@@ -2,6 +2,7 @@
 import {
   DIFFICULTIES, CHECK_KINDS, computeCop, skillInfo, abilityInfo, successChance,
   resolveCheck, resolvePassive, checkCardHtml, passiveCardHtml, voiceCardHtml, esc, signed, skillArtPath,
+  entriesAsItems,
 } from "./logic.mjs";
 
 /**
@@ -15,9 +16,11 @@ export const artFolder = () => {
   return foundry.utils.getRoute(f);
 };
 
-export const itemsOf = (actor) => actor.items.contents.map((i) => ({
-  id: i.id, type: i.type, name: i.name, img: i.img, system: i.system,
-}));
+/** Мысли и вещи копа (из его данных) плюс настоящие предметы Foundry, если они вдруг есть. */
+export const itemsOf = (actor) => [
+  ...entriesAsItems(actor.system),
+  ...actor.items.contents.map((i) => ({ id: i.id, type: i.type, name: i.name, img: i.img, system: i.system })),
+];
 
 function difficultyOptions(selected = 10) {
   return DIFFICULTIES.map((d) => `<option value="${d.value}"${d.value === selected ? " selected" : ""}>${d.value} — ${esc(d.label)}</option>`).join("");

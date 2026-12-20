@@ -842,3 +842,9 @@ li.chat-message.disco-msg .message-content .dice-roll { display: none; }
 }
 .disco-row.is-in-effect { box-shadow: inset 3px 0 0 var(--d-gold); padding-left: 6px; }
 .disco button.disco-use { color: #8a5a1c; }
+
+/* Окно правки мысли/вещи */
+.disco.disco-entry-dialog .window-content { padding: 0; }
+.disco.disco-entry-dialog .disco-item-sheet { height: auto; }
+.disco.disco-entry-dialog .disco-item-sheet .disco-grow textarea { min-height: 110px; }
+.disco.disco-entry-dialog .form-footer { padding: 0 14px 12px; }

@@ -104,6 +104,31 @@ export function parseBonuses(text) {
 
 export const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
 
+// ── Мысли и вещи живут в данных копа (system.thoughts / system.gear), а не отдельными предметами ──
+// Так их не может отменить система мира (Custom System Builder молча отменяет создание чужих предметов).
+
+export const THOUGHT_DEFAULTS = { name: "Новая мысль", img: "icons/svg/daze.svg", status: "research", time: "", researchBonus: "", bonus: "", text: "" };
+export const GEAR_DEFAULTS = {
+  name: "Новая вещь", img: "icons/svg/item-bag.svg", kind: "keep", active: true, bonus: "", damage: 0,
+  effect: "", cost: "", quantity: 1, inEffect: false, text: "",
+};
+
+/** Запись для system.thoughts / system.gear из документа списка (data/*.json) или перетащенного предмета. */
+export function entryFromDoc(doc, id) {
+  const thought = doc.type === THOUGHT_TYPE;
+  const base = thought ? THOUGHT_DEFAULTS : GEAR_DEFAULTS;
+  const sys = doc.system ?? {};
+  const entry = { id, name: doc.name || base.name, img: doc.img || base.img };
+  for (const k of Object.keys(base)) if (!(k in entry)) entry[k] = sys[k] ?? base[k];
+  return { list: thought ? "thoughts" : "gear", entry };
+}
+
+/** Записи копа в виде «предметов» {id, type, name, img, system} — так их понимают расчёт и шаблон. */
+export function entriesAsItems(sys) {
+  const wrap = (type) => (e) => ({ id: e.id, type, name: e.name, img: e.img, system: e });
+  return [...(sys?.thoughts ?? []).map(wrap(THOUGHT_TYPE)), ...(sys?.gear ?? []).map(wrap(GEAR_TYPE))];
+}
+
 /** Какие строки бонусов сейчас действуют: вещь — если активна, мысль — по статусу обдумывания. */
 export function activeBonusSources(items) {
   const out = [];

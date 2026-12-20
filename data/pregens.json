@@ -37,6 +37,8 @@
         "composure": 0
       },
       "signature": "composure",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -107,6 +109,8 @@
         "composure": 0
       },
       "signature": "drama",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -177,6 +181,8 @@
         "composure": 0
       },
       "signature": "physicalInstrument",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -247,6 +253,8 @@
         "composure": 0
       },
       "signature": "visualCalculus",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -317,6 +325,8 @@
         "composure": 0
       },
       "signature": "espritDeCorps",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -387,6 +397,8 @@
         "composure": 0
       },
       "signature": "halfLight",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -457,6 +469,8 @@
         "composure": 0
       },
       "signature": "encyclopedia",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -527,6 +541,8 @@
         "composure": 0
       },
       "signature": "conceptualization",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -597,6 +613,8 @@
         "composure": 0
       },
       "signature": "electrochemistry",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -667,6 +685,8 @@
         "composure": 0
       },
       "signature": "interfacing",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -737,6 +757,8 @@
         "composure": 0
       },
       "signature": "shivers",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },
@@ -807,6 +829,8 @@
         "composure": 0
       },
       "signature": "empathy",
+      "thoughts": [],
+      "gear": [],
       "health": {
         "value": null
       },

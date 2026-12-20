@@ -231,3 +231,34 @@ test("лист расходника рендерится", () => {
   assert.ok(!doc.querySelector("input[name='system.bonus']"));
   assert.equal(doc.querySelectorAll(".disco-warn").length, 0);
 });
+
+test("мысли и вещи в данных копа: запись из списка, расчёт, шаблон", async () => {
+  const { entryFromDoc, entriesAsItems } = await import("../scripts/logic.mjs");
+  const gear = JSON.parse(readFileSync(new URL("data/gear.json", ROOT), "utf8"));
+  const cons = JSON.parse(readFileSync(new URL("data/consumables.json", ROOT), "utf8"));
+  const tie = entryFromDoc(gear[11], "aaaaaaaaaaaaaaaa");
+  assert.equal(tie.list, "gear");
+  assert.equal(tie.entry.bonus, "Внутренняя империя +1, Эквилибристика −1");
+  assert.equal(tie.entry.kind, "keep");
+  assert.equal(tie.entry.id, "aaaaaaaaaaaaaaaa");
+  const alco = entryFromDoc(cons[0], "b").entry;
+  assert.equal(alco.kind, "consumable");
+  const th = entryFromDoc({ type: THOUGHT_TYPE, name: "Мысль", system: { status: "done", bonus: "Логика +1" } }, "c");
+  assert.equal(th.list, "thoughts");
+  assert.equal(th.entry.researchBonus, "");
+
+  const sys = { abilities: { int: 3, psy: 3, fys: 3, mot: 3 }, gear: [tie.entry, { ...alco, inEffect: true }], thoughts: [th.entry] };
+  const items = entriesAsItems(sys);
+  assert.equal(items.length, 3);
+  const c = computeCop(sys, items);
+  assert.equal(c.skills.inlandEmpire.total, 4);
+  assert.equal(c.skills.savoirFaire.total, 2);
+  assert.equal(c.skills.logic.total, 4);
+  assert.equal(c.skills.endurance.total, 4); // алкоголь: Физиология +1
+  const doc = new JSDOM(tpl("cop.hbs")(buildCopContext({ name: "X", img: "", sys, items, editable: true }))).window.document;
+  assert.ok(doc.querySelector(`[data-action=openItem][data-item-id=aaaaaaaaaaaaaaaa]`));
+  assert.equal(doc.querySelectorAll(".disco-thought").length, 1);
+
+  const html = tpl("item.hbs")({ ...buildItemContext({ type: GEAR_TYPE, name: "x", img: "i", system: tie.entry }), inDialog: true });
+  assert.ok(!html.includes('data-action="editImage"'));
+});

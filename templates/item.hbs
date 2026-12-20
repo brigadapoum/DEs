@@ -1,6 +1,6 @@
 <div class="disco-item-sheet {{kindClass}}">
   <header class="disco-item-head">
-    <img src="{{img}}" data-action="editImage" alt="" title="Сменить картинку">
+    <img src="{{img}}" {{#unless inDialog}}data-action="editImage" title="Сменить картинку"{{/unless}} alt="">
     <div>
       <span class="disco-item-kind">{{kindLabel}}</span>
       <input class="disco-name" type="text" name="name" value="{{name}}" spellcheck="false">

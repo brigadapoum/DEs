@@ -46,6 +46,8 @@ export function pregenDoc(p) {
       abilities: { int, psy, fys, mot },
       skills: Object.fromEntries(SKILL_KEYS.map((k) => [k, 0])),
       signature: p.sig,
+      thoughts: [],
+      gear: [],
       health: { value: null },
       morale: { value: null },
       archetype: p.archetype,
