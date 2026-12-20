@@ -112,7 +112,10 @@ test("шаблон вещи и мысли: нераспознанные бону
   }
 });
 
-test("карточки чата экранируют текст", () => {
+test("карточки чата экранируют текст, портрет сверху", async () => {
+  const { portraitHtml } = await import("../scripts/logic.mjs");
+  assert.equal(portraitHtml("icons/svg/mystery-man.svg", "X"), "");
+  assert.ok(checkCardHtml({ skillKey: "logic", skillValue: 1, dice: [2, 3], mods: [], difficulty: 10, result: { total: 6, success: false, crit: null }, img: "a.webp", actorName: "Гастон" }).includes("disco-card-portrait"));
   const html = checkCardHtml({ skillKey: "logic", skillValue: 3, dice: [6, 6], mods: [{ label: "совет", value: 2 }], difficulty: 13, kind: "red", result: { total: 17, success: true, crit: "success" } });
   assert.ok(html.includes("[Очень сложная: Успех]"));
   assert.ok(html.includes("Красная проверка"));
@@ -179,4 +182,16 @@ test("data/pregens.json совпадает с компендием и годит
     assert.deepEqual(d.items, []);
     assert.ok(d.flags.disco.pregen);
   }
+});
+
+test("предметы дела: 12, бонусы распознаются полностью", () => {
+  const gear = JSON.parse(readFileSync(new URL("data/gear.json", ROOT), "utf8"));
+  assert.equal(gear.length, 12);
+  for (const g of gear) {
+    assert.equal(g.type, "disco.gear");
+    assert.deepEqual(parseBonuses(g.system.bonus).unknown, [], g.name);
+    if (g.system.bonus) assert.equal(parseBonuses(g.system.bonus).bonuses.length, 2, g.name);
+  }
+  assert.equal(gear[0].system.damage, 3);
+  assert.equal(gear[3].system.damage, 2);
 });

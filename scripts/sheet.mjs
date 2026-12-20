@@ -2,18 +2,7 @@
 import {
   MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, buildCopContext, computeCop, trackClick, parseBonuses, esc,
 } from "./logic.mjs";
-import { itemsOf, rollSkill, rollPassive, skillVoice } from "./roll.mjs";
-
-/**
- * Папка арта навыков как абсолютный адрес. Относительный путь в CSS-переменной браузер достроил бы
- * от папки стилей модуля (modules/disco/styles/…), поэтому превращаем его в путь от корня сервера.
- */
-const artFolder = () => {
-  let f = "";
-  try { f = String(game.settings.get(MODULE_ID, "skillArt") ?? "").trim(); } catch { return ""; }
-  if (!f || /^([a-z][a-z0-9+.-]*:)?\/\//i.test(f) || f.startsWith("/") || f.startsWith("data:")) return f;
-  return foundry.utils.getRoute(f);
-};
+import { itemsOf, rollSkill, rollPassive, skillVoice, artFolder } from "./roll.mjs";
 
 const FP = () => foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
 
@@ -39,6 +28,7 @@ export function makeCopSheet(Base) {
         deleteItem: DiscoCopSheet.#onDeleteItem,
         toggleItem: DiscoCopSheet.#onToggleItem,
         editPortrait: DiscoCopSheet.#onEditPortrait,
+        pickGear: DiscoCopSheet.#onPickGear,
       },
     };
 
@@ -118,13 +108,17 @@ export function makeCopSheet(Base) {
     }
 
     static async #onCreateItem(event, target) {
-      if (!this.isEditable) return;
+      if (!this.isEditable) return ui.notifications.warn("Disco: у вас нет прав менять этот лист.");
       const thought = target.dataset.kind === "thought";
-      const [item] = await this.actor.createEmbeddedDocuments("Item", [{
-        name: thought ? "Новая мысль" : "Новая вещь",
-        type: thought ? THOUGHT_TYPE : GEAR_TYPE,
-      }]);
-      item?.sheet?.render({ force: true });
+      const data = { name: thought ? "Новая мысль" : "Новая вещь", type: thought ? THOUGHT_TYPE : GEAR_TYPE };
+      try {
+        const [item] = await this.actor.createEmbeddedDocuments("Item", [data]);
+        if (!item) throw new Error("Foundry не создал предмет (createEmbeddedDocuments вернул пусто)");
+        item.sheet?.render({ force: true });
+      } catch (err) {
+        console.error("disco | не удалось создать", data, err);
+        ui.notifications.error(`Disco: не удалось создать ${thought ? "мысль" : "вещь"} — ${err?.message ?? err}`, { permanent: true });
+      }
     }
 
     static #onOpenItem(event, target) {
@@ -147,6 +141,40 @@ export function makeCopSheet(Base) {
       if (!item || !this.isEditable) return;
       if (item.type === GEAR_TYPE) return item.update({ "system.active": !item.system.active });
       return item.update({ "system.status": item.system.status === "done" ? "research" : "done" });
+    }
+
+    /** Предметы дела из списка модуля (data/gear.json): галочки → вещи на листе. */
+    static async #onPickGear() {
+      if (!this.isEditable) return;
+      let list;
+      try {
+        list = await (await fetch(foundry.utils.getRoute(`modules/${MODULE_ID}/data/gear.json`))).json();
+      } catch (err) {
+        console.error("disco | не прочитал data/gear.json", err);
+        return ui.notifications.error("Disco: не удалось прочитать список предметов.");
+      }
+      const has = new Set(this.actor.items.map((i) => i.name));
+      const rows = list.map((g, i) => `<label class="disco-inline disco-pregen-row${has.has(g.name) ? " is-has" : ""}">
+        <input type="checkbox" name="g${i}" ${has.has(g.name) ? "disabled" : ""}>
+        <b>${esc(g.name)}</b><span>${esc(g.system.bonus || (g.system.damage ? `урон ${g.system.damage}` : ""))}${has.has(g.name) ? " — уже есть" : ""}</span></label>`).join("");
+      const picked = await foundry.applications.api.DialogV2.wait({
+        window: { title: "Предметы дела", icon: "fa-solid fa-list" },
+        classes: ["disco", "disco-dialog"],
+        content: `<div class="disco-roll-dialog disco-pregen-list"><p class="disco-small">Обычно игрок берёт 1–2 вещи.</p>${rows}</div>`,
+        rejectClose: false,
+        buttons: [
+          { action: "ok", label: "Взять", icon: "fa-solid fa-briefcase", default: true,
+            callback: (event, button) => list.filter((g, i) => button.form.elements[`g${i}`]?.checked) },
+          { action: "cancel", label: "Отмена" },
+        ],
+      });
+      if (!Array.isArray(picked) || !picked.length) return;
+      try {
+        await this.actor.createEmbeddedDocuments("Item", picked.map((g) => foundry.utils.deepClone(g)));
+      } catch (err) {
+        console.error("disco | не удалось выдать предметы", err);
+        ui.notifications.error(`Disco: не удалось выдать предметы — ${err?.message ?? err}`, { permanent: true });
+      }
     }
 
     static #onEditPortrait() {

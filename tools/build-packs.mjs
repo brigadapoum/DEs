@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { compilePack } from "@foundryvtt/foundryvtt-cli";
 import { PREGENS, pregenDoc } from "./pregens-data.mjs";
+import { GEAR, gearDoc } from "./gear-data.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const src = path.join(root, "packs-src", "pregens");
@@ -23,4 +24,6 @@ const plain = PREGENS.map((p) => {
   return doc;
 });
 fs.writeFileSync(path.join(root, "data", "pregens.json"), JSON.stringify(plain, null, 2));
+fs.writeFileSync(path.join(root, "data", "gear.json"), JSON.stringify(GEAR.map(gearDoc), null, 2));
+console.log(`data/gear.json: ${GEAR.length}`);
 console.log(`packs/pregens: ${PREGENS.length}`);

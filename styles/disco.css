@@ -765,3 +765,71 @@ button.disco-pregens-btn { flex: 1 1 100%; }
 .disco-pregen-list img { width: 32px; height: 40px; object-fit: cover; border: 1px solid #3a332a; }
 .disco-pregen-list span { color: var(--d-muted); font-size: 12px; }
 .disco-pregen-list .is-has { opacity: 0.5; }
+
+/* ── Чат: тёмное сообщение и большой портрет сверху (как в CBR+PNK) ── */
+li.chat-message.disco-msg {
+  background: #14110e;
+  border: 1px solid #3a332a;
+  color: #e9e0cd;
+  padding: 4px 4px 6px;
+}
+li.chat-message.disco-msg .message-header,
+li.chat-message.disco-msg .message-header * { color: #9c917e; }
+li.chat-message.disco-msg .message-header .message-sender { color: #e9e0cd; }
+li.chat-message.disco-msg .message-content { margin-top: 2px; }
+/* кубики Foundry под карточкой не нужны: всё уже на карточке */
+li.chat-message.disco-msg .message-content .dice-roll { display: none; }
+
+.disco-card { padding: 0 0 8px; }
+.disco-card > :not(.disco-card-portrait) { margin-left: 9px; margin-right: 9px; }
+.disco-card-head { padding-top: 7px; }
+.disco-card-portrait {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+  background: #000;
+}
+.disco-card-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 36%;
+  border: 0;
+  border-radius: 0;
+}
+.disco-card-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(18, 16, 16, 0.92) 100%);
+  pointer-events: none;
+}
+.disco-card-name {
+  position: absolute;
+  left: 9px;
+  bottom: 6px;
+  z-index: 1;
+  font-family: "Disco PT Serif", "PT Serif", Georgia, serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: #f2e6c9;
+  text-shadow: 0 1px 3px #000;
+}
+.disco-card.is-passive .disco-card-portrait { height: 120px; }
+
+.disco-voice.has-art {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+.disco-voice-art {
+  width: 54px;
+  height: 75px;
+  object-fit: cover;
+  border: 1px solid var(--ab);
+  border-radius: 0;
+  flex: 0 0 auto;
+}
+
+.disco-h3-actions { display: flex; gap: 2px; }

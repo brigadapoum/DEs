@@ -223,8 +223,16 @@ const esc = (s) => String(s ?? "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export { esc };
 
+const DEFAULT_IMGS = ["icons/svg/mystery-man.svg", "icons/svg/mystery-man-black.svg"];
+
+/** Большой портрет сверху карточки, как в CBR+PNK. Без портрета (или с заглушкой Foundry) — ничего. */
+export function portraitHtml(img, name) {
+  if (!img || DEFAULT_IMGS.includes(img)) return "";
+  return `<div class="disco-card-portrait"><img src="${esc(img)}" alt="">${name ? `<span class="disco-card-name">${esc(name)}</span>` : ""}</div>`;
+}
+
 /** HTML карточки проверки в чате. */
-export function checkCardHtml({ skillKey, skillValue, dice, mods, difficulty, kind, result, actorName }) {
+export function checkCardHtml({ skillKey, skillValue, dice, mods, difficulty, kind, result, actorName, img }) {
   const s = skillInfo(skillKey);
   const ab = abilityInfo(s.ability);
   const verdict = result.success ? "Успех" : "Провал";
@@ -234,6 +242,7 @@ export function checkCardHtml({ skillKey, skillValue, dice, mods, difficulty, ki
   const kindInfo = CHECK_KINDS[kind];
   return `
 <div class="disco-card ${result.success ? "is-success" : "is-fail"}${kind ? ` is-${kind}` : ""}" style="--ab:${ab.color}">
+  ${portraitHtml(img, actorName)}
   <div class="disco-card-head">
     <span class="disco-card-skill">${esc(s.label)}</span>
     <span class="disco-card-verdict">[${esc(difficultyLabel(difficulty))}: ${verdict}]</span>
@@ -248,34 +257,34 @@ export function checkCardHtml({ skillKey, skillValue, dice, mods, difficulty, ki
   </div>
   ${modsHtml ? `<div class="disco-card-mods">${modsHtml}</div>` : ""}
   ${critNote ? `<div class="disco-card-crit">${critNote}</div>` : ""}
-  ${actorName ? `<div class="disco-card-who">${esc(actorName)}</div>` : ""}
 </div>`.trim();
 }
 
 /** HTML пассивной проверки. */
-export function passiveCardHtml({ skillKey, skillValue, difficulty, result, actorName }) {
+export function passiveCardHtml({ skillKey, skillValue, difficulty, result, actorName, img }) {
   const s = skillInfo(skillKey);
   const ab = abilityInfo(s.ability);
   return `
 <div class="disco-card is-passive ${result.success ? "is-success" : "is-fail"}" style="--ab:${ab.color}">
+  ${portraitHtml(img, actorName)}
   <div class="disco-card-head">
     <span class="disco-card-skill">${esc(s.label)}</span>
     <span class="disco-card-verdict">[${esc(difficultyLabel(difficulty))}: ${result.success ? "Успех" : "Провал"}]</span>
   </div>
   <div class="disco-card-kind">Пассивная проверка: ${skillValue} + 6 = ${result.total} против ${difficulty}</div>
-  ${actorName ? `<div class="disco-card-who">${esc(actorName)}</div>` : ""}
 </div>`.trim();
 }
 
 /** HTML реплики навыка — как голос в голове в игре. */
-export function voiceCardHtml({ skillKey, text, actorName }) {
+export function voiceCardHtml({ skillKey, text, actorName, art }) {
   const s = skillInfo(skillKey);
   const ab = abilityInfo(s.ability);
   const body = esc(text).replace(/\n/g, "<br>");
   return `
-<div class="disco-voice" style="--ab:${ab.color}">
-  <span class="disco-voice-skill">${esc(s.label.toUpperCase())}</span><span class="disco-voice-dash"> — </span><span class="disco-voice-text">${body}</span>
-  ${actorName ? `<div class="disco-card-who">${esc(actorName)}</div>` : ""}
+<div class="disco-voice${art ? " has-art" : ""}" style="--ab:${ab.color}">
+  ${art ? `<img class="disco-voice-art" src="${esc(art)}" alt="">` : ""}
+  <div><span class="disco-voice-skill">${esc(s.label.toUpperCase())}</span><span class="disco-voice-dash"> — </span><span class="disco-voice-text">${body}</span>
+  ${actorName ? `<div class="disco-card-who">${esc(actorName)}</div>` : ""}</div>
 </div>`.trim();
 }
 

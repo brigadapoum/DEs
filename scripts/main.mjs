@@ -181,3 +181,11 @@ Hooks.on("renderActorDirectory", (app, html) => {
   if (actions) actions.append(btn);
   else root.prepend(btn);
 });
+
+// ── Чат: сообщения Disco целиком в тёмном оформлении ────────────────────────
+function markDiscoMessage(message, html) {
+  const el = html instanceof HTMLElement ? html : html?.[0];
+  if (!el || !message?.flags?.disco) return;
+  el.classList.add("disco-msg");
+}
+Hooks.on("renderChatMessageHTML", markDiscoMessage);

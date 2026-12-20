@@ -60,7 +60,10 @@
     <div class="disco-bottom">
       <section class="disco-panel disco-gear">
         <h3>Снаряжение
-          {{#if editable}}<button type="button" class="disco-add" data-action="createItem" data-kind="gear" title="Добавить вещь"><i class="fa-solid fa-plus"></i></button>{{/if}}
+          {{#if editable}}<span class="disco-h3-actions">
+            <button type="button" class="disco-add" data-action="pickGear" title="Предметы дела — выбрать из списка"><i class="fa-solid fa-list"></i></button>
+            <button type="button" class="disco-add" data-action="createItem" data-kind="gear" title="Новая вещь"><i class="fa-solid fa-plus"></i></button>
+          </span>{{/if}}
         </h3>
         {{#if hasGear}}
         <ul class="disco-list">
@@ -76,7 +79,7 @@
           {{/each}}
         </ul>
         {{else}}
-        <p class="disco-empty">Перетащи вещь сюда или нажми +</p>
+        <p class="disco-empty">Список — предметы дела, + — своя вещь. Можно перетащить</p>
         {{/if}}
       </section>
       <section class="disco-panel disco-state">

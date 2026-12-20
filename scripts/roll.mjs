@@ -1,8 +1,19 @@
 // Броски из листа: активная проверка с окном сложности, пассивная проверка, реплика навыка.
 import {
   DIFFICULTIES, CHECK_KINDS, computeCop, skillInfo, abilityInfo, successChance,
-  resolveCheck, resolvePassive, checkCardHtml, passiveCardHtml, voiceCardHtml, esc, signed,
+  resolveCheck, resolvePassive, checkCardHtml, passiveCardHtml, voiceCardHtml, esc, signed, skillArtPath,
 } from "./logic.mjs";
+
+/**
+ * Папка арта навыков как абсолютный адрес. Относительный путь в CSS-переменной браузер достроил бы
+ * от папки стилей модуля (modules/disco/styles/…), поэтому превращаем его в путь от корня сервера.
+ */
+export const artFolder = () => {
+  let f = "";
+  try { f = String(game.settings.get("disco", "skillArt") ?? "").trim(); } catch { return ""; }
+  if (!f || /^([a-z][a-z0-9+.-]*:)?\/\//i.test(f) || f.startsWith("/") || f.startsWith("data:")) return f;
+  return foundry.utils.getRoute(f);
+};
 
 export const itemsOf = (actor) => actor.items.contents.map((i) => ({
   id: i.id, type: i.type, name: i.name, img: i.img, system: i.system,
@@ -81,6 +92,7 @@ export async function rollSkill(actor, skillKey) {
   const result = resolveCheck({ dice, skill: skill.total, mods, difficulty: data.difficulty });
   const content2 = checkCardHtml({
     skillKey, skillValue: skill.total, dice, mods, difficulty: data.difficulty, kind: data.kind, result,
+    img: actor.img, actorName: actor.name,
   });
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
@@ -121,7 +133,7 @@ export async function rollPassive(actor, skillKey) {
   const result = resolvePassive(skill.total, data.difficulty);
   const msg = {
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: passiveCardHtml({ skillKey, skillValue: skill.total, difficulty: data.difficulty, result }),
+    content: passiveCardHtml({ skillKey, skillValue: skill.total, difficulty: data.difficulty, result, img: actor.img, actorName: actor.name }),
     flags: { disco: { passive: { skill: skillKey, difficulty: data.difficulty, success: result.success } } },
   };
   if (data.gm) msg.whisper = ChatMessage.getWhisperRecipients("GM").map((u) => u.id);
@@ -146,7 +158,7 @@ export async function skillVoice(actor, skillKey) {
   if (typeof text !== "string" || !text.trim() || text === "cancel") return null;
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: voiceCardHtml({ skillKey, text: text.trim() }),
+    content: voiceCardHtml({ skillKey, text: text.trim(), art: skillArtPath(artFolder(), skillKey) }),
     flags: { disco: { voice: { skill: skillKey } } },
   });
 }

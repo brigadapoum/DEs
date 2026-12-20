@@ -1,5 +1,5 @@
-2026/12/20-20:46:33.655576 7f2b8e3fd6c0 Delete type=3 #1
-2026/12/20-20:46:33.658038 7f2b8d3fb6c0 Level-0 table #5: started
-2026/12/20-20:46:33.658438 7f2b8d3fb6c0 Level-0 table #5: 5338 bytes OK
-2026/12/20-20:46:33.658587 7f2b8d3fb6c0 Delete type=0 #3
-2026/12/20-20:46:33.658668 7f2b8d3fb6c0 Manual compaction at level-0 from '!actors!discopregen00001' @ 72057594037927935 : 1 .. '!actors!discopregen00012' @ 0 : 0; will stop at (end)
+2026/12/20-21:01:58.406078 7f8631ffc6c0 Delete type=3 #1
+2026/12/20-21:01:58.408661 7f86317fb6c0 Level-0 table #5: started
+2026/12/20-21:01:58.409156 7f86317fb6c0 Level-0 table #5: 5338 bytes OK
+2026/12/20-21:01:58.409320 7f86317fb6c0 Delete type=0 #3
+2026/12/20-21:01:58.409379 7f86317fb6c0 Manual compaction at level-0 from '!actors!discopregen00001' @ 72057594037927935 : 1 .. '!actors!discopregen00012' @ 0 : 0; will stop at (end)

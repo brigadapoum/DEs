@@ -1,0 +1,218 @@
+[
+  {
+    "name": "9-мм трёхствольный револьвер «Пеппербокс»",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 100,
+    "system": {
+      "active": true,
+      "bonus": "",
+      "damage": 3,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 1
+      }
+    }
+  },
+  {
+    "name": "Ручной прожектор",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 200,
+    "system": {
+      "active": true,
+      "bonus": "Самообладание +1, Авторитет −1",
+      "damage": 0,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 2
+      }
+    }
+  },
+  {
+    "name": "Солнечные очки «Суперзвезда»",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 300,
+    "system": {
+      "active": true,
+      "bonus": "Эквилибристика +1, Визуальный анализ −1",
+      "damage": 0,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 3
+      }
+    }
+  },
+  {
+    "name": "Пожарный топорик",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 400,
+    "system": {
+      "active": true,
+      "bonus": "",
+      "damage": 2,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 4
+      }
+    }
+  },
+  {
+    "name": "Пара раций",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 500,
+    "system": {
+      "active": true,
+      "bonus": "Трепет +1, Сумрак −1",
+      "damage": 0,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 5
+      }
+    }
+  },
+  {
+    "name": "Мультитул",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 600,
+    "system": {
+      "active": true,
+      "bonus": "Техника +1, Эмпатия −1",
+      "damage": 0,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 6
+      }
+    }
+  },
+  {
+    "name": "Плюшевый микрокролик",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 700,
+    "system": {
+      "active": true,
+      "bonus": "Сила воли +1, Авторитет −1",
+      "damage": 0,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 7
+      }
+    }
+  },
+  {
+    "name": "Перчатки без пальцев",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 800,
+    "system": {
+      "active": true,
+      "bonus": "Электрохимия +1, Полицейская волна −1",
+      "damage": 0,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 8
+      }
+    }
+  },
+  {
+    "name": "Широкополая шляпа",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 900,
+    "system": {
+      "active": true,
+      "bonus": "Энциклопедия +1, Болевой порог −1",
+      "damage": 0,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 9
+      }
+    }
+  },
+  {
+    "name": "Кепка лейтенанта РГМ",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 1000,
+    "system": {
+      "active": true,
+      "bonus": "Авторитет +1, Скорость реакции −1",
+      "damage": 0,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 10
+      }
+    }
+  },
+  {
+    "name": "Удостоверение РГМ",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 1100,
+    "system": {
+      "active": true,
+      "bonus": "Внушение +1, Концептуализация −1",
+      "damage": 0,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 11
+      }
+    }
+  },
+  {
+    "name": "Ужасный галстук",
+    "type": "disco.gear",
+    "img": "icons/svg/item-bag.svg",
+    "sort": 1200,
+    "system": {
+      "active": true,
+      "bonus": "Внутренняя империя +1, Эквилибристика −1",
+      "damage": 0,
+      "text": "Предмет дела.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "gear": 12
+      }
+    }
+  }
+]
