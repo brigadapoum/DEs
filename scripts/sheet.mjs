@@ -3,7 +3,7 @@ import {
   MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, buildCopContext, computeCop, trackClick, parseBonuses, esc,
   costAlternatives, applyCost, signed, entryFromDoc, THOUGHT_DEFAULTS, GEAR_DEFAULTS,
 } from "./logic.mjs";
-import { itemsOf, rollSkill, rollPassive, skillVoice, artFolder } from "./roll.mjs";
+import { itemsOf, rollSkill, rollPassive, skillVoice, artFolder, artUrls } from "./roll.mjs";
 
 const FP = () => foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
 
@@ -75,7 +75,7 @@ export function makeCopSheet(Base) {
       const context = await super._prepareContext(options);
       return Object.assign(context, buildCopContext({
         name: this.actor.name, img: this.actor.img, sys: this.actor.system, items: itemsOf(this.actor),
-        editMode: this.discoEdit, editable: this.isEditable, artFolder: artFolder(),
+        editMode: this.discoEdit, editable: this.isEditable, artFolder: artFolder(), artUrls: artUrls(),
       }), { uid: this.id });
     }
 

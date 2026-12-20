@@ -262,3 +262,22 @@ test("мысли и вещи в данных копа: запись из спи�
   const html = tpl("item.hbs")({ ...buildItemContext({ type: GEAR_TYPE, name: "x", img: "i", system: tie.entry }), inDialog: true });
   assert.ok(!html.includes('data-action="editImage"'));
 });
+
+test("арт навыков по списку файлов: регистр, расширение, русские имена, полный URL", async () => {
+  const { artMapFromFiles } = await import("../scripts/logic.mjs");
+  const map = artMapFromFiles([
+    "worlds/Disco/disco-skills/logic.webp",
+    "worlds/Disco/disco-skills/VisualCalculus.PNG",
+    "https://cdn.example.com/u/worlds/Disco/disco-skills/inlandEmpire.webp?v=2",
+    "worlds/Disco/disco-skills/%D0%94%D1%80%D0%B0%D0%BC%D0%B0.webp", // «Драма»
+    "worlds/Disco/disco-skills/readme.txt",
+  ]);
+  assert.equal(map.logic, "worlds/Disco/disco-skills/logic.webp");
+  assert.equal(map.visualCalculus, "worlds/Disco/disco-skills/VisualCalculus.PNG");
+  assert.equal(map.inlandEmpire, "https://cdn.example.com/u/worlds/Disco/disco-skills/inlandEmpire.webp?v=2");
+  assert.ok(map.drama.endsWith(".webp"));
+  assert.equal(Object.keys(map).length, 4);
+  const ctx = buildCopContext({ name: "X", img: "", sys: {}, items: [], artUrls: { logic: "/a/logic.webp" } });
+  assert.equal(ctx.abilities[0].skills[0].art, "/a/logic.webp");
+  assert.equal(ctx.abilities[0].skills[1].art, "");
+});

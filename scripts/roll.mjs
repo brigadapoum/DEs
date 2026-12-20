@@ -17,6 +17,21 @@ export const artFolder = () => {
 };
 
 /** Мысли и вещи копа (из его данных) плюс настоящие предметы Foundry, если они вдруг есть. */
+/** Адрес файла для <img>/CSS: полный URL оставляем, относительный путь — от корня сервера. */
+export const absUrl = (u) => {
+  const s = String(u ?? "");
+  if (!s || /^([a-z][a-z0-9+.-]*:)?\/\//i.test(s) || s.startsWith("/") || s.startsWith("data:")) return s;
+  return foundry.utils.getRoute(s);
+};
+
+/** Карта «навык → адрес», которую мастер собрал из папки арта (настройка skillArtUrls). Пусто — null. */
+export const artUrls = () => {
+  let map = null;
+  try { map = game.settings.get("disco", "skillArtUrls"); } catch { return null; }
+  if (!map || typeof map !== "object" || !Object.keys(map).length) return null;
+  return Object.fromEntries(Object.entries(map).map(([k, v]) => [k, absUrl(v)]));
+};
+
 export const itemsOf = (actor) => [
   ...entriesAsItems(actor.system),
   ...actor.items.contents.map((i) => ({ id: i.id, type: i.type, name: i.name, img: i.img, system: i.system })),
@@ -161,7 +176,7 @@ export async function skillVoice(actor, skillKey) {
   if (typeof text !== "string" || !text.trim() || text === "cancel") return null;
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: voiceCardHtml({ skillKey, text: text.trim(), art: skillArtPath(artFolder(), skillKey) }),
+    content: voiceCardHtml({ skillKey, text: text.trim(), art: artUrls()?.[skillKey] ?? skillArtPath(artFolder(), skillKey) }),
     flags: { disco: { voice: { skill: skillKey } } },
   });
 }

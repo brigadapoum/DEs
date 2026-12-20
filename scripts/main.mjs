@@ -1,6 +1,6 @@
 // Disco — модуль Мастерской: свой лист копа поверх любой системы (на Sqyre — Custom System Builder).
 // Коп, мысль и вещь — собственные типы модуля (disco.cop, disco.thought, disco.gear), данные CSB не трогаем.
-import { MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, SKILL_KEYS, ABILITY_KEYS } from "./logic.mjs";
+import { MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, SKILL_KEYS, ABILITY_KEYS, artMapFromFiles } from "./logic.mjs";
 import { makeCopSheet, makeItemSheet } from "./sheet.mjs";
 import { wireRollDialog, rollSkill, rollPassive, skillVoice } from "./roll.mjs";
 
@@ -96,11 +96,16 @@ Hooks.once("init", async () => {
     type: String,
     default: "",
     filePicker: "folder",
-    onChange: () => {
-      for (const app of foundry.applications.instances?.values?.() ?? []) {
-        if (app.options?.classes?.includes("disco-cop")) app.render();
-      }
-    },
+    onChange: () => refreshSkillArt({ notify: true }),
+  });
+
+  // Адреса картинок навыков, как их отдаёт файловый браузер Foundry. Собирает мастер, читают все.
+  game.settings.register(MODULE_ID, "skillArtUrls", {
+    scope: "world",
+    config: false,
+    type: Object,
+    default: {},
+    onChange: () => rerenderCopSheets(),
   });
 
   CONFIG.Actor.dataModels[COP_TYPE] = CopData;
@@ -127,9 +132,49 @@ Hooks.once("init", async () => {
   ]);
 
   // Для макросов: game.modules.get("disco").api.rollSkill(actor, "logic")
-  game.modules.get(MODULE_ID).api = { rollSkill, rollPassive, skillVoice, createPregens };
+  game.modules.get(MODULE_ID).api = { rollSkill, rollPassive, skillVoice, createPregens, refreshSkillArt };
   console.log(`${MODULE_ID} | лист копа подключён`);
 });
+
+function rerenderCopSheets() {
+  for (const app of foundry.applications.instances?.values?.() ?? []) {
+    if (app.options?.classes?.includes("disco-cop")) app.render();
+  }
+}
+
+/**
+ * Мастер просматривает папку арта через файловый браузер Foundry (тем же путём, каким тот показывает превью)
+ * и сохраняет карту «навык → адрес». Так картинки находятся на любом хостинге, включая Sqyre.
+ */
+export async function refreshSkillArt({ notify = false } = {}) {
+  if (!game.user?.isGM) return rerenderCopSheets();
+  const folder = String(game.settings.get(MODULE_ID, "skillArt") ?? "").trim().replace(/\/+$/, "");
+  if (!folder) {
+    await game.settings.set(MODULE_ID, "skillArtUrls", {});
+    return;
+  }
+  const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+  let files = [];
+  for (const source of ["data", "public", "s3"]) {
+    try {
+      const res = await FP.browse(source, folder);
+      if (res?.files?.length) { files = res.files; break; }
+    } catch (err) { /* у этого хранилища такой папки нет — пробуем следующее */ }
+  }
+  const map = artMapFromFiles(files);
+  const found = Object.keys(map).length;
+  console.log(`${MODULE_ID} | арт навыков: в «${folder}» найдено ${found} из 24`, map);
+  await game.settings.set(MODULE_ID, "skillArtUrls", map);
+  if (notify || found < 24) {
+    const msg = found
+      ? `Disco: арт навыков — найдено ${found} из 24 картинок в «${folder}».`
+      : `Disco: в папке «${folder}» не нашёл картинок навыков (logic.webp, encyclopedia.webp…).`;
+    (found === 24 ? ui.notifications.info : ui.notifications.warn).call(ui.notifications, msg);
+  }
+}
+
+// Мастер пересобирает карту арта при каждом входе в мир: вдруг файлы добавили.
+Hooks.once("ready", () => { if (game.user.isGM) refreshSkillArt(); });
 
 // Шанс успеха в окне броска пересчитывается на лету.
 Hooks.on("renderDialogV2", (app, element) => {

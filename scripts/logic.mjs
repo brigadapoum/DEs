@@ -352,7 +352,26 @@ export function skillArtPath(folder, key) {
   return f ? encodeURI(`${f}/${key}.webp`) : "";
 }
 
-export function buildCopContext({ name, img, sys, items, editMode, editable, artFolder = "" }) {
+/**
+ * Карта «навык → адрес картинки» из списка файлов папки (как его отдаёт файловый браузер Foundry).
+ * Имя файла сравнивается без регистра и расширения: logic.webp, Logic.PNG, «Логика.webp» — всё подходит.
+ */
+export function artMapFromFiles(files) {
+  const byName = new Map();
+  for (const url of files ?? []) {
+    const base = decodeURIComponent(String(url).split(/[?#]/)[0].split("/").pop() ?? "");
+    const stem = norm(base.replace(/\.[a-z0-9]+$/i, ""));
+    if (stem) byName.set(stem, url);
+  }
+  const out = {};
+  for (const s of SKILLS) {
+    const url = byName.get(norm(s.key)) ?? byName.get(norm(s.label));
+    if (url) out[s.key] = url;
+  }
+  return out;
+}
+
+export function buildCopContext({ name, img, sys, items, editMode, editable, artFolder = "", artUrls = null }) {
   const c = computeCop(sys, items);
   const boxes = (track) => Array.from({ length: Math.max(track.max, track.value) }, (_, i) => ({
     n: i + 1, filled: i < track.value, over: i >= track.max,
@@ -361,7 +380,7 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
     key: a.key, label: a.label, color: a.color, value: c.abilities[a.key],
     skills: a.skills.map(([key]) => {
       const s = c.skills[key];
-      return { ...s, tooltip: skillBreakdown(s), hasBonus: s.bonuses.length > 0 || s.dev !== 0, art: skillArtPath(artFolder, key) };
+      return { ...s, tooltip: skillBreakdown(s), hasBonus: s.bonuses.length > 0 || s.dev !== 0, art: artUrls ? (artUrls[key] ?? "") : skillArtPath(artFolder, key) };
     }),
   }));
   const thoughts = [];
