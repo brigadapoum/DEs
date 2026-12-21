@@ -1,0 +1,407 @@
+// Сцена дела Disco — слой 1920×1080 поверх холста Foundry (как сцена корабля в MyMothership).
+// Данные сцены — во флаге disco.case (см. case-logic.mjs). Правит только мастер; игроки видят открытое.
+// Задник во весь экран; сверху шкала дня; под ней домофон · фото копов · вырезка; ниже пять рамок для арта.
+import { MODULE_ID, COP_TYPE, computeCop, entriesAsItems } from "./logic.mjs";
+import { STAGE, CARDS, normCase, caseStageHtml, fitStage, shiftTime, nextFit, hhmm, parseTime, DAY, DEADLINE_COLORS } from "./case-logic.mjs";
+
+const FLAG = "case";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isCase = (scene) => !!scene?.getFlag?.(MODULE_ID, FLAG);
+const dataOf = (scene) => normCase(scene?.getFlag?.(MODULE_ID, FLAG));
+const cardDef = (id) => CARDS.find((c) => c.id === id);
+const Dialog = () => foundry.applications.api.DialogV2;
+const FP = () => foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+
+// ---------- данные ----------
+
+/** Изменить данные текущей сцены дела: fn получает копию и меняет её. Только мастер. */
+async function change(fn) {
+  const scene = canvas?.scene;
+  if (!isCase(scene) || !game.user.isGM) return;
+  const data = dataOf(scene);
+  fn(data);
+  await scene.setFlag(MODULE_ID, FLAG, data);
+}
+
+/** Кто на фото: выбранные мастером актёры или, по умолчанию, копы игроков. */
+function copList(data) {
+  const ids = data.cops ?? game.actors.filter((a) => a.type === COP_TYPE && a.hasPlayerOwner).map((a) => a.id);
+  return ids.map((id) => game.actors.get(id)).filter(Boolean).slice(0, 6).map((a) => {
+    let health = { max: 0, value: 0 }, morale = { max: 0, value: 0 };
+    if (a.type === COP_TYPE) {
+      try {
+        const c = computeCop(a.system, entriesAsItems(a.system));
+        health = c.health; morale = c.morale;
+      } catch (err) { console.warn(`${MODULE_ID} | не посчитал копа ${a.name}`, err); }
+    }
+    return { id: a.id, name: a.name, img: a.img, health, morale };
+  });
+}
+
+// ---------- сцена ----------
+
+/** Новая сцена дела: пустой холст под слоем, данные по умолчанию. */
+export async function createCaseScene() {
+  if (!game.user.isGM) return null;
+  const scene = await Scene.create({
+    name: "Сцена дела",
+    navName: "Дело",
+    navigation: true,
+    width: STAGE.w, height: STAGE.h, padding: 0,
+    backgroundColor: "#0E1315",
+    grid: { type: CONST.GRID_TYPES.GRIDLESS, size: 100 },
+    tokenVision: false,
+    fog: { exploration: false },
+    flags: { [MODULE_ID]: { [FLAG]: normCase({}) } },
+  });
+  await scene?.view();
+  ui.notifications.info("Disco: сцена дела создана. Переименуйте её под дело; всё остальное — прямо на экране.");
+  return scene;
+}
+
+// ---------- слой ----------
+
+let root = null;
+
+/** Свободное место между панелями Foundry. */
+function freeArea() {
+  const W = window.innerWidth, H = window.innerHeight;
+  const area = { left: 0, top: 0, right: W, bottom: H };
+  const r = (sel) => { const el = document.querySelector(sel); if (!el) return null; const b = el.getBoundingClientRect(); return b.width && b.height ? b : null; };
+  const left = r("#ui-left") ?? r("#controls");
+  if (left && left.right < W * 0.4) area.left = left.right;
+  const right = r("#sidebar") ?? r("#ui-right");
+  if (right && right.left > W * 0.6) area.right = right.left;
+  const nav = r("#navigation") ?? r("#scene-navigation");
+  if (nav && nav.bottom < H * 0.3 && nav.left < W / 2 && nav.right > area.left + 40 && nav.width > W * 0.3) area.top = nav.bottom;
+  const pad = 6;
+  return { left: area.left + pad, top: area.top + pad, right: area.right - pad, bottom: area.bottom - pad };
+}
+
+function mount() {
+  if (root?.isConnected) return root;
+  root = document.createElement("div");
+  root.id = "disco-case";
+  root.setAttribute("aria-label", "Сцена дела");
+  const ui = document.getElementById("interface");
+  const board = document.getElementById("board");
+  const zi = parseInt(ui ? getComputedStyle(ui).zIndex : "", 10);
+  const zb = parseInt(board ? getComputedStyle(board).zIndex : "", 10);
+  root.style.zIndex = String(Number.isFinite(zi) ? zi : (Number.isFinite(zb) ? zb : 0) + 1);
+  if (ui?.parentElement) ui.parentElement.insertBefore(root, ui);
+  else document.body.appendChild(root);
+  root.addEventListener("click", onClick);
+  root.addEventListener("change", onChange);
+  root.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input[data-case-field]")) e.target.blur(); });
+  root.addEventListener("dragover", onDragOver);
+  root.addEventListener("dragleave", (e) => e.target.closest?.(".dc-card")?.classList.remove("is-drop"));
+  root.addEventListener("drop", onDrop);
+  root.addEventListener("wheel", (e) => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+  return root;
+}
+
+function unmount() { root?.remove(); root = null; }
+
+export function render() {
+  const scene = canvas?.scene;
+  if (!isCase(scene)) return unmount();
+  mount();
+  // Сохранить фокус в поле подписи, чтобы перерисовка не выбивала мастера из ввода.
+  const active = document.activeElement;
+  const field = active?.matches?.("input[data-case-field]") ? active.dataset.caseField : null;
+  const sel = field ? [active.selectionStart, active.selectionEnd] : null;
+  root.innerHTML = caseStageHtml(scene.getFlag(MODULE_ID, FLAG), { isGM: game.user.isGM, cops: copList(dataOf(scene)) });
+  relayout();
+  if (field) {
+    const el = root.querySelector(`input[data-case-field="${field}"]`);
+    if (el) { el.focus(); try { el.setSelectionRange(...sel); } catch { /* не текстовое поле */ } }
+  }
+}
+
+function relayout() {
+  const stage = root?.querySelector(".dc-stage");
+  if (!stage) return;
+  const l = fitStage(freeArea(), STAGE);
+  stage.style.transform = `scale(${l.scale})`;
+  stage.style.left = `${l.left}px`;
+  stage.style.top = `${l.top}px`;
+}
+
+// ---------- действия мастера ----------
+
+function pickImage(current, cb) {
+  new (FP())({ type: "image", current: current || "", callback: cb }).render({ force: true });
+}
+
+async function chooseActor(title) {
+  const actors = [...game.actors].sort((a, b) => (a.type === COP_TYPE) === (b.type === COP_TYPE) ? a.name.localeCompare(b.name, "ru") : a.type === COP_TYPE ? -1 : 1);
+  if (!actors.length) { ui.notifications.warn("Disco: в мире нет актёров."); return null; }
+  const rows = actors.map((a, i) => `<label><input type="radio" name="actor" value="${a.id}" ${i ? "" : "checked"}><img src="${esc(a.img)}" alt=""><b>${esc(a.name)}</b><span class="k">${a.type === COP_TYPE ? "коп" : esc(a.type)}</span></label>`).join("");
+  return Dialog().wait({
+    window: { title, icon: "fa-solid fa-user" },
+    classes: ["disco", "disco-dialog", "disco-case-dialog"],
+    content: `<p class="disco-small">Портрет и имя персонажа лягут в рамку. Можно и перетащить актёра из списка прямо на рамку.</p><div class="dc-pick-list">${rows}</div>`,
+    rejectClose: false,
+    buttons: [
+      { action: "ok", label: "Выбрать", icon: "fa-solid fa-check", default: true, callback: (e, b) => game.actors.get(b.form.elements.actor.value) ?? null },
+      { action: "cancel", label: "Отмена" },
+    ],
+  });
+}
+
+function putActor(id, actor) {
+  if (!actor) return;
+  return change((d) => {
+    const c = d.cards[id];
+    c.src = actor.img || "";
+    if (!c.title) c.title = actor.name;
+    c.fit = "top";
+  });
+}
+
+async function editCops() {
+  const d = dataOf(canvas.scene);
+  const current = new Set(copList(d).map((c) => c.id));
+  const actors = [...game.actors].sort((a, b) => (a.type === COP_TYPE) === (b.type === COP_TYPE) ? a.name.localeCompare(b.name, "ru") : a.type === COP_TYPE ? -1 : 1);
+  const rows = actors.map((a) => `<label><input type="checkbox" name="a-${a.id}" ${current.has(a.id) ? "checked" : ""}><img src="${esc(a.img)}" alt=""><b>${esc(a.name)}</b><span class="k">${a.type === COP_TYPE ? (a.hasPlayerOwner ? "коп игрока" : "коп") : esc(a.type)}</span></label>`).join("");
+  const res = await Dialog().wait({
+    window: { title: "Фото в личном деле", icon: "fa-solid fa-id-card" },
+    classes: ["disco", "disco-dialog", "disco-case-dialog"],
+    content: `<p class="disco-small">Отметьте, чьи фото висят под шкалой времени (до шести) — любой персонаж, не только коп. У копов под фото клетки Здоровья и Морали. ${d.cops ? "" : "Сейчас — автоматически: копы игроков."}</p><div class="dc-pick-list">${rows || "<i>в мире нет актёров</i>"}</div>`,
+    rejectClose: false,
+    buttons: [
+      { action: "ok", label: "Сохранить", icon: "fa-solid fa-check", default: true, callback: (e, b) => actors.filter((a) => b.form.elements[`a-${a.id}`]?.checked).map((a) => a.id) },
+      { action: "auto", label: "Авто: копы игроков", icon: "fa-solid fa-wand-magic-sparkles" },
+      { action: "cancel", label: "Отмена" },
+    ],
+  });
+  if (res === "auto") return change((x) => { x.cops = null; });
+  if (Array.isArray(res)) {
+    if (res.length > 6) ui.notifications.warn("Disco: фото помещается до шести — лишние не покажутся.");
+    return change((x) => { x.cops = res; });
+  }
+}
+
+async function editDeadlines() {
+  const d = dataOf(canvas.scene);
+  const rows = [0, 1, 2, 3].map((i) => {
+    const x = d.deadlines[i] ?? { label: "", m: null };
+    return `<div class="dc-dl-row"><input type="text" name="l${i}" value="${esc(x.label)}" placeholder="например: Капитан ждёт ответов"><input type="text" name="t${i}" value="${x.label ? hhmm(x.m) : ""}" placeholder="12:40"></div>`;
+  }).join("");
+  const res = await Dialog().wait({
+    window: { title: "Сроки на шкале дня", icon: "fa-solid fa-flag" },
+    classes: ["disco", "disco-dialog", "disco-case-dialog"],
+    content: `<p class="disco-small">До четырёх флажков на шкале ${hhmm(DAY.start)}–${hhmm(DAY.end)}. Пустая строка — без флажка.</p>${rows}`,
+    rejectClose: false,
+    buttons: [
+      { action: "ok", label: "Сохранить", icon: "fa-solid fa-check", default: true, callback: (e, b) => [0, 1, 2, 3].map((i) => ({
+        label: b.form.elements[`l${i}`].value.trim(), m: parseTime(b.form.elements[`t${i}`].value), color: DEADLINE_COLORS[i],
+      })) },
+      { action: "cancel", label: "Отмена" },
+    ],
+  });
+  if (!Array.isArray(res)) return;
+  const bad = res.filter((x) => x.label && x.m === null);
+  if (bad.length) ui.notifications.warn(`Disco: не понял время у «${bad[0].label}» — пишите как 12:40.`);
+  return change((x) => { x.deadlines = res.filter((r) => r.label && r.m !== null); });
+}
+
+async function promptText(title, label, value, placeholder = "") {
+  return Dialog().prompt({
+    window: { title },
+    classes: ["disco", "disco-dialog", "disco-case-dialog"],
+    content: `<label class="disco-small">${esc(label)}</label><input name="v" type="text" value="${esc(value)}" placeholder="${esc(placeholder)}" style="width: 100%" autofocus>`,
+    ok: { label: "Сохранить", callback: (e, b) => b.form.elements.v.value },
+    rejectClose: false,
+  });
+}
+
+async function editList() {
+  const c = dataOf(canvas.scene).cards.list;
+  const res = await Dialog().prompt({
+    window: { title: "Строки карточки", icon: "fa-solid fa-list" },
+    classes: ["disco", "disco-dialog", "disco-case-dialog"],
+    content: `<p class="disco-small">Каждая строка — отдельная кнопка (до девяти). Пустая строка показывается как «—».</p><textarea name="v">${esc(c.lines.join("\n"))}</textarea>`,
+    ok: { label: "Сохранить", callback: (e, b) => b.form.elements.v.value },
+    rejectClose: false,
+  });
+  if (typeof res !== "string") return;
+  const lines = res.replace(/\s+$/, "").split("\n").slice(0, 9);
+  return change((d) => { d.cards.list.lines = lines.length ? lines : [""]; });
+}
+
+async function editPaper() {
+  const c = dataOf(canvas.scene).cards.paper;
+  const res = await Dialog().wait({
+    window: { title: "Вырезка", icon: "fa-solid fa-newspaper" },
+    classes: ["disco", "disco-dialog", "disco-case-dialog"],
+    content: `<label class="disco-small">Название газеты</label><input name="mast" type="text" value="${esc(c.mast)}" style="width: 100%">
+      <label class="disco-small">Заголовок</label><textarea name="head" style="min-height: 80px">${esc(c.head)}</textarea>`,
+    rejectClose: false,
+    buttons: [
+      { action: "ok", label: "Сохранить", icon: "fa-solid fa-check", default: true, callback: (e, b) => ({ mast: b.form.elements.mast.value, head: b.form.elements.head.value }) },
+      { action: "cancel", label: "Отмена" },
+    ],
+  });
+  if (res && typeof res === "object") return change((d) => { d.cards.paper.mast = res.mast; d.cards.paper.head = res.head.trim(); });
+}
+
+// ---------- арт крупно ----------
+
+let lb = null;
+function closeLightbox() { lb?.remove(); lb = null; document.removeEventListener("keydown", onLbKey, true); }
+function onLbKey(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeLightbox(); } }
+
+function openLightbox({ id, src, title, sub }) {
+  if (!src) return;
+  closeLightbox();
+  lb = document.createElement("div");
+  lb.id = "disco-case-lightbox";
+  lb.setAttribute("role", "dialog");
+  lb.setAttribute("aria-label", title || "Арт");
+  lb.innerHTML = `<div class="hint">клик вокруг — закрыть · Esc</div><figure><img src="${esc(src)}" alt="${esc(title)}"><figcaption><span>${esc(title)}</span><span class="s">${esc(sub)}</span>
+    ${game.user.isGM ? `<button type="button" data-lb="share">Показать всем</button>` : ""}<button type="button" data-lb="close" aria-label="Закрыть">×</button></figcaption></figure>`;
+  lb.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest("figcaption")) return;
+    e.preventDefault(); e.stopPropagation(); closeLightbox();
+  }, true);
+  lb.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-lb]");
+    if (!b) return;
+    e.stopPropagation();
+    if (b.dataset.lb === "share") {
+      await canvas.scene?.setFlag(MODULE_ID, "caseShow", { id, src, title, sub, t: Date.now() });
+      b.textContent = "Показано"; b.disabled = true;
+      return;
+    }
+    closeLightbox();
+  });
+  document.addEventListener("keydown", onLbKey, true);
+  document.body.appendChild(lb);
+}
+
+// ---------- события слоя ----------
+
+async function onClick(event) {
+  const btn = event.target.closest("[data-case]");
+  if (!btn || btn.disabled) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const id = btn.dataset.id;
+  const d = dataOf(canvas.scene);
+  const act = btn.dataset.case;
+  if (act === "zoom") { const c = d.cards[id]; return openLightbox({ id, src: c.src, title: c.title, sub: c.sub }); }
+  if (act === "cop") {
+    const actor = game.actors.get(btn.dataset.actor);
+    if (actor?.testUserPermission(game.user, "OBSERVER")) return actor.sheet.render(true);
+    if (actor?.img) return openLightbox({ id: actor.id, src: actor.img, title: actor.name, sub: "" });
+    return;
+  }
+  if (!game.user.isGM) return;
+  switch (act) {
+    case "toggle": return change((x) => { x.cards[id].shown = !x.cards[id].shown; });
+    case "pick": return pickImage(d.cards[id].src, (path) => change((x) => { x.cards[id].src = path; }));
+    case "actor": return putActor(id, await chooseActor("Персонаж в рамку"));
+    case "fit": return change((x) => { x.cards[id].fit = nextFit(x.cards[id].fit); });
+    case "clear": return change((x) => { x.cards[id].src = ""; });
+    case "list-edit": return editList();
+    case "paper-edit": return editPaper();
+    case "time-back": return change((x) => { x.now = shiftTime(x.now, -30); });
+    case "time-fwd": return change((x) => { x.now = shiftTime(x.now, 30); });
+    case "time-set": {
+      const v = await promptText("Время дела", `Время (${hhmm(DAY.start)}–${hhmm(DAY.end)})`, hhmm(d.now), "10:40");
+      if (v === null || v === undefined) return;
+      const m = parseTime(v);
+      if (m === null) return ui.notifications.warn("Disco: пишите время как 10:40.");
+      return change((x) => { x.now = shiftTime(m, 0); });
+    }
+    case "day": {
+      const v = await promptText("День", "Подпись рядом со временем", d.day, "День 1 · морось");
+      if (typeof v === "string") return change((x) => { x.day = v.trim(); });
+      return;
+    }
+    case "deadlines": return editDeadlines();
+    case "cops": return editCops();
+    case "bg": return pickImage(d.bg, (path) => change((x) => { x.bg = path; }));
+  }
+}
+
+function onChange(event) {
+  const el = event.target.closest?.("input[data-case-field]");
+  if (!el || !game.user.isGM) return;
+  const [id, key] = el.dataset.caseField.split(".");
+  if (!cardDef(id) || !["title", "sub"].includes(key)) return;
+  const value = el.value;
+  change((x) => { x.cards[id][key] = value; });
+}
+
+function onDragOver(event) {
+  if (!game.user.isGM) return;
+  const card = event.target.closest?.('.dc-card[data-kind="photo"]');
+  const cops = event.target.closest?.(".dc-cops");
+  if (!card && !cops) return;
+  event.preventDefault();
+  card?.classList.add("is-drop");
+}
+
+async function onDrop(event) {
+  root?.querySelectorAll(".is-drop").forEach((el) => el.classList.remove("is-drop"));
+  if (!game.user.isGM) return;
+  const card = event.target.closest?.('.dc-card[data-kind="photo"]');
+  const cops = event.target.closest?.(".dc-cops");
+  if (!card && !cops) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const TE = foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
+  const data = TE.getDragEventData(event);
+  if (data?.type !== "Actor") return ui.notifications.warn("Disco: перетащите актёра из списка актёров.");
+  const actor = await Actor.implementation.fromDropData(data);
+  if (!actor) return;
+  if (card) return putActor(card.dataset.card, actor);
+  const d = dataOf(canvas.scene);
+  const ids = copList(d).map((c) => c.id);
+  if (ids.includes(actor.id)) return;
+  if (ids.length >= 6) return ui.notifications.warn("Disco: фото помещается до шести.");
+  return change((x) => { x.cops = [...ids, actor.id]; });
+}
+
+// ---------- подключение ----------
+
+export function registerCase() {
+  Hooks.on("canvasReady", () => render());
+  Hooks.on("canvasTearDown", () => { unmount(); closeLightbox(); });
+  Hooks.on("updateScene", (scene, diff) => {
+    if (scene.id !== canvas?.scene?.id) return;
+    const show = foundry.utils.getProperty(diff, `flags.${MODULE_ID}.caseShow`);
+    if (show?.src && !game.user.isGM) openLightbox(show);
+    if (foundry.utils.hasProperty(diff, `flags.${MODULE_ID}.${FLAG}`)) render();
+  });
+  const onActor = (actor) => {
+    if (!root || !isCase(canvas?.scene)) return;
+    const d = dataOf(canvas.scene);
+    if (d.cops === null || d.cops.includes(actor.id)) render();
+  };
+  Hooks.on("updateActor", onActor);
+  Hooks.on("createActor", onActor);
+  Hooks.on("deleteActor", onActor);
+  Hooks.on("collapseSidebar", () => setTimeout(relayout, 250));
+  Hooks.on("renderSceneNavigation", () => setTimeout(relayout, 50));
+  Hooks.once("ready", () => window.addEventListener("resize", () => relayout()));
+
+  // Кнопка мастера в списке сцен.
+  Hooks.on("renderSceneDirectory", (app, html) => {
+    if (!game.user.isGM) return;
+    const el = html instanceof HTMLElement ? html : html?.[0];
+    if (!el || el.querySelector(".disco-case-btn")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "disco-case-btn";
+    btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Сцена дела Disco`;
+    btn.addEventListener("click", () => createCaseScene());
+    const row = document.createElement("div");
+    row.className = "disco-dir-row";
+    row.append(btn);
+    const actions = el.querySelector(".header-actions") ?? el.querySelector(".directory-header");
+    if (actions) actions.append(row); else el.prepend(row);
+  });
+}

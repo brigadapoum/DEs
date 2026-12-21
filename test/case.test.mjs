@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { JSDOM } from "jsdom";
+import {
+  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copRow, pips, nextFit, CARDS, DAY, TRACK,
+} from "../scripts/case-logic.mjs";
+
+const dom = (html) => new JSDOM(`<body>${html}</body>`).window.document;
+
+test("сцена дела: умолчания и чистка мусора", () => {
+  const c = normCase(null);
+  assert.equal(c.now, 10 * 60);
+  assert.equal(c.cops, null);
+  assert.deepEqual(Object.keys(c.cards), CARDS.map((x) => x.id));
+  assert.equal(c.cards.list.lines.length, 7);
+  assert.equal(c.cards.paper.mast, "Слово Джемрока");
+  assert.equal(c.cards.big1.shown, true);
+  assert.equal(c.cards.small1.shown, false);
+  const r = normCase({ now: 99999, cops: ["a", 5, ""], deadlines: [{ label: " Капитан ", m: 760 }, { label: "", m: 800 }, { label: "x", m: "zz" }], cards: { big1: { fit: "weird", src: 3 } } });
+  assert.equal(r.now, DAY.end);
+  assert.deepEqual(r.cops, ["a"]);
+  assert.deepEqual(r.deadlines.map((d) => [d.label, d.m]), [["Капитан", 760], ["x", DAY.start]]);
+  assert.equal(r.cards.big1.fit, "cover");
+  assert.equal(r.cards.big1.src, "");
+});
+
+test("время: формат, разбор, шкала, сдвиг на 30 минут в пределах дня", () => {
+  assert.equal(hhmm(640), "10:40");
+  assert.equal(hhmm(485), "08:05");
+  assert.equal(parseTime("12:40"), 760);
+  assert.equal(parseTime("9.05"), 545);
+  assert.equal(parseTime("25:00"), null);
+  assert.equal(parseTime("полдень"), null);
+  assert.equal(xOfTime(DAY.start), 0);
+  assert.equal(xOfTime(DAY.end), TRACK.width);
+  assert.equal(xOfTime(14 * 60), TRACK.width / 2);
+  assert.equal(shiftTime(640, 30), 670);
+  assert.equal(shiftTime(DAY.end - 10, 30), DAY.end);
+  assert.equal(shiftTime(DAY.start + 10, -30), DAY.start);
+});
+
+test("нити: игрок видит только между открытыми, мастер — все", () => {
+  const c = normCase({}).cards;
+  const gm = threadLines(c, true);
+  const pl = threadLines(c, false);
+  assert.equal(gm.length, 5);
+  assert.ok(gm.some((t) => t.dim));
+  assert.ok(pl.every((t) => !t.dim));
+  assert.equal(pl.length, 2); // big1–big2 и домофон–big1
+});
+
+test("ряд фото: до четырёх крупно, по центру", () => {
+  const r4 = copRow(4);
+  assert.equal(r4.w, 112);
+  assert.equal(r4.left + (4 * 112 + 3 * 22) / 2, 960);
+  assert.ok(copRow(6).w < 112);
+  assert.deepEqual(pips(3, 2).map((p) => p.on), [true, true, false]);
+  assert.equal(nextFit("contain"), "cover");
+});
+
+const cops = [
+  { id: "a1", name: "Хлоя", img: "c.webp", health: { max: 3, value: 3 }, morale: { max: 2, value: 1 } },
+  { id: "a2", name: "Клод", img: "k.webp", health: { max: 0, value: 0 }, morale: { max: 0, value: 0 } },
+];
+
+test("слой мастера: кнопки, поля подписей, скрытые карточки видны", () => {
+  const data = { cards: { big1: { title: "Дом", sub: "Рю <дю>" } }, deadlines: [{ label: "Капитан ждёт ответов", m: 760 }] };
+  const d = dom(caseStageHtml(data, { isGM: true, cops }));
+  assert.equal(d.querySelectorAll(".dc-card").length, CARDS.length);
+  assert.equal(d.querySelectorAll(".dc-card.is-hidden").length, 3);
+  assert.equal(d.querySelector('input[data-case-field="big1.sub"]').value, "Рю <дю>");
+  assert.ok(d.querySelector('[data-case="time-fwd"]').textContent.includes("+30"));
+  assert.ok(d.querySelector('[data-case="time-back"]').textContent.includes("−30"));
+  assert.ok(d.querySelector(".dc-flag").textContent.includes("Капитан ждёт ответов · 12:40"));
+  assert.ok(d.querySelector('[data-case="actor"][data-id="small1"]'), "в пустой рамке есть «Персонаж»");
+  assert.equal(d.querySelectorAll(".dc-cop").length, 2);
+  assert.equal(d.querySelectorAll('.dc-cop[data-actor="a1"] .dc-pips.m i.on').length, 1);
+  assert.equal(d.querySelectorAll('.dc-cop[data-actor="a2"] .dc-pips i').length, 0, "у не-копа клеток нет");
+});
+
+test("слой игрока: без кнопок мастера и скрытого, подпись текстом", () => {
+  const data = { cards: { big1: { title: "Дом", sub: "Рю дю Руа-Сан-Ном" }, small2: { shown: true, src: "m.webp" } } };
+  const d = dom(caseStageHtml(data, { isGM: false, cops }));
+  assert.equal(d.querySelectorAll(".dc-card").length, 5);
+  assert.equal(d.querySelectorAll("input, .dc-tag, .dc-time-gm, .dc-gm, .dc-edit").length, 0);
+  assert.equal(d.querySelector('[data-card="big1"] .dc-cap-t').textContent, "Дом");
+  assert.ok(d.querySelector('[data-card="small2"] img[src="m.webp"]'));
+  assert.ok(d.querySelector('[data-card="big2"] .dc-nophoto'));
+});

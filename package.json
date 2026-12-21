@@ -4,12 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/logic.test.mjs"
+    "test": "node --test test/logic.test.mjs test/case.test.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/oswald": "^5.3.1",
     "@fontsource/pt-serif": "^5.3.1",
     "@fortawesome/fontawesome-free": "^7.3.1",
