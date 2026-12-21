@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 import {
-  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copRow, pips, nextFit, CARDS, DAY, TRACK,
+  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copRow, placeCop, trimSlots, pips, nextFit, CARDS, DAY, TRACK, CASE_ART,
 } from "../scripts/case-logic.mjs";
 
 const dom = (html) => new JSDOM(`<body>${html}</body>`).window.document;
@@ -49,17 +49,46 @@ test("нити: игрок видит только между открытыми
   assert.equal(pl.length, 2); // big1–big2 и домофон–big1
 });
 
-test("ряд фото: до четырёх крупно, по центру", () => {
+test("ряд удостоверений: до четырёх в полный размер, пять и шесть не шире", () => {
   const r4 = copRow(4);
-  assert.equal(r4.w, 112);
-  assert.equal(r4.left + (4 * 112 + 3 * 22) / 2, 960);
-  assert.ok(copRow(6).w < 112);
+  assert.equal(r4.k, 1);
+  assert.equal(r4.left, 459); // как в макете
+  const right = (n) => { const r = copRow(n); return r.left + n * r.w + (n - 1) * r.gap; };
+  for (const n of [1, 2, 3, 4, 5, 6]) assert.ok(copRow(n).left >= 457 && right(n) <= 1463, `ряд из ${n}`);
+  assert.ok(copRow(6).k < copRow(5).k && copRow(5).k < 1);
   assert.deepEqual(pips(3, 2).map((p) => p.on), [true, true, false]);
   assert.equal(nextFit("contain"), "cover");
 });
 
+test("места удостоверений: пустое в середине остаётся, новый встаёт куда нажали", () => {
+  assert.deepEqual(trimSlots(["a", "", "b", "", ""]), ["a", "", "b"]);
+  assert.deepEqual(normCase({ cops: ["a", null, "b"] }).cops, ["a", "", "b"]);
+  assert.deepEqual(placeCop(["a"], "b", 3), ["a", "", "", "b"]);
+  assert.deepEqual(placeCop(["a", "", "c"], "b", 0), ["a", "b", "c"], "занятое место — на первое свободное");
+  assert.deepEqual(placeCop(["a", "b", "c", "d"], "e"), ["a", "b", "c", "d", "e"]);
+  assert.equal(placeCop(["a", "b", "c", "d", "e", "f"], "g"), null);
+});
+
+test("шар, книжка, удостоверения: мастер и игрок", () => {
+  const list = [cops[0], null];
+  const gm = dom(caseStageHtml({}, { isGM: true, cops: list, art: { ball: "own.webp" } }));
+  assert.equal(gm.querySelector(".dc-ball img").getAttribute("src"), "own.webp");
+  assert.equal(gm.querySelector(".dc-notebook").getAttribute("src"), CASE_ART.notebook);
+  assert.ok(gm.querySelector(".dc-notebook.is-dim"), "карточка скрыта — у мастера книжка бледная");
+  assert.equal(gm.querySelectorAll(".dc-id").length, 4);
+  assert.deepEqual([...gm.querySelectorAll('[data-case="cop-add"]')].map((b) => b.dataset.slot), ["1", "2", "3"]);
+  assert.equal(gm.querySelector('[data-case="cop-clear"]').dataset.slot, "0");
+  assert.equal(gm.querySelector(".dc-id-arch").textContent, "Архивный коп");
+  const pl = dom(caseStageHtml({}, { isGM: false, cops: list }));
+  assert.equal(pl.querySelectorAll(".dc-id").length, 1);
+  assert.equal(pl.querySelectorAll('[data-case="cop-add"], [data-case="cop-clear"], [data-case="decor"], .dc-notebook').length, 0);
+  const open = dom(caseStageHtml({ cards: { small1: { shown: true } } }, { isGM: false }));
+  assert.ok(open.querySelector(".dc-notebook:not(.is-dim)"));
+  assert.equal(open.querySelector(".dc-cops"), null);
+});
+
 const cops = [
-  { id: "a1", name: "Хлоя", img: "c.webp", health: { max: 3, value: 3 }, morale: { max: 2, value: 1 } },
+  { id: "a1", name: "Хлоя", img: "c.webp", arch: "Архивный коп", health: { max: 3, value: 3 }, morale: { max: 2, value: 1 } },
   { id: "a2", name: "Клод", img: "k.webp", health: { max: 0, value: 0 }, morale: { max: 0, value: 0 } },
 ];
 

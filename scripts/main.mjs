@@ -4,6 +4,7 @@ import { MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, SKILL_KEYS, ABILITY_KEYS,
 import { makeCopSheet, makeItemSheet } from "./sheet.mjs";
 import { wireRollDialog, rollSkill, rollPassive, skillVoice, artUrls, artFolder } from "./roll.mjs";
 import { registerCase, createCaseScene } from "./case.mjs";
+import { fileToDataUrl, pickFiles } from "./files.mjs";
 
 registerCase();
 
@@ -259,38 +260,6 @@ export async function createPregens() {
 }
 
 // ── Арт навыков: загрузка картинок с компьютера прямо в мир ─────────────────
-
-/** Файл → уменьшенная картинка data:image/webp (по высоте не больше 300 px). */
-async function fileToDataUrl(file, maxH = 300) {
-  const bmp = await createImageBitmap(file);
-  const k = Math.min(1, maxH / bmp.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bmp.width * k);
-  canvas.height = Math.round(bmp.height * k);
-  canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  bmp.close?.();
-  return canvas.toDataURL("image/webp", 0.82);
-}
-
-/**
- * Системное окно выбора файлов, созданное прямо из кода (без окна Foundry, которое может срезать multiple).
- * directory: true — выбрать папку целиком. Отмена — пустой список.
- */
-function pickFiles({ directory = false } = {}) {
-  return new Promise((resolve) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.multiple = true;
-    if (directory) input.webkitdirectory = true;
-    input.style.display = "none";
-    document.body.append(input);
-    const done = (files) => { input.remove(); resolve(files); };
-    input.addEventListener("change", () => done([...(input.files ?? [])].filter((f) => f.type.startsWith("image/") || /\.(webp|png|jpe?g|gif|avif)$/i.test(f.name))));
-    input.addEventListener("cancel", () => done([]));
-    input.click();
-  });
-}
 
 /** Окно мастера: выбрать 24 картинки навыков с компьютера → они сохраняются в мире и видны всем. */
 export async function uploadSkillArt() {
