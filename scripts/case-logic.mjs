@@ -271,16 +271,19 @@ function timeHtml(c, isGM) {
   </section>`;
 }
 
+/** Кнопка мастера прямо на месте шара или книжки: выбрать свою картинку. Поставлена — кнопка исчезает. */
+const artButton = (key, label, own, style) => own ? "" : `<button type="button" class="dc-mini dc-own" data-case="own-art" data-art="${key}" style="${style}" aria-label="Поставить свою картинку: ${label.toLowerCase()}">+ ${label}</button>`;
+
 /** Записная книжка под верхним краем своей карточки. Скрыта карточка — игроки не видят и книжку. */
-function notebookHtml(c, isGM, src) {
+function notebookHtml(c, isGM, src, own) {
   const shown = c.cards[NOTEBOOK.card].shown;
   if (!shown && !isGM) return "";
   const n = NOTEBOOK;
-  return `<img class="dc-notebook${shown ? "" : " is-dim"}" src="${esc(src)}" alt="" style="left: ${n.x}px; top: ${n.y}px; width: ${n.w}px; height: ${n.h}px; transform: rotate(${n.r}deg)">`;
+  return `<img class="dc-notebook${shown ? "" : " is-dim"}" src="${esc(src)}" alt="" style="left: ${n.x}px; top: ${n.y}px; width: ${n.w}px; height: ${n.h}px; transform: rotate(${n.r}deg)">${isGM ? artButton("notebook", "Книжка", own, `left: ${n.x + 44}px; top: ${n.y + 66}px`) : ""}`;
 }
 
-/** Весь слой. cops — места по порядку: { id, name, img, arch, health: {max, value}, morale: {max, value} } или null (пусто). */
-export function caseStageHtml(raw, { isGM = false, cops = [], art = {} } = {}) {
+/** Весь слой. own — какие картинки мастер уже поставил свои: { ball, notebook }. cops — места по порядку: { id, name, img, arch, health: {max, value}, morale: {max, value} } или null (пусто). */
+export function caseStageHtml(raw, { isGM = false, cops = [], art = {}, own = {} } = {}) {
   const pic = { ...CASE_ART, ...Object.fromEntries(Object.entries(art).filter(([, v]) => v)) };
   const c = normCase(raw);
   const threads = threadLines(c.cards, isGM).map((t) => `<span class="dc-thread${t.dim ? " is-dim" : ""}" style="left: ${t.x}px; top: ${t.y}px; width: ${t.len}px; transform: rotate(${t.angle}deg)"></span>`).join("");
@@ -291,8 +294,9 @@ export function caseStageHtml(raw, { isGM = false, cops = [], art = {} } = {}) {
     <div class="dc-bgwrap">${bg}<div class="dc-shade"></div></div>
     ${timeHtml(c, isGM)}
     <span class="dc-ball" aria-hidden="true"><i></i><img src="${esc(pic.ball)}" alt=""></span>
+    ${isGM ? artButton("ball", "Шар", own.ball, "left: 119px; top: 112px") : ""}
     ${threads}
-    ${notebookHtml(c, isGM, pic.notebook)}
+    ${notebookHtml(c, isGM, pic.notebook, own.notebook)}
     ${CARDS.map((d) => cardHtml(d, c.cards[d.id], isGM)).join("")}
     ${pins}
     ${copsHtml(cops, isGM, pic.plate)}

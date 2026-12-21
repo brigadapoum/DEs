@@ -66,9 +66,12 @@ export async function createCaseScene() {
   return scene;
 }
 
+/** Картинки, которые мастер поставил сам: { ball, notebook }. */
+const ownArt = () => game.settings.get(MODULE_ID, "caseArt") ?? {};
+
 /** Адреса картинок сцены: из модуля, шар и книжка — свои, если мастер загрузил. */
 function caseArt() {
-  const own = game.settings.get(MODULE_ID, "caseArt") ?? {};
+  const own = ownArt();
   const base = Object.fromEntries(Object.entries(CASE_ART).map(([k, v]) => [k, foundry.utils.getRoute(v)]));
   return { ...base, ...(own.ball && { ball: own.ball }), ...(own.notebook && { notebook: own.notebook }) };
 }
@@ -124,7 +127,7 @@ export function render() {
   const active = document.activeElement;
   const field = active?.matches?.("input[data-case-field]") ? active.dataset.caseField : null;
   const sel = field ? [active.selectionStart, active.selectionEnd] : null;
-  root.innerHTML = caseStageHtml(scene.getFlag(MODULE_ID, FLAG), { isGM: game.user.isGM, cops: copList(dataOf(scene)), art: caseArt() });
+  root.innerHTML = caseStageHtml(scene.getFlag(MODULE_ID, FLAG), { isGM: game.user.isGM, cops: copList(dataOf(scene)), art: caseArt(), own: ownArt() });
   relayout();
   if (field) {
     const el = root.querySelector(`input[data-case-field="${field}"]`);
@@ -210,10 +213,22 @@ function putCop(actor, slot = -1) {
   return change((x) => { x.cops = next; });
 }
 
-/** Свои картинки шара и записной книжки — с компьютера прямо в мир, видны всем. */
+/** Выбрать картинку шара или книжки на компьютере → сохранить в мире, видна всем и на всех сценах дела. */
+async function loadOwnArt(key) {
+  const [file] = await pickFiles({ multiple: false });
+  if (!file) return;
+  try {
+    const url = await fileToDataUrl(file, 340);
+    await game.settings.set(MODULE_ID, "caseArt", { ...ownArt(), [key]: url });
+  } catch (err) {
+    console.warn(`${MODULE_ID} | не прочитал ${file.name}`, err);
+    ui.notifications.error(`Disco: не удалось прочитать картинку «${file.name}».`);
+  }
+}
+
+/** Заменить свои картинки или вернуть рисунки из модуля. */
 async function editDecor() {
-  const own = game.settings.get(MODULE_ID, "caseArt") ?? {};
-  const pick = async (key) => ({ key, file: (await pickFiles({ multiple: false }))[0] });
+  const own = ownArt();
   const res = await Dialog().wait({
     window: { title: "Шар и записная книжка", icon: "fa-solid fa-images" },
     classes: ["disco", "disco-dialog", "disco-case-dialog"],
@@ -221,21 +236,13 @@ async function editDecor() {
       <p class="disco-small">Сейчас: шар — ${own.ball ? "свой" : "из модуля"}, книжка — ${own.notebook ? "своя" : "из модуля"}.</p>`,
     rejectClose: false,
     buttons: [
-      { action: "ball", label: "Шар…", icon: "fa-solid fa-globe", default: true, callback: () => pick("ball") },
-      { action: "notebook", label: "Книжка…", icon: "fa-solid fa-book", callback: () => pick("notebook") },
+      { action: "ball", label: "Шар…", icon: "fa-solid fa-globe", default: true, callback: () => loadOwnArt("ball") },
+      { action: "notebook", label: "Книжка…", icon: "fa-solid fa-book", callback: () => loadOwnArt("notebook") },
       ...(own.ball || own.notebook ? [{ action: "reset", label: "Вернуть из модуля", icon: "fa-solid fa-rotate-left" }] : []),
       { action: "cancel", label: "Отмена" },
     ],
   });
   if (res === "reset") return game.settings.set(MODULE_ID, "caseArt", {});
-  if (!res?.file) return;
-  try {
-    const url = await fileToDataUrl(res.file, 340);
-    await game.settings.set(MODULE_ID, "caseArt", { ...own, [res.key]: url });
-  } catch (err) {
-    console.warn(`${MODULE_ID} | не прочитал ${res.file.name}`, err);
-    ui.notifications.error(`Disco: не удалось прочитать картинку «${res.file.name}».`);
-  }
 }
 
 async function editDeadlines() {
@@ -384,6 +391,7 @@ async function onClick(event) {
       slots[Number(btn.dataset.slot)] = "";
       return change((x) => { x.cops = trimSlots(slots); });
     }
+    case "own-art": return loadOwnArt(btn.dataset.art);
     case "decor": return editDecor();
     case "bg": return pickImage(d.bg, (path) => change((x) => { x.bg = path; }));
   }

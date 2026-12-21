@@ -79,9 +79,12 @@ test("шар, книжка, удостоверения: мастер и игро
   assert.deepEqual([...gm.querySelectorAll('[data-case="cop-add"]')].map((b) => b.dataset.slot), ["1", "2", "3"]);
   assert.equal(gm.querySelector('[data-case="cop-clear"]').dataset.slot, "0");
   assert.equal(gm.querySelector(".dc-id-arch").textContent, "Архивный коп");
+  assert.deepEqual([...gm.querySelectorAll('[data-case="own-art"]')].map((b) => b.dataset.art), ["ball", "notebook"]);
+  const set = dom(caseStageHtml({}, { isGM: true, own: { ball: "x", notebook: "y" } }));
+  assert.equal(set.querySelectorAll('[data-case="own-art"]').length, 0, "свои картинки стоят — кнопок нет");
   const pl = dom(caseStageHtml({}, { isGM: false, cops: list }));
   assert.equal(pl.querySelectorAll(".dc-id").length, 1);
-  assert.equal(pl.querySelectorAll('[data-case="cop-add"], [data-case="cop-clear"], [data-case="decor"], .dc-notebook').length, 0);
+  assert.equal(pl.querySelectorAll('[data-case="cop-add"], [data-case="cop-clear"], [data-case="decor"], [data-case="own-art"], .dc-notebook').length, 0);
   const open = dom(caseStageHtml({ cards: { small1: { shown: true } } }, { isGM: false }));
   assert.ok(open.querySelector(".dc-notebook:not(.is-dim)"));
   assert.equal(open.querySelector(".dc-cops"), null);

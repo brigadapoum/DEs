@@ -30,8 +30,11 @@ button.dc-now:hover, button.dc-day:hover { color: #EF8A55; }
 .dc-btn.hot { border-color: #E06A2C; color: #EF8A55; }
 .dc-btn:hover { background: rgba(240,228,204,.08); }
 .dc-track { position: relative; height: 46px; margin: 0; }
-.dc-rail { position: absolute; left: -40px; right: 0; top: 10px; height: 12px; background: #2D3F43; }
-.dc-past { position: absolute; left: -40px; top: 10px; height: 12px; background: #E06A2C; }
+.dc-rail { position: absolute; left: -40px; right: 0; top: 10px; height: 12px;
+  background: repeating-linear-gradient(90deg, #2F4347 0 11px, #131C1F 11px 13px, #26373B 13px 24px, #131C1F 24px 26px, #3A4F52 26px 37px, #131C1F 37px 39px); }
+.dc-past { position: absolute; left: -40px; top: 10px; height: 12px; box-shadow: 0 0 14px rgba(240,185,120,.45);
+  background: repeating-linear-gradient(90deg, #E8827A 0 11px, #131C1F 11px 13px, #8A8778 13px 24px, #131C1F 24px 26px, #5FB7B2 26px 37px, #131C1F 37px 39px, #E6E2B8 39px 50px, #131C1F 50px 52px,
+    #E06A2C 52px 63px, #131C1F 63px 65px, #6B6F6A 65px 76px, #131C1F 76px 78px, #F0B9AE 78px 89px, #131C1F 89px 91px, #3E8F86 91px 102px, #131C1F 102px 104px); }
 .dc-tick { position: absolute; top: 22px; width: 1px; height: 5px; background: #AEB8B2; }
 .dc-tlabel { position: absolute; top: 28px; width: 40px; text-align: center; font: 400 12px "Disco Plex Mono", monospace; color: #AEB8B2; }
 .dc-flagline { position: absolute; top: 0; width: 2px; height: 30px; }
@@ -143,6 +146,8 @@ button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-t
 .dc-ball i { position: absolute; left: 74px; top: 0; width: 2px; height: 12px; background: #8C9A98; }
 .dc-ball img { position: absolute; left: 0; top: 8px; width: 150px; height: 152px; max-width: none; object-fit: contain; display: block; border: 0;
   filter: drop-shadow(0 0 22px rgba(240,200,150,.35)) drop-shadow(0 10px 14px rgba(0,0,0,.6)); }
+.dc-own { position: absolute; border: 1px dashed #EF8A55; color: #EF8A55; white-space: nowrap; }
+.dc-own:hover { background: #0E1315; color: #F0E4CC; }
 .dc-notebook { position: absolute; max-width: none; object-fit: contain; display: block; border: 0; pointer-events: none; filter: drop-shadow(-6px 8px 7px rgba(0,0,0,.7)); }
 .dc-notebook.is-dim { opacity: .5; }
 
