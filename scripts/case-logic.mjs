@@ -1,20 +1,20 @@
 // Сцена дела — чистая логика без Foundry (проверяется тестами).
 // Макет: холст «Disco — экран дела», артборд «Б · Экран дела» (2026-12-21).
 // Слой 1920×1080 поверх холста: задник во весь экран, сверху диско-шар, из него — лента времени,
-// под ней домофон · удостоверения РГМ · вырезка, у карточки small1 («Квартет») приколота записная книжка,
-// ниже пять рамок для арта (две большие, три маленькие) с подписью в две строки. Скрытое видит только мастер.
+// справа удостоверения РГМ по два в ряд и вырезка под ними, слева домофон, у карточки small1 («Квартет») — записная книжка,
+// в центре пять рамок для арта (две большие, три поменьше) с подписью в две строки. Скрытое видит только мастер.
 
 export const STAGE = { w: 1920, h: 1080 };
 
 /** Карточки на постоянных местах. pdx, pdy — сдвиг булавки и нити у сильно повёрнутой карточки. kind: list — домофон (строки), paper — вырезка, photo — рамка для арта. */
 export const CARDS = [
-  { id: "list", kind: "list", x: 252, y: 162, w: 190, r: -1.5, bg: "#6E4E16" },
-  { id: "paper", kind: "paper", x: 1492, y: 152, w: 250, r: 1.8, bg: "#D9BE7E" },
-  { id: "big1", kind: "photo", x: 620, y: 384, w: 320, ih: 196, r: -1.6, bg: "#7C3421" },
-  { id: "big2", kind: "photo", x: 1000, y: 396, w: 320, ih: 196, r: 1.4, bg: "#235457" },
-  { id: "small1", kind: "photo", x: 404, y: 676, w: 210, ih: 118, r: -10.2, pdx: -17, pdy: 5, bg: "#46386A" },
-  { id: "small2", kind: "photo", x: 690, y: 712, w: 210, ih: 118, r: -1.8, bg: "#2E5A47" },
-  { id: "small3", kind: "photo", x: 1050, y: 706, w: 210, ih: 118, r: 1.6, bg: "#6E4E16" },
+  { id: "list", kind: "list", x: 118, y: 222, w: 214, r: -1.5, bg: "#6E4E16" },
+  { id: "paper", kind: "paper", x: 1466, y: 546, w: 270, r: 1.8, bg: "#D9BE7E" },
+  { id: "big1", kind: "photo", x: 360, y: 168, w: 460, ih: 285, r: -1.6, bg: "#7C3421" },
+  { id: "big2", kind: "photo", x: 862, y: 176, w: 460, ih: 285, r: 1.4, bg: "#235457" },
+  { id: "small1", kind: "photo", x: 240, y: 628, w: 330, ih: 210, r: -10.2, pdx: -25, pdy: 4, bg: "#46386A" },
+  { id: "small2", kind: "photo", x: 640, y: 646, w: 330, ih: 210, r: -1.8, bg: "#2E5A47" },
+  { id: "small3", kind: "photo", x: 1010, y: 638, w: 330, ih: 210, r: 1.6, bg: "#6E4E16" },
 ];
 export const CARD_IDS = CARDS.map((c) => c.id);
 
@@ -29,8 +29,12 @@ export const nextFit = (fit) => FITS[(FITS.indexOf(fit) + 1) % FITS.length];
 export const DAY = { start: 8 * 60, end: 20 * 60, step: 30 };
 export const TRACK = { width: 1572, lead: 40 }; // lead — хвост ленты до 08:00, уходит под шар
 
-/** Удостоверения в ряд: мест мастеру — четыре, всего помещается шесть. */
-export const ID_CARD = { w: 240, h: 165, slots: 4, max: 6 };
+/** Удостоверения справа, по два в ряд: мест мастеру — четыре, всего помещается шесть. */
+export const ID_CARD = { w: 240, h: 165, slots: 4, max: 6, cols: 2, gap: 14, x: 1354, y: 148 };
+
+/** Домофон по умолчанию — кнопки дома на улице Безымянного короля. */
+export const INTERCOM = { lines: ["Челистини", "Лашас", "выломана", "не работает", "Дюмли", "О’Кри", "Шалай-Шалай"], sub: "семь кнопок вызова" };
+const isOff = (l) => /^\s*(выломан|не работает|сломан)/i.test(l);
 
 /** Картинки сцены из модуля. Шар и книжку мастер может заменить своими (настройка мира caseArt). */
 export const CASE_ART = {
@@ -39,7 +43,7 @@ export const CASE_ART = {
   plate: "modules/disco/art/case/id-plate.webp",
 };
 /** Книжка приколота к этой карточке и видна игрокам вместе с ней. */
-export const NOTEBOOK = { card: "small1", x: 337, y: 550, w: 172, h: 165, r: 3 };
+export const NOTEBOOK = { card: "small1", x: 176, y: 508, w: 172, h: 165, r: 3 };
 
 const str = (v, d = "") => (typeof v === "string" ? v : d);
 const bool = (v, d) => (typeof v === "boolean" ? v : d);
@@ -64,7 +68,10 @@ export function normCase(raw) {
     };
     if (def.kind === "list") {
       const lines = Array.isArray(s.lines) ? s.lines.map((l) => str(l)) : [];
-      base.lines = lines.length ? lines.slice(0, 9) : ["", "", "", "", "", "", ""];
+      // Нетронутый домофон (все строки пустые, в том числе в сценах до 0.3.7) — с надписями по умолчанию.
+      const blank = !lines.some((l) => l.trim());
+      base.lines = blank ? [...INTERCOM.lines] : lines.slice(0, 9);
+      if (blank && !base.sub) base.sub = INTERCOM.sub;
     } else if (def.kind === "paper") {
       base.mast = str(s.mast, "Слово Джемрока");
       base.head = str(s.head);
@@ -146,13 +153,17 @@ export function threadLines(cards, isGM) {
   return out;
 }
 
-/** Ряд удостоверений по центру: до четырёх — в полный размер, больше — уменьшаются до той же ширины ряда. */
-export function copRow(n) {
-  const gap = n <= ID_CARD.slots ? 14 : 8;
-  const full = ID_CARD.slots * ID_CARD.w + (ID_CARD.slots - 1) * 14;
-  const k = n <= ID_CARD.slots ? 1 : (full - (n - 1) * gap) / (n * ID_CARD.w);
-  const total = n * ID_CARD.w * k + Math.max(0, n - 1) * gap;
-  return { k: +k.toFixed(4), w: Math.round(ID_CARD.w * k), h: Math.round(ID_CARD.h * k), gap, left: Math.round(960 - total / 2) };
+/** Сетка удостоверений справа: по два в ряд, все в полный размер. */
+export function copGrid(n) {
+  const { w, h, cols, gap, x, y } = ID_CARD;
+  const rows = Math.ceil(n / cols);
+  return { left: x, top: y, w: cols * w + (cols - 1) * gap, gap, rows, bottom: y + rows * h + Math.max(0, rows - 1) * gap };
+}
+
+/** Карточки с учётом удостоверений: при пяти-шести копах вырезка опускается под третий ряд. */
+export function placedCards(cops) {
+  const drop = Math.max(0, copGrid(cops).rows - 2) * (ID_CARD.h + ID_CARD.gap);
+  return CARDS.map((d) => (d.id === "paper" && drop ? { ...d, y: d.y + drop } : d));
 }
 
 /** Клетки трека: [{ on }] — max клеток, первые value закрашены. */
@@ -184,7 +195,7 @@ function captionHtml(id, card, isGM, paper) {
 
 function cardBody(def, card, isGM) {
   if (def.kind === "list") {
-    const rows = card.lines.map((l, i) => `<span class="dc-row${l.trim() ? "" : " is-blank"}"><b>${i + 1}</b>${esc(l) || "—"}</span>`).join("");
+    const rows = card.lines.map((l, i) => `<span class="dc-row${l.trim() && !isOff(l) ? "" : " is-blank"}"><b>${i + 1}</b>${esc(l) || "—"}</span>`).join("");
     const edit = isGM ? `<button type="button" class="dc-mini dc-edit" data-case="list-edit" aria-label="Править строки">Правка</button>` : "";
     return `<div class="dc-list">${rows}${edit}</div>`;
   }
@@ -228,7 +239,7 @@ function copsHtml(cops, isGM, plate) {
   if (isGM) while (slots.length < ID_CARD.slots) slots.push({ c: null, slot: slots.length });
   const list = isGM ? slots : slots.filter((s) => s.c);
   if (!list.length) return "";
-  const row = copRow(list.length);
+  const grid = copGrid(list.length);
   const rots = [-1.4, 1, -0.8, 1.3, -1.1, 0.9];
   const items = list.map(({ c, slot }, i) => {
     const inner = c
@@ -237,11 +248,11 @@ function copsHtml(cops, isGM, plate) {
         <span class="dc-id-info"><span class="dc-cop-name">${esc(c.name)}</span><span class="dc-id-arch">${esc(c.arch)}</span>${pipsHtml("h", "Здоровье", c.health)}${pipsHtml("m", "Мораль", c.morale)}</span>
       </button>${isGM ? `<button type="button" class="dc-id-x" data-case="cop-clear" data-slot="${slot}" aria-label="${esc(`Убрать: ${c.name}`)}">×</button>` : ""}`
       : `<button type="button" class="dc-id-add" data-case="cop-add" data-slot="${slot}" aria-label="Выбрать персонажа"><b>+</b>Токен</button><span class="dc-id-blank" aria-hidden="true"><i></i><i></i><i></i></span>`;
-    return `<article class="dc-id${c ? "" : " is-empty"}" data-slot="${slot}" style="width: ${row.w}px; height: ${row.h}px"><div class="dc-id-in" style="transform: scale(${row.k}) translate(120px, 82.5px) rotate(${rots[i]}deg) translate(-120px, -82.5px)">
+    return `<article class="dc-id${c ? "" : " is-empty"}" data-slot="${slot}" ><div class="dc-id-in" style="transform: rotate(${rots[i]}deg)">
       <img class="dc-id-plate" src="${esc(plate)}" alt=""><span class="dc-id-head"><b>РГМ</b><span>Удостоверение</span></span>${inner}
     </div></article>`;
   }).join("");
-  return `<section class="dc-cops" aria-label="Фонари" style="left: ${row.left}px; gap: ${row.gap}px">${items}</section>`;
+  return `<section class="dc-cops" aria-label="Фонари" style="left: ${grid.left}px; top: ${grid.top}px; width: ${grid.w}px; gap: ${grid.gap}px">${items}</section>`;
 }
 
 function timeHtml(c, isGM) {
@@ -282,22 +293,45 @@ function notebookHtml(c, isGM, src, own) {
   return `<img class="dc-notebook${shown ? "" : " is-dim"}" src="${esc(src)}" alt="" style="left: ${n.x}px; top: ${n.y}px; width: ${n.w}px; height: ${n.h}px; transform: rotate(${n.r}deg)">${isGM ? artButton("notebook", "Книжка", own, `left: ${n.x + 44}px; top: ${n.y + 66}px`) : ""}`;
 }
 
+/** Цветные осколки света, разлетаются от шара: [x, y — где осколок на сцене, ширина, цвет, прозрачность, поворот]. */
+export const SHARDS = [
+  [92, 196, 15, "#E8827A", .8, -14], [176, 182, 12, "#E6E2B8", .85, 10], [238, 176, 14, "#5FB7B2", .75, 18], [60, 262, 14, "#E06A2C", .6, 12],
+  [300, 158, 13, "#F0B9AE", .7, -16], [84, 340, 16, "#5FB7B2", .5, 8], [266, 206, 16, "#E06A2C", .65, -20], [342, 210, 12, "#E6E2B8", .6, 24],
+  [70, 452, 17, "#E8827A", .4, 14], [344, 330, 15, "#5FB7B2", .5, -10], [150, 480, 18, "#E6E2B8", .4, -10], [344, 470, 16, "#E8827A", .45, 16],
+  [430, 142, 13, "#E06A2C", .55, 9], [560, 150, 14, "#5FB7B2", .45, -18], [700, 143, 13, "#E8827A", .4, 20], [840, 240, 15, "#E6E2B8", .4, -12],
+  [400, 562, 17, "#F0B9AE", .4, 12], [600, 588, 18, "#E06A2C", .32, -15], [836, 440, 16, "#5FB7B2", .35, 14], [820, 596, 18, "#E6E2B8", .28, -8],
+  [92, 600, 18, "#5FB7B2", .32, -18], [84, 760, 19, "#F0B9AE", .24, 11], [250, 30, 12, "#E8827A", .6, 20], [44, 120, 12, "#5FB7B2", .7, -12],
+  [36, 40, 12, "#E6E2B8", .65, 15], [606, 700, 18, "#E8827A", .22, 10],
+  [206, 208, 13, "#5FB7B2", .8, -22], [322, 184, 15, "#E8827A", .7, 12], [116, 178, 13, "#E06A2C", .8, 16], [246, 196, 12, "#E6E2B8", .8, -9],
+  [48, 206, 15, "#F0B9AE", .7, 20], [98, 410, 15, "#E6E2B8", .5, -15], [250, 480, 17, "#E06A2C", .45, 10], [320, 520, 16, "#E6E2B8", .45, -20],
+  [470, 556, 17, "#5FB7B2", .4, 18], [700, 566, 17, "#F0B9AE", .35, -12], [130, 560, 18, "#E8827A", .4, -16], [342, 270, 14, "#E06A2C", .55, 22],
+];
+const BALL = { x: 147, y: 84 };
+function shardsHtml() {
+  return `<div class="dc-shards" aria-hidden="true">${SHARDS.map(([x, y, w, color, o, r], i) => {
+    const far = Math.hypot(x - BALL.x, y - BALL.y), t = +(9 + far / 60).toFixed(1);
+    return `<i style="left: ${x}px; top: ${y}px; width: ${Math.round(w * 1.25)}px; height: ${w}px; background: ${color}; --o: ${o}; --dx: ${BALL.x - x}px; --dy: ${BALL.y - y}px; --r: ${r}deg; --s: ${-r}deg; animation-duration: ${t}s; animation-delay: ${-((i * 0.618) % 1 * t).toFixed(1)}s"></i>`;
+  }).join("")}</div>`;
+}
+
 /** Весь слой. own — какие картинки мастер уже поставил свои: { ball, notebook }. cops — места по порядку: { id, name, img, arch, health: {max, value}, morale: {max, value} } или null (пусто). */
 export function caseStageHtml(raw, { isGM = false, cops = [], art = {}, own = {} } = {}) {
   const pic = { ...CASE_ART, ...Object.fromEntries(Object.entries(art).filter(([, v]) => v)) };
   const c = normCase(raw);
+  const defs = placedCards(isGM ? Math.max(ID_CARD.slots, cops.length) : cops.filter(Boolean).length);
   const threads = threadLines(c.cards, isGM).map((t) => `<span class="dc-thread${t.dim ? " is-dim" : ""}" style="left: ${t.x}px; top: ${t.y}px; width: ${t.len}px; transform: rotate(${t.angle}deg)"></span>`).join("");
-  const pins = CARDS.filter((d) => isGM || c.cards[d.id].shown)
+  const pins = defs.filter((d) => isGM || c.cards[d.id].shown)
     .map((d) => `<span class="dc-pin${c.cards[d.id].shown ? "" : " is-dim"}" style="left: ${d.x + d.w / 2 - 6 + (d.pdx ?? 0)}px; top: ${d.y - 1 + (d.pdy ?? 0)}px"></span>`).join("");
   const bg = c.bg ? `<img class="dc-bg" src="${esc(c.bg)}" alt="">` : "";
   return `<div class="dc-stage${isGM ? " is-gm" : ""}">
     <div class="dc-bgwrap">${bg}<div class="dc-shade"></div></div>
     ${timeHtml(c, isGM)}
-    <span class="dc-ball" aria-hidden="true"><i></i><img src="${esc(pic.ball)}" alt=""></span>
+    <span class="dc-ball" aria-hidden="true"><i></i><img src="${esc(pic.ball)}" alt="" decoding="sync"></span>
+    ${shardsHtml()}
     ${isGM ? artButton("ball", "Шар", own.ball, "left: 119px; top: 112px") : ""}
     ${threads}
     ${notebookHtml(c, isGM, pic.notebook, own.notebook)}
-    ${CARDS.map((d) => cardHtml(d, c.cards[d.id], isGM)).join("")}
+    ${defs.map((d) => cardHtml(d, c.cards[d.id], isGM)).join("")}
     ${pins}
     ${copsHtml(cops, isGM, pic.plate)}
   </div>`;

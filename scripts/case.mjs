@@ -1,6 +1,6 @@
 // Сцена дела Disco — слой 1920×1080 поверх холста Foundry (как сцена корабля в MyMothership).
 // Данные сцены — во флаге disco.case (см. case-logic.mjs). Правит только мастер; игроки видят открытое.
-// Задник во весь экран; сверху диско-шар и лента времени; под ней домофон · удостоверения · вырезка; ниже пять рамок для арта.
+// Задник во весь экран; сверху диско-шар и лента времени; слева домофон, в центре пять рамок для арта, справа удостоверения по два в ряд и вырезка.
 import { MODULE_ID, COP_TYPE, computeCop, entriesAsItems } from "./logic.mjs";
 import { STAGE, CARDS, normCase, caseStageHtml, fitStage, shiftTime, nextFit, hhmm, parseTime, trimSlots, placeCop, DAY, DEADLINE_COLORS, ID_CARD, CASE_ART } from "./case-logic.mjs";
 import { fileToDataUrl, pickFiles } from "./files.mjs";
@@ -117,17 +117,22 @@ function mount() {
   return root;
 }
 
-function unmount() { root?.remove(); root = null; }
+let lastHtml = "";
+function unmount() { root?.remove(); root = null; lastHtml = ""; }
 
 export function render() {
   const scene = canvas?.scene;
   if (!isCase(scene)) return unmount();
   mount();
+  const html = caseStageHtml(scene.getFlag(MODULE_ID, FLAG), { isGM: game.user.isGM, cops: copList(dataOf(scene)), art: caseArt(), own: ownArt() });
+  // Ничего не изменилось — не перерисовывать: пересборка слоя моргает картинками.
+  if (html === lastHtml && root.firstElementChild) return relayout();
+  lastHtml = html;
   // Сохранить фокус в поле подписи, чтобы перерисовка не выбивала мастера из ввода.
   const active = document.activeElement;
   const field = active?.matches?.("input[data-case-field]") ? active.dataset.caseField : null;
   const sel = field ? [active.selectionStart, active.selectionEnd] : null;
-  root.innerHTML = caseStageHtml(scene.getFlag(MODULE_ID, FLAG), { isGM: game.user.isGM, cops: copList(dataOf(scene)), art: caseArt(), own: ownArt() });
+  root.innerHTML = html;
   relayout();
   if (field) {
     const el = root.querySelector(`input[data-case-field="${field}"]`);
@@ -184,7 +189,7 @@ async function editCops() {
   const res = await Dialog().wait({
     window: { title: "Удостоверения", icon: "fa-solid fa-id-card" },
     classes: ["disco", "disco-dialog", "disco-case-dialog"],
-    content: `<p class="disco-small">Отметьте, чьи удостоверения висят под лентой времени: четыре — в полный размер, пять и шесть — помельче. Подойдёт любой персонаж, не только коп. У копов на удостоверении клетки Здоровья и Морали. ${d.cops ? "" : "Сейчас — автоматически: копы игроков."}</p><div class="dc-pick-list">${rows || "<i>в мире нет актёров</i>"}</div>`,
+    content: `<p class="disco-small">Отметьте, чьи удостоверения висят справа, по два в ряд (до шести). Подойдёт любой персонаж, не только коп. У копов на удостоверении клетки Здоровья и Морали. ${d.cops ? "" : "Сейчас — автоматически: копы игроков."}</p><div class="dc-pick-list">${rows || "<i>в мире нет актёров</i>"}</div>`,
     rejectClose: false,
     buttons: [
       { action: "ok", label: "Сохранить", icon: "fa-solid fa-check", default: true, callback: (e, b) => actors.filter((a) => b.form.elements[`a-${a.id}`]?.checked).map((a) => a.id) },

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 import {
-  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copRow, placeCop, trimSlots, pips, nextFit, CARDS, DAY, TRACK, CASE_ART,
+  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copGrid, placedCards, INTERCOM, SHARDS, placeCop, trimSlots, pips, nextFit, CARDS, DAY, TRACK, CASE_ART,
 } from "../scripts/case-logic.mjs";
 
 const dom = (html) => new JSDOM(`<body>${html}</body>`).window.document;
@@ -12,7 +12,11 @@ test("сцена дела: умолчания и чистка мусора", () 
   assert.equal(c.now, 10 * 60);
   assert.equal(c.cops, null);
   assert.deepEqual(Object.keys(c.cards), CARDS.map((x) => x.id));
-  assert.equal(c.cards.list.lines.length, 7);
+  assert.deepEqual(c.cards.list.lines, INTERCOM.lines);
+  assert.equal(c.cards.list.sub, INTERCOM.sub);
+  assert.deepEqual(normCase({ cards: { list: { lines: ["", ""], sub: "" } } }).cards.list.lines, INTERCOM.lines, "старая сцена с пустым домофоном");
+  const own = normCase({ cards: { list: { lines: ["", "Клод"], sub: "" } } }).cards.list;
+  assert.deepEqual([own.lines, own.sub], [["", "Клод"], ""], "своё не трогаем");
   assert.equal(c.cards.paper.mast, "Слово Джемрока");
   assert.equal(c.cards.big1.shown, true);
   assert.equal(c.cards.small1.shown, false);
@@ -49,13 +53,14 @@ test("нити: игрок видит только между открытыми
   assert.equal(pl.length, 2); // big1–big2 и домофон–big1
 });
 
-test("ряд удостоверений: до четырёх в полный размер, пять и шесть не шире", () => {
-  const r4 = copRow(4);
-  assert.equal(r4.k, 1);
-  assert.equal(r4.left, 459); // как в макете
-  const right = (n) => { const r = copRow(n); return r.left + n * r.w + (n - 1) * r.gap; };
-  for (const n of [1, 2, 3, 4, 5, 6]) assert.ok(copRow(n).left >= 457 && right(n) <= 1463, `ряд из ${n}`);
-  assert.ok(copRow(6).k < copRow(5).k && copRow(5).k < 1);
+test("удостоверения справа по два в ряд, вырезка под ними", () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((n) => copGrid(n).rows), [1, 1, 2, 2, 3, 3]);
+  assert.equal(copGrid(4).left + copGrid(4).w, 1848, "правый край — как у ленты времени");
+  for (const n of [0, 1, 4, 5, 6]) assert.ok(placedCards(n).find((c) => c.id === "paper").y > copGrid(n).bottom + 20, `копов ${n}`);
+  for (const c of CARDS.filter((x) => x.kind === "photo")) assert.ok(c.x + c.w < copGrid(4).left, c.id);
+  const d = dom(caseStageHtml({}, { isGM: false }));
+  assert.equal(d.querySelectorAll(".dc-shards i").length, SHARDS.length);
+  assert.equal(d.querySelectorAll(".dc-row").length, 7);
   assert.deepEqual(pips(3, 2).map((p) => p.on), [true, true, false]);
   assert.equal(nextFit("contain"), "cover");
 });

@@ -4,11 +4,14 @@
   inset: 0;
   background: #0E1315;
   overflow: hidden;
+  isolation: isolate;
+  contain: strict;
+  transform: translateZ(0); /* свой слой: наведение не перерисовывает холст под сценой */
   color: #F0E4CC;
   font-family: "Disco PT Serif", "PT Serif", Georgia, serif;
 }
 :where(#disco-case) * { box-sizing: border-box; }
-:where(#disco-case) :where(button) { font: inherit; margin: 0; cursor: pointer; line-height: normal; box-shadow: none; }
+:where(#disco-case) :where(button) { font: inherit; margin: 0; cursor: pointer; line-height: normal; box-shadow: none; text-shadow: none; transition: none; }
 :where(#disco-case) :where(button, input):focus-visible { outline: 2px solid #E06A2C; outline-offset: 2px; }
 
 .dc-stage { position: absolute; width: 1920px; height: 1080px; transform-origin: 0 0; background: #16262A; overflow: hidden; }
@@ -107,16 +110,18 @@ button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-t
 
 
 /* ── удостоверения РГМ ── */
-.dc-cops { position: absolute; top: 146px; display: flex; }
-.dc-id { position: relative; flex: none; }
-.dc-id-in { position: absolute; left: 0; top: 0; width: 240px; height: 165px; transform-origin: 0 0; color: #F0E4CC; filter: drop-shadow(0 12px 16px rgba(0,0,0,.6)); }
+.dc-cops { position: absolute; display: flex; flex-wrap: wrap; align-content: flex-start; }
+.dc-id { position: relative; flex: none; width: 240px; height: 165px; }
+.dc-id-in { position: absolute; left: 0; top: 0; width: 240px; height: 165px; color: #F0E4CC; }
+/* Тень — отдельной подложкой, а не filter: под filter Chrome при перерисовке терял текст («+ Токен», «РГМ») даже у соседних удостоверений. */
+.dc-id-in::before { content: ""; position: absolute; inset: 8px 6px 6px; box-shadow: 0 10px 20px 3px rgba(0,0,0,.6); }
 .dc-id-plate { position: absolute; inset: 0; width: 240px; height: 165px; max-width: none; display: block; border: 0; }
 .dc-id-head { position: absolute; left: 12px; right: 12px; top: 6px; height: 24px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
 .dc-id-head b { font: 700 16px/1 "Disco Oswald", Oswald, sans-serif; letter-spacing: .12em; }
 .dc-id-head span { font: 500 11.5px/1 "Disco Oswald", Oswald, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #C9D8E4; }
 .dc-cop { position: absolute; left: 10px; top: 40px; width: 222px; height: 116px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #F0E4CC; text-align: left; display: block; }
 .dc-cop:hover { background: transparent; }
-.dc-cop:hover img { border-color: #EF8A55; }
+.dc-id:hover .dc-cop img { border-color: #EF8A55; }
 .dc-cop img { position: absolute; left: 0; top: 2px; width: 84px; height: 112px; object-fit: cover; object-position: 50% 15%; display: block; border: 2px solid #D9E2E6; background: #0F2438; }
 .dc-id-info { position: absolute; left: 92px; top: 0; width: 130px; height: 116px; display: flex; flex-direction: column; }
 .dc-cop-name { font: 600 20px/1.1 "Disco Oswald", Oswald, sans-serif; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -145,10 +150,23 @@ button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-t
 .dc-ball { position: absolute; left: 72px; top: 0; width: 150px; height: 160px; pointer-events: none; }
 .dc-ball i { position: absolute; left: 74px; top: 0; width: 2px; height: 12px; background: #8C9A98; }
 .dc-ball img { position: absolute; left: 0; top: 8px; width: 150px; height: 152px; max-width: none; object-fit: contain; display: block; border: 0;
-  filter: drop-shadow(0 0 22px rgba(240,200,150,.35)) drop-shadow(0 10px 14px rgba(0,0,0,.6)); }
+}
+.dc-ball::before { content: ""; position: absolute; left: -35px; top: -26px; width: 220px; height: 220px; background: radial-gradient(closest-side, rgba(240,200,150,.42) 45%, rgba(240,200,150,.16) 75%, rgba(240,200,150,0)); }
+
+/* осколки света: своё место — готовый вид, анимация ведёт их от шара и гасит */
+.dc-shards { position: absolute; inset: 0; pointer-events: none; }
+.dc-shards i { position: absolute; opacity: var(--o); transform: rotate(var(--r)) skewX(var(--s)); animation: dc-shard 10s cubic-bezier(.2,.6,.5,1) infinite; }
+@keyframes dc-shard {
+  0% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(0deg) skewX(var(--s)) scale(.4); }
+  18% { opacity: var(--o); }
+  70% { opacity: var(--o); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * -.3), calc(var(--dy) * -.3 + 30px)) rotate(calc(var(--r) * 5)) skewX(var(--s)); }
+}
+@media (prefers-reduced-motion: reduce) { .dc-shards i { animation: none; } }
+
 .dc-own { position: absolute; border: 1px dashed #EF8A55; color: #EF8A55; white-space: nowrap; }
 .dc-own:hover { background: #0E1315; color: #F0E4CC; }
-.dc-notebook { position: absolute; max-width: none; object-fit: contain; display: block; border: 0; pointer-events: none; filter: drop-shadow(-6px 8px 7px rgba(0,0,0,.7)); }
+.dc-notebook { position: absolute; max-width: none; object-fit: contain; display: block; border: 0; pointer-events: none; will-change: transform; filter: drop-shadow(-6px 8px 7px rgba(0,0,0,.7)); }
 .dc-notebook.is-dim { opacity: .5; }
 
 /* ── арт крупно ── */
