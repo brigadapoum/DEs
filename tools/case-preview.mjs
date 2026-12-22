@@ -1,6 +1,6 @@
 // Превью сцены дела без Foundry: node tools/case-preview.mjs <out.html> [gm|player] [сколько копов, 0–4]
 import { writeFileSync } from "node:fs";
-import { caseStageHtml, CASE_ART } from "../scripts/case-logic.mjs";
+import { caseStageHtml, musicHtml, CASE_ART } from "../scripts/case-logic.mjs";
 
 const out = process.argv[2] || "case-preview.html";
 const isGM = process.argv[3] !== "player";
@@ -27,6 +27,6 @@ const art = Object.fromEntries(Object.entries(CASE_ART).map(([k, v]) => [k, v.re
 writeFileSync(out, `<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <link rel="stylesheet" href="${R}styles/fonts.css"><link rel="stylesheet" href="${R}styles/case.css">
 <style>body{margin:0;background:#000}</style></head><body>
-<div id="disco-case">${caseStageHtml(data, { isGM, cops, art }).replace('class="dc-stage', 'style="left:0;top:0" class="dc-stage')}</div>
+<div id="disco-case">${caseStageHtml(data, { isGM, cops, art }).replace(/(<span class="dc-player"[^>]*>)/, `$1${musicHtml({ name: "[плейлист дела]", exists: true, isGM, canControl: isGM, playing: true, track: "[название трека, который сейчас играет]", count: 3 })}`).replace('class="dc-stage', 'style="left:0;top:0" class="dc-stage')}</div>
 </body></html>`);
 console.log(out);

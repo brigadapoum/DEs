@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 import {
-  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copGrid, placedCards, INTERCOM, SHARDS, placeCop, trimSlots, pips, nextFit, CARDS, DAY, TRACK, CASE_ART,
+  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copGrid, musicHtml, neighbourTrack, placedCards, INTERCOM, SHARDS, placeCop, trimSlots, pips, nextFit, CARDS, DAY, TRACK, CASE_ART,
 } from "../scripts/case-logic.mjs";
 
 const dom = (html) => new JSDOM(`<body>${html}</body>`).window.document;
@@ -129,4 +129,19 @@ test("слой игрока: без кнопок мастера и скрыто�
   assert.equal(d.querySelector('[data-card="big1"] .dc-cap-t').textContent, "Дом");
   assert.ok(d.querySelector('[data-card="small2"] img[src="m.webp"]'));
   assert.ok(d.querySelector('[data-card="big2"] .dc-nophoto'));
+});
+
+test("плеер: мастер, игрок, владелец, без плейлиста; соседний трек по кругу", () => {
+  assert.equal(dom(caseStageHtml({}, { isGM: false })).querySelectorAll(".dc-player").length, 1);
+  const base = { name: "Дом <1>", exists: true, isGM: true, canControl: true, playing: true, track: "Дождь", count: 3 };
+  const acts = (m) => [...dom(musicHtml(m)).querySelectorAll("[data-case]")].map((b) => b.dataset.case);
+  assert.deepEqual(acts(base), ["music-prev", "music-toggle", "music-next", "music-pick"]);
+  assert.deepEqual(acts({ ...base, isGM: false, canControl: false }), []);
+  assert.match(dom(musicHtml({ ...base, isGM: false, canControl: false })).body.textContent, /Дождь/);
+  assert.deepEqual(acts({ ...base, isGM: false }), ["music-prev", "music-toggle", "music-next"]);
+  assert.deepEqual(acts({ ...base, count: 0, playing: false }), ["music-pick"]);
+  assert.deepEqual(acts({ exists: false, isGM: true }), ["music-pick"]);
+  assert.equal(musicHtml({ exists: false, isGM: false }), "");
+  const t = ["a", "b", "c"];
+  assert.deepEqual([neighbourTrack(t, "c", 1), neighbourTrack(t, "a", -1), neighbourTrack(t, undefined, 1), neighbourTrack(t, undefined, -1), neighbourTrack([], "a", 1)], ["a", "c", "a", "c", null]);
 });

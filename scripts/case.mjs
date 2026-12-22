@@ -2,7 +2,7 @@
 // Данные сцены — во флаге disco.case (см. case-logic.mjs). Правит только мастер; игроки видят открытое.
 // Задник во весь экран; сверху диско-шар и лента времени; слева домофон, в центре пять рамок для арта, справа удостоверения по два в ряд и вырезка.
 import { MODULE_ID, COP_TYPE, computeCop, entriesAsItems } from "./logic.mjs";
-import { STAGE, CARDS, normCase, caseStageHtml, fitStage, shiftTime, nextFit, hhmm, parseTime, trimSlots, placeCop, DAY, DEADLINE_COLORS, ID_CARD, CASE_ART } from "./case-logic.mjs";
+import { STAGE, CARDS, normCase, musicHtml, neighbourTrack, caseStageHtml, fitStage, shiftTime, nextFit, hhmm, parseTime, trimSlots, placeCop, DAY, DEADLINE_COLORS, ID_CARD, CASE_ART } from "./case-logic.mjs";
 import { fileToDataUrl, pickFiles } from "./files.mjs";
 
 const FLAG = "case";
@@ -76,6 +76,78 @@ function caseArt() {
   return { ...base, ...(own.ball && { ball: own.ball }), ...(own.notebook && { notebook: own.notebook }) };
 }
 
+// ---------- музыка ----------
+// Плейлист привязан к сцене обычным полем Foundry «Плейлист» (scene.playlist), у каждой сцены дела — свой.
+
+function musicContext() {
+  const pl = canvas?.scene?.playlist ?? null;
+  const sound = pl?.sounds.find((x) => x.playing);
+  return { name: pl?.name ?? "", exists: !!pl, isGM: game.user.isGM, canControl: !!pl && (game.user.isGM || pl.isOwner), playing: !!sound, track: sound?.name ?? "", count: pl?.sounds.size ?? 0 };
+}
+
+function fillMusic() {
+  const el = root?.querySelector(".dc-player");
+  if (el) el.innerHTML = musicHtml(musicContext());
+}
+
+const playOrder = (pl) => (pl.playbackOrder?.length ? pl.playbackOrder : pl.sounds.contents.map((x) => x.id));
+
+async function musicStart(pl) {
+  if (!pl.sounds.size) return;
+  // «Звуковая панель» сама по кнопке не играет — включаем первый трек.
+  if (pl.mode === CONST.PLAYLIST_MODES.DISABLED) return pl.playSound(pl.sounds.get(playOrder(pl)[0]));
+  return pl.playAll();
+}
+
+async function musicAction(kind) {
+  const pl = canvas?.scene?.playlist;
+  if (!pl || !(game.user.isGM || pl.isOwner)) return;
+  const current = pl.sounds.find((x) => x.playing);
+  if (kind === "toggle") return current ? pl.stopAll() : musicStart(pl);
+  if (pl.mode === CONST.PLAYLIST_MODES.SIMULTANEOUS) return ui.notifications.info("Disco: в этом плейлисте все треки играют одновременно — переключать нечего.");
+  const id = neighbourTrack(playOrder(pl), current?.id, kind === "next" ? 1 : -1);
+  if (!id) return;
+  if (current && pl.mode === CONST.PLAYLIST_MODES.DISABLED) await pl.stopAll();
+  return pl.playSound(pl.sounds.get(id));
+}
+
+/** Мастер открыл сцену дела, а в мире тишина — запустить её плейлист. */
+async function musicAutostart() {
+  if (!isCase(canvas?.scene) || game.user !== game.users.activeGM) return;
+  const pl = canvas.scene.playlist;
+  if (!pl || game.playlists.some((p) => p.playing)) return;
+  await musicStart(pl);
+}
+
+async function pickPlaylist() {
+  const scene = canvas.scene;
+  const list = [...game.playlists].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  const cur = scene.playlist?.id ?? list[0]?.id;
+  const rows = list.map((p) => `<label><input type="radio" name="pl" value="${p.id}" ${p.id === cur ? "checked" : ""}><b>${esc(p.name)}</b><span class="k">треков: ${p.sounds.size}</span></label>`).join("");
+  const res = await Dialog().wait({
+    window: { title: "Плейлист сцены", icon: "fa-solid fa-music" },
+    classes: ["disco", "disco-dialog", "disco-case-dialog"],
+    content: `<p class="disco-small">Этот плейлист играет на сцене дела: кнопки — на ленте времени. Когда мастер открывает сцену и в мире тихо, он запускается сам. Треки добавляются во вкладке «Плейлисты».</p><div class="dc-pick-list">${rows || "<i>в мире пока нет плейлистов</i>"}</div>`,
+    rejectClose: false,
+    buttons: [
+      ...(list.length ? [{ action: "ok", label: "Привязать", icon: "fa-solid fa-check", default: true, callback: (e, b) => ({ id: b.form.elements.pl.value }) }] : []),
+      { action: "new", label: "Создать пустой", icon: "fa-solid fa-plus" },
+      ...(scene.playlist ? [{ action: "none", label: "Отвязать", icon: "fa-solid fa-link-slash" }] : []),
+      { action: "cancel", label: "Отмена" },
+    ],
+  });
+  let id;
+  if (res === "new") id = (await Playlist.create({ name: scene.name, mode: CONST.PLAYLIST_MODES.SEQUENTIAL }))?.id;
+  else if (res === "none") id = null;
+  else if (res?.id) id = res.id;
+  if (id === undefined || id === (scene.playlist?.id ?? null)) return;
+  const old = scene.playlist, wasPlaying = !!old?.playing;
+  if (wasPlaying) await old.stopAll();
+  await scene.update({ playlist: id });
+  const next = id ? game.playlists.get(id) : null;
+  if (wasPlaying && next) await musicStart(next);
+}
+
 // ---------- слой ----------
 
 let root = null;
@@ -133,6 +205,7 @@ export function render() {
   const field = active?.matches?.("input[data-case-field]") ? active.dataset.caseField : null;
   const sel = field ? [active.selectionStart, active.selectionEnd] : null;
   root.innerHTML = html;
+  fillMusic();
   relayout();
   if (field) {
     const el = root.querySelector(`input[data-case-field="${field}"]`);
@@ -366,8 +439,10 @@ async function onClick(event) {
     if (actor?.img) return openLightbox({ id: actor.id, src: actor.img, title: actor.name, sub: "" });
     return;
   }
+  if (act === "music-prev" || act === "music-toggle" || act === "music-next") return musicAction(act.slice(6));
   if (!game.user.isGM) return;
   switch (act) {
+    case "music-pick": return pickPlaylist();
     case "toggle": return change((x) => { x.cards[id].shown = !x.cards[id].shown; });
     case "pick": return pickImage(d.cards[id].src, (path) => change((x) => { x.cards[id].src = path; }));
     case "actor": return putActor(id, await chooseActor("Персонаж в рамку"));
@@ -445,13 +520,15 @@ export function registerCase() {
     // Свои картинки шара и книжки (data:-адреса): { ball, notebook }. Пусто — рисунки из модуля.
     game.settings.register(MODULE_ID, "caseArt", { scope: "world", config: false, type: Object, default: {}, onChange: () => render() });
   });
-  Hooks.on("canvasReady", () => render());
+  Hooks.on("canvasReady", () => { render(); musicAutostart().catch((err) => console.warn(`${MODULE_ID} | музыка сцены`, err)); });
+  for (const h of ["updatePlaylist", "deletePlaylist", "createPlaylistSound", "updatePlaylistSound", "deletePlaylistSound"]) Hooks.on(h, fillMusic);
   Hooks.on("canvasTearDown", () => { unmount(); closeLightbox(); });
   Hooks.on("updateScene", (scene, diff) => {
     if (scene.id !== canvas?.scene?.id) return;
     const show = foundry.utils.getProperty(diff, `flags.${MODULE_ID}.caseShow`);
     if (show?.src && !game.user.isGM) openLightbox(show);
     if (foundry.utils.hasProperty(diff, `flags.${MODULE_ID}.${FLAG}`)) render();
+    if ("playlist" in diff) fillMusic();
   });
   const onActor = (actor) => {
     if (!root || !isCase(canvas?.scene)) return;

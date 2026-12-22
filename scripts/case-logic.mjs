@@ -295,9 +295,37 @@ function timeHtml(c, isGM) {
   const now = isGM ? `<button type="button" class="dc-now" data-case="time-set" data-tooltip="Поставить время">${hhmm(c.now)}</button>` : `<span class="dc-now">${hhmm(c.now)}</span>`;
   const day = isGM ? `<button type="button" class="dc-day" data-case="day" data-tooltip="Изменить">${esc(c.day)}</button>` : `<span class="dc-day">${esc(c.day)}</span>`;
   return `<section class="dc-time" aria-label="Время">
-    <div class="dc-time-top">${now}${day}<span class="dc-sp"></span>${gm}</div>
+    <div class="dc-time-top">${now}${day}<span class="dc-player" role="group" aria-label="Музыка"></span><span class="dc-sp"></span>${gm}</div>
     <div class="dc-track"><span class="dc-rail"></span><span class="dc-past" style="width: ${nowX + TRACK.lead}px"></span>${ticks.join("")}${flags}<span class="dc-dot" style="left: ${nowX - 8}px"></span></div>
   </section>`;
+}
+
+const ICON = {
+  prev: `<path d="M3 2 H5 V12 H3 Z M12 2 V12 L5.5 7 Z"></path>`,
+  next: `<path d="M9 2 H11 V12 H9 Z M2 2 V12 L8.5 7 Z"></path>`,
+  play: `<path d="M3 1.5 V12.5 L12 7 Z"></path>`,
+  stop: `<path d="M2.5 2.5 H11.5 V11.5 H2.5 Z"></path>`,
+  note: `<path d="M5 2 L12 1 V9.6 A2 1.7 0 1 1 10.7 8 V3.8 L6.3 4.4 V11 A2 1.7 0 1 1 5 9.4 Z"></path>`,
+};
+const icon = (k) => `<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">${ICON[k]}</svg>`;
+
+/** Плеер на ленте (как в холле Надграда). m: { name, exists, isGM, canControl, playing, track, count }. Заполняется отдельно от слоя: смена трека не перерисовывает сцену. */
+export function musicHtml(m) {
+  if (!m.exists) return m.isGM ? `<button type="button" class="dc-btn hot" data-case="music-pick" data-tooltip="Какой плейлист играет на этой сцене">+ Плейлист</button>` : "";
+  const ctl = m.canControl && m.count ? `<button type="button" class="dc-pl" data-case="music-prev" aria-label="Предыдущий трек">${icon("prev")}</button>
+    <button type="button" class="dc-pl main${m.playing ? " on" : ""}" data-case="music-toggle" aria-label="${m.playing ? "Стоп" : "Играть"}">${icon(m.playing ? "stop" : "play")}</button>
+    <button type="button" class="dc-pl" data-case="music-next" aria-label="Следующий трек">${icon("next")}</button>` : "";
+  const text = m.playing ? m.track : m.count ? "тишина" : "в плейлисте нет треков";
+  const pick = m.isGM ? `<button type="button" class="dc-btn dc-pl-name" data-case="music-pick" data-tooltip="Сменить плейлист сцены">${esc(m.name)}</button>` : "";
+  return `${ctl}<span class="dc-track-name${m.playing ? " on" : ""}" title="${esc(text)}">${icon("note")}<span>${esc(text)}</span></span>${pick}`;
+}
+
+/** Соседний трек по кругу; ничего не играет — «вперёд» даёт первый, «назад» — последний. */
+export function neighbourTrack(ids, current, dir) {
+  if (!ids.length) return null;
+  const i = ids.indexOf(current);
+  if (i < 0) return dir > 0 ? ids[0] : ids.at(-1);
+  return ids[(i + dir + ids.length) % ids.length];
 }
 
 /** Кнопка мастера прямо на месте шара или книжки: выбрать свою картинку. Поставлена — кнопка исчезает. */

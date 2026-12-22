@@ -32,6 +32,18 @@ button.dc-now:hover, button.dc-day:hover { color: #EF8A55; }
   font: 500 13px "Disco Oswald", Oswald, sans-serif; letter-spacing: .06em; white-space: nowrap; border-radius: 0; }
 .dc-btn.hot { border-color: #E06A2C; color: #EF8A55; }
 .dc-btn:hover { background: rgba(240,228,204,.08); }
+.dc-player { display: flex; align-items: center; gap: 6px; align-self: center; margin-left: 22px; min-width: 0; }
+.dc-player:empty { display: none; }
+.dc-pl { width: 32px; height: 32px; padding: 0; border: 1px solid #3A5257; border-radius: 0; background: transparent; color: #C9D3CE; display: flex; align-items: center; justify-content: center; flex: none; }
+.dc-pl:hover { background: rgba(240,228,204,.08); color: #F0E4CC; }
+.dc-pl.main { width: 40px; background: #E06A2C; border-color: #E06A2C; color: #0E1315; }
+.dc-pl.main:hover { background: #EF8A55; color: #0E1315; }
+.dc-pl.main.on { background: transparent; color: #EF8A55; }
+.dc-track-name { display: flex; align-items: center; gap: 7px; max-width: 300px; margin: 0 8px 0 6px; color: #AEB8B2; font: italic 400 15px/1.2 "Disco PT Serif", serif; white-space: nowrap; }
+.dc-track-name.on { color: #F0E4CC; }
+.dc-track-name svg { flex: none; }
+.dc-track-name span { overflow: hidden; text-overflow: ellipsis; }
+.dc-pl-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
 .dc-track { position: relative; height: 46px; margin: 0; }
 .dc-rail { position: absolute; left: -40px; right: 0; top: 10px; height: 12px;
   background: repeating-linear-gradient(90deg, #2F4347 0 11px, #131C1F 11px 13px, #26373B 13px 24px, #131C1F 24px 26px, #3A4F52 26px 37px, #131C1F 37px 39px); }
