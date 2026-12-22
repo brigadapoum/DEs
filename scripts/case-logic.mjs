@@ -9,7 +9,7 @@ export const STAGE = { w: 1920, h: 1080 };
 /** Карточки на постоянных местах. pdx, pdy — сдвиг булавки и нити у сильно повёрнутой карточки. kind: list — домофон (строки), paper — вырезка, photo — рамка для арта. */
 export const CARDS = [
   { id: "list", kind: "list", x: 118, y: 222, w: 214, r: -1.5, bg: "#6E4E16" },
-  { id: "paper", kind: "paper", x: 1384, y: 532, w: 436, r: 1.8, bg: "transparent" },
+  { id: "paper", kind: "paper", x: 1384, y: 556, w: 436, r: 1.8, bg: "transparent" },
   { id: "big1", kind: "photo", x: 360, y: 168, w: 460, ih: 285, r: -1.6, bg: "#7C3421" },
   { id: "big2", kind: "photo", x: 862, y: 176, w: 460, ih: 285, r: 1.4, bg: "#235457" },
   { id: "small1", kind: "photo", x: 240, y: 628, w: 330, ih: 210, r: -10.2, pdx: -25, pdy: 4, bg: "#46386A" },
@@ -30,7 +30,7 @@ export const DAY = { start: 8 * 60, end: 20 * 60, step: 30 };
 export const TRACK = { width: 1572, lead: 40 }; // lead — хвост ленты до 08:00, уходит под шар
 
 /** Удостоверения справа, по два в ряд: мест мастеру — четыре, всего помещается шесть. */
-export const ID_CARD = { w: 240, h: 165, slots: 4, max: 6, cols: 2, gap: 14, x: 1354, y: 148 };
+export const ID_CARD = { w: 240, h: 184, slots: 4, max: 6, cols: 2, gap: 14, x: 1354, y: 148 };
 
 /** Домофон по умолчанию — кнопки дома на улице Безымянного короля. */
 export const INTERCOM = { lines: ["Челистини", "Лашас", "выломана", "не работает", "Дюмли", "О’Кри", "Шалай-Шалай"], sub: "семь кнопок вызова" };
@@ -161,7 +161,7 @@ export function threadLines(cards, isGM) {
 export function copGrid(n) {
   const { w, h, cols, gap, x, y } = ID_CARD;
   const rows = Math.ceil(n / cols);
-  const k = rows > 2 ? 0.8 : 1;
+  const k = rows > 2 ? 0.74 : 1;
   return { left: x, top: y, w: cols * w + (cols - 1) * gap, gap, rows, k, bottom: Math.round(y + k * (rows * h + Math.max(0, rows - 1) * gap)) };
 }
 
@@ -267,7 +267,7 @@ function copsHtml(cops, isGM, plate) {
       </button>${isGM ? `<button type="button" class="dc-id-x" data-case="cop-clear" data-slot="${slot}" aria-label="${esc(`Убрать: ${c.name}`)}">×</button>` : ""}`
       : `<button type="button" class="dc-id-add" data-case="cop-add" data-slot="${slot}" aria-label="Выбрать персонажа"><b>+</b>Токен</button><span class="dc-id-blank" aria-hidden="true"><i></i><i></i><i></i></span>`;
     return `<article class="dc-id${c ? "" : " is-empty"}" data-slot="${slot}" ><div class="dc-id-in" style="transform: rotate(${rots[i]}deg)">
-      <img class="dc-id-plate" src="${esc(plate)}" alt=""><span class="dc-id-head"><b>РГМ</b><span>Удостоверение</span></span>${inner}
+      <img class="dc-id-plate" src="${esc(plate)}" alt=""><span class="dc-id-head"><b>РГМ</b></span>${inner}
     </div></article>`;
   }).join("");
   return `<section class="dc-cops" aria-label="Фонари" style="left: ${grid.left}px; top: ${grid.top}px; width: ${grid.w}px; gap: ${grid.gap}px${grid.k < 1 ? `; transform: scale(${grid.k})` : ""}">${items}</section>`;
@@ -311,25 +311,21 @@ function notebookHtml(c, isGM, src, own) {
   return `<img class="dc-notebook${shown ? "" : " is-dim"}" src="${esc(src)}" alt="" style="left: ${n.x}px; top: ${n.y}px; width: ${n.w}px; height: ${n.h}px; transform: rotate(${n.r}deg)">${isGM ? artButton("notebook", "Книжка", own, `left: ${n.x + 44}px; top: ${n.y + 66}px`) : ""}`;
 }
 
-/** Цветные осколки света, разлетаются от шара: [x, y — где осколок на сцене, ширина, цвет, прозрачность, поворот]. */
+/** Цветные осколки света вокруг шара, неподвижный фон (анимация в 0.3.7–0.3.8 тормозила): [x, y, ширина, цвет, прозрачность, поворот]. */
 export const SHARDS = [
   [92, 196, 15, "#E8827A", .8, -14], [176, 182, 12, "#E6E2B8", .85, 10], [238, 176, 14, "#5FB7B2", .75, 18], [60, 262, 14, "#E06A2C", .6, 12],
   [300, 158, 13, "#F0B9AE", .7, -16], [84, 340, 16, "#5FB7B2", .5, 8], [266, 206, 16, "#E06A2C", .65, -20], [342, 210, 12, "#E6E2B8", .6, 24],
   [70, 452, 17, "#E8827A", .4, 14], [344, 330, 15, "#5FB7B2", .5, -10], [150, 480, 18, "#E6E2B8", .4, -10], [344, 470, 16, "#E8827A", .45, 16],
   [430, 142, 13, "#E06A2C", .55, 9], [560, 150, 14, "#5FB7B2", .45, -18], [700, 143, 13, "#E8827A", .4, 20], [840, 240, 15, "#E6E2B8", .4, -12],
   [400, 562, 17, "#F0B9AE", .4, 12], [600, 588, 18, "#E06A2C", .32, -15], [836, 440, 16, "#5FB7B2", .35, 14], [820, 596, 18, "#E6E2B8", .28, -8],
-  [92, 600, 18, "#5FB7B2", .32, -18], [84, 760, 19, "#F0B9AE", .24, 11], [250, 30, 12, "#E8827A", .6, 20], [44, 120, 12, "#5FB7B2", .7, -12],
+  [92, 600, 18, "#5FB7B2", .32, -18], [84, 760, 19, "#F0B9AE", .24, 11], [44, 120, 12, "#5FB7B2", .7, -12],
   [36, 40, 12, "#E6E2B8", .65, 15], [606, 700, 18, "#E8827A", .22, 10],
   [206, 208, 13, "#5FB7B2", .8, -22], [322, 184, 15, "#E8827A", .7, 12], [116, 178, 13, "#E06A2C", .8, 16], [246, 196, 12, "#E6E2B8", .8, -9],
   [48, 206, 15, "#F0B9AE", .7, 20], [98, 410, 15, "#E6E2B8", .5, -15], [250, 480, 17, "#E06A2C", .45, 10], [320, 520, 16, "#E6E2B8", .45, -20],
   [470, 556, 17, "#5FB7B2", .4, 18], [700, 566, 17, "#F0B9AE", .35, -12], [130, 560, 18, "#E8827A", .4, -16], [342, 270, 14, "#E06A2C", .55, 22],
 ];
-const BALL = { x: 147, y: 84 };
 function shardsHtml() {
-  return `<div class="dc-shards" aria-hidden="true">${SHARDS.map(([x, y, w, color, o, r], i) => {
-    const far = Math.hypot(x - BALL.x, y - BALL.y), t = +(9 + far / 60).toFixed(1);
-    return `<i style="left: ${x}px; top: ${y}px; width: ${Math.round(w * 1.25)}px; height: ${w}px; background: ${color}; --o: ${o}; --dx: ${BALL.x - x}px; --dy: ${BALL.y - y}px; --r: ${r}deg; --s: ${-r}deg; animation-duration: ${t}s; animation-delay: ${-((i * 0.618) % 1 * t).toFixed(1)}s"></i>`;
-  }).join("")}</div>`;
+  return `<div class="dc-shards" aria-hidden="true">${SHARDS.map(([x, y, w, color, o, r]) => `<i style="left: ${x}px; top: ${y}px; width: ${Math.round(w * 1.25)}px; height: ${w}px; background: ${color}; opacity: ${o}; transform: rotate(${r}deg) skewX(${-r}deg)"></i>`).join("")}</div>`;
 }
 
 /** Весь слой. own — какие картинки мастер уже поставил свои: { ball, notebook }. cops — места по порядку: { id, name, img, arch, health: {max, value}, morale: {max, value} } или null (пусто). */
