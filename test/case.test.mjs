@@ -58,6 +58,12 @@ test("удостоверения справа по два в ряд, вырез�
   assert.equal(copGrid(4).left + copGrid(4).w, 1848, "правый край — как у ленты времени");
   for (const n of [0, 1, 4, 5, 6]) assert.ok(placedCards(n).find((c) => c.id === "paper").y > copGrid(n).bottom + 20, `копов ${n}`);
   for (const c of CARDS.filter((x) => x.kind === "photo")) assert.ok(c.x + c.w < copGrid(4).left, c.id);
+  assert.ok(placedCards(6).find((c) => c.id === "paper").y + 380 * 0.82 < 960, "с шестью копами газета не уходит за экран");
+  const news = { cards: { paper: { src: "n.webp", head: "Заголовок" } } };
+  const g = dom(caseStageHtml(news, { isGM: true })), pl = dom(caseStageHtml(news, { isGM: false }));
+  assert.ok(g.querySelector('.dc-news-photo [data-case="clear"][data-id="paper"]') && !g.querySelector(".dc-news-add"));
+  assert.ok(pl.querySelector('.dc-news-photo img[src="n.webp"]') && !pl.querySelector(".dc-gm, .dc-news-add"));
+  assert.ok(dom(caseStageHtml({}, { isGM: true })).querySelector('.dc-news-add[data-case="pick"]'));
   const d = dom(caseStageHtml({}, { isGM: false }));
   assert.equal(d.querySelectorAll(".dc-shards i").length, SHARDS.length);
   assert.equal(d.querySelectorAll(".dc-row").length, 7);

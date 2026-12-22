@@ -189,7 +189,7 @@ async function editCops() {
   const res = await Dialog().wait({
     window: { title: "Удостоверения", icon: "fa-solid fa-id-card" },
     classes: ["disco", "disco-dialog", "disco-case-dialog"],
-    content: `<p class="disco-small">Отметьте, чьи удостоверения висят справа, по два в ряд (до шести). Подойдёт любой персонаж, не только коп. У копов на удостоверении клетки Здоровья и Морали. ${d.cops ? "" : "Сейчас — автоматически: копы игроков."}</p><div class="dc-pick-list">${rows || "<i>в мире нет актёров</i>"}</div>`,
+    content: `<p class="disco-small">Отметьте, чьи удостоверения висят справа, по два в ряд (до шести). Пять и шесть встанут третьим рядом, помельче. Подойдёт любой персонаж, не только коп. У копов на удостоверении клетки Здоровья и Морали. ${d.cops ? "" : "Сейчас — автоматически: копы игроков."}</p><div class="dc-pick-list">${rows || "<i>в мире нет актёров</i>"}</div>`,
     rejectClose: false,
     buttons: [
       { action: "ok", label: "Сохранить", icon: "fa-solid fa-check", default: true, callback: (e, b) => actors.filter((a) => b.form.elements[`a-${a.id}`]?.checked).map((a) => a.id) },
@@ -303,15 +303,16 @@ async function editPaper() {
   const res = await Dialog().wait({
     window: { title: "Вырезка", icon: "fa-solid fa-newspaper" },
     classes: ["disco", "disco-dialog", "disco-case-dialog"],
-    content: `<label class="disco-small">Название газеты</label><input name="mast" type="text" value="${esc(c.mast)}" style="width: 100%">
+    content: `<div class="dc-dl-row" style="grid-template-columns: 1fr 1fr"><input type="text" name="city" value="${esc(c.city)}" placeholder="город" aria-label="Слева над названием"><input type="text" name="issue" value="${esc(c.issue)}" placeholder="выпуск" aria-label="Справа над названием"></div>
+      <label class="disco-small">Название газеты</label><input name="mast" type="text" value="${esc(c.mast)}" style="width: 100%">
       <label class="disco-small">Заголовок</label><textarea name="head" style="min-height: 80px">${esc(c.head)}</textarea>`,
     rejectClose: false,
     buttons: [
-      { action: "ok", label: "Сохранить", icon: "fa-solid fa-check", default: true, callback: (e, b) => ({ mast: b.form.elements.mast.value, head: b.form.elements.head.value }) },
+      { action: "ok", label: "Сохранить", icon: "fa-solid fa-check", default: true, callback: (e, b) => ({ mast: b.form.elements.mast.value, head: b.form.elements.head.value, city: b.form.elements.city.value, issue: b.form.elements.issue.value }) },
       { action: "cancel", label: "Отмена" },
     ],
   });
-  if (res && typeof res === "object") return change((d) => { d.cards.paper.mast = res.mast; d.cards.paper.head = res.head.trim(); });
+  if (res && typeof res === "object") return change((d) => { d.cards.paper.mast = res.mast; d.cards.paper.head = res.head.trim(); d.cards.paper.city = res.city.trim(); d.cards.paper.issue = res.issue.trim(); });
 }
 
 // ---------- арт крупно ----------

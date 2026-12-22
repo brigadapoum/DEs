@@ -9,7 +9,7 @@ export const STAGE = { w: 1920, h: 1080 };
 /** Карточки на постоянных местах. pdx, pdy — сдвиг булавки и нити у сильно повёрнутой карточки. kind: list — домофон (строки), paper — вырезка, photo — рамка для арта. */
 export const CARDS = [
   { id: "list", kind: "list", x: 118, y: 222, w: 214, r: -1.5, bg: "#6E4E16" },
-  { id: "paper", kind: "paper", x: 1466, y: 546, w: 270, r: 1.8, bg: "#D9BE7E" },
+  { id: "paper", kind: "paper", x: 1384, y: 532, w: 436, r: 1.8, bg: "transparent" },
   { id: "big1", kind: "photo", x: 360, y: 168, w: 460, ih: 285, r: -1.6, bg: "#7C3421" },
   { id: "big2", kind: "photo", x: 862, y: 176, w: 460, ih: 285, r: 1.4, bg: "#235457" },
   { id: "small1", kind: "photo", x: 240, y: 628, w: 330, ih: 210, r: -10.2, pdx: -25, pdy: 4, bg: "#46386A" },
@@ -75,6 +75,10 @@ export function normCase(raw) {
     } else if (def.kind === "paper") {
       base.mast = str(s.mast, "Слово Джемрока");
       base.head = str(s.head);
+      base.city = str(s.city, "Ревашоль");
+      base.issue = str(s.issue, "Вечерний выпуск");
+      base.src = str(s.src);
+      base.fit = FITS.includes(s.fit) ? s.fit : "cover";
     } else {
       base.src = str(s.src);
       base.fit = FITS.includes(s.fit) ? s.fit : "cover";
@@ -153,17 +157,18 @@ export function threadLines(cards, isGM) {
   return out;
 }
 
-/** Сетка удостоверений справа: по два в ряд, все в полный размер. */
+/** Сетка удостоверений справа: по два в ряд. Третий ряд (пять-шесть копов) — все чуть мельче, чтобы под ними встала газета. */
 export function copGrid(n) {
   const { w, h, cols, gap, x, y } = ID_CARD;
   const rows = Math.ceil(n / cols);
-  return { left: x, top: y, w: cols * w + (cols - 1) * gap, gap, rows, bottom: y + rows * h + Math.max(0, rows - 1) * gap };
+  const k = rows > 2 ? 0.8 : 1;
+  return { left: x, top: y, w: cols * w + (cols - 1) * gap, gap, rows, k, bottom: Math.round(y + k * (rows * h + Math.max(0, rows - 1) * gap)) };
 }
 
-/** Карточки с учётом удостоверений: при пяти-шести копах вырезка опускается под третий ряд. */
+/** Карточки с учётом удостоверений: при пяти-шести копах газета ниже и мельче. */
 export function placedCards(cops) {
-  const drop = Math.max(0, copGrid(cops).rows - 2) * (ID_CARD.h + ID_CARD.gap);
-  return CARDS.map((d) => (d.id === "paper" && drop ? { ...d, y: d.y + drop } : d));
+  const grid = copGrid(cops);
+  return CARDS.map((d) => (d.id === "paper" && grid.rows > 2 ? { ...d, y: grid.bottom + 32, k: 0.82 } : d));
 }
 
 /** Клетки трека: [{ on }] — max клеток, первые value закрашены. */
@@ -201,7 +206,20 @@ function cardBody(def, card, isGM) {
   }
   if (def.kind === "paper") {
     const edit = isGM ? `<button type="button" class="dc-mini dc-edit" data-case="paper-edit" aria-label="Править вырезку">Правка</button>` : "";
-    return `<div class="dc-paper"><span class="dc-mast">${esc(card.mast)}</span><span class="dc-head">${esc(card.head) || (isGM ? "<i>заголовок</i>" : "")}</span><span class="dc-lines" aria-hidden="true"><span></span><span></span></span>${edit}</div>`;
+    const gm = isGM ? (card.src
+      ? `<span class="dc-gm"><button type="button" class="dc-mini" data-case="pick" data-id="${def.id}">Фото</button><button type="button" class="dc-mini" data-case="fit" data-id="${def.id}" data-tooltip="Кадр: ${esc(FIT_LABEL[card.fit])}">Кадр</button><button type="button" class="dc-mini" data-case="clear" data-id="${def.id}" aria-label="Убрать фото">×</button></span>`
+      : `<button type="button" class="dc-mini dc-news-add" data-case="pick" data-id="${def.id}">+ Фото</button>`) : "";
+    const photo = card.src
+      ? `<img class="fit-${card.fit}" src="${esc(card.src)}" alt="Снимок в газете" decoding="sync"><i class="dc-dots"></i><button type="button" class="dc-zoom" data-case="zoom" data-id="${def.id}" aria-label="Открыть фото крупно"></button>`
+      : `<i class="dc-dots"></i>`;
+    // Длинное название и заголовок — мельче, чтобы полоса не разъезжалась.
+    const mast = Math.min(46, Math.floor(644 / Math.max(1, card.mast.length)));
+    const head = card.head.length > 110 ? 17 : card.head.length > 66 ? 20 : 24;
+    return `<div class="dc-sheet" aria-hidden="true"><i></i></div><div class="dc-paper">
+      <div class="dc-dateline"><span>${esc(card.city)}</span><span>${esc(card.issue)}</span></div>
+      <span class="dc-mast" style="font-size: ${mast}px">${esc(card.mast)}</span><i class="dc-rule" aria-hidden="true"></i>
+      <span class="dc-head" style="font-size: ${head}px">${esc(card.head) || (isGM ? "<i>заголовок</i>" : "")}</span>
+      <div class="dc-news"><span class="dc-col" aria-hidden="true"><i style="height: 66px"></i><i style="height: 30px"></i></span><div class="dc-art dc-news-photo">${photo}${gm}</div><span class="dc-col" aria-hidden="true"><i style="height: 42px"></i><i style="height: 54px"></i></span></div>${edit}</div>`;
   }
   const h = `height: ${def.ih}px`;
   if (card.src) {
@@ -223,7 +241,7 @@ function cardHtml(def, card, isGM) {
     ? `<button type="button" class="dc-tag${card.shown ? "" : " is-hidden"}" data-case="toggle" data-id="${def.id}" aria-pressed="${card.shown}" aria-label="${card.shown ? "Видят игроки: скрыть" : "Скрыто: показать игрокам"}">${EYE}${card.shown ? "Видят" : "Скрыто"}</button>`
     : "";
   const cls = `dc-card k-${def.kind}${card.shown ? "" : " is-hidden"}`;
-  return `<div class="${cls}" data-card="${def.id}" data-kind="${def.kind}" style="left: ${def.x}px; top: ${def.y}px; width: ${def.w}px; transform: rotate(${def.r}deg); --dc-bg: ${def.bg}">
+  return `<div class="${cls}" data-card="${def.id}" data-kind="${def.kind}" style="left: ${def.x}px; top: ${def.y}px; width: ${def.w}px; transform: rotate(${def.r}deg)${def.k ? ` scale(${def.k})` : ""}; --dc-bg: ${def.bg}">
     ${cardBody(def, card, isGM)}${captionHtml(def.id, card, isGM, def.kind === "paper")}${tag}
   </div>`;
 }
@@ -252,7 +270,7 @@ function copsHtml(cops, isGM, plate) {
       <img class="dc-id-plate" src="${esc(plate)}" alt=""><span class="dc-id-head"><b>РГМ</b><span>Удостоверение</span></span>${inner}
     </div></article>`;
   }).join("");
-  return `<section class="dc-cops" aria-label="Фонари" style="left: ${grid.left}px; top: ${grid.top}px; width: ${grid.w}px; gap: ${grid.gap}px">${items}</section>`;
+  return `<section class="dc-cops" aria-label="Фонари" style="left: ${grid.left}px; top: ${grid.top}px; width: ${grid.w}px; gap: ${grid.gap}px${grid.k < 1 ? `; transform: scale(${grid.k})` : ""}">${items}</section>`;
 }
 
 function timeHtml(c, isGM) {
