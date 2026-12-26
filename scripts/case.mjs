@@ -41,7 +41,7 @@ function copList(data) {
         health = c.health; morale = c.morale;
       } catch (err) { console.warn(`${MODULE_ID} | не посчитал копа ${a.name}`, err); }
     }
-    return { id: a.id, name: a.name, img: a.img, arch: a.type === COP_TYPE ? a.system.archetype : "", health, morale };
+    return { id: a.id, name: a.name, img: a.img, rank: a.type === COP_TYPE ? a.system.rank : "", health, morale };
   });
 }
 
@@ -432,7 +432,7 @@ async function onClick(event) {
   const id = btn.dataset.id;
   const d = dataOf(canvas.scene);
   const act = btn.dataset.case;
-  if (act === "zoom") { const c = d.cards[id]; return openLightbox({ id, src: c.src, title: c.title, sub: c.sub }); }
+  if (act === "zoom") { const c = d.cards[id]; return openLightbox({ id, src: c.src, title: cardDef(id)?.kind === "paper" ? c.head : c.title, sub: cardDef(id)?.kind === "paper" ? "" : c.sub }); }
   if (act === "cop") {
     const actor = game.actors.get(btn.dataset.actor);
     if (actor?.testUserPermission(game.user, "OBSERVER")) return actor.sheet.render(true);

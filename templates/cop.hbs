@@ -1,5 +1,6 @@
 <div class="disco-sheet{{#if editMode}} is-edit{{/if}}" lang="ru">
   <aside class="disco-left">
+    <input class="disco-archetype" type="text" name="system.archetype" value="{{archetype}}" placeholder="Архетип">
     <div class="disco-portrait" data-action="editPortrait" title="Сменить портрет">
       <img src="{{img}}" alt="">
     </div>
@@ -9,7 +10,6 @@
       {{#each rankOptions}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{value}}</option>{{/each}}
       <option value="__custom__">Своё звание…</option>
     </select>
-    <input class="disco-archetype" type="text" name="system.archetype" value="{{archetype}}" placeholder="Архетип">
     <textarea class="disco-quote disco-autosize" name="system.quote" rows="2" placeholder="Цитата курсивом">{{quote}}</textarea>
     <section class="disco-panel disco-notes">
       <h3>Заметки</h3>
@@ -100,8 +100,8 @@
         {{/if}}
       </section>
       <section class="disco-panel disco-state">
-        <h3>Состояние</h3>
-        <textarea name="system.state" placeholder="Похмелье, синяк под глазом, не спал двое суток…">{{state}}</textarea>
+        <h3>Биография</h3>
+        <textarea name="system.state" placeholder="Откуда родом, как попал в РГМ, что не отпускает…">{{state}}</textarea>
       </section>
     </div>
   </main>

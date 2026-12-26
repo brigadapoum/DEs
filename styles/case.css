@@ -93,11 +93,9 @@ button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-t
 .dc-cap.is-empty { padding: 0 0 7px; }
 #disco-case .dc-cap input { width: 100%; height: 24px; padding: 0 2px; border: 0; border-bottom: 1px dashed rgba(244,232,207,.45);
   background: transparent; color: inherit; border-radius: 0; box-shadow: none; }
-#disco-case .k-paper .dc-cap input { border-bottom-color: rgba(42,30,18,.4); }
 .dc-cap-t { font: 600 15px/1.15 "Disco Oswald", Oswald, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
 #disco-case input.dc-cap-t { font: 600 15px "Disco Oswald", Oswald, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
 .dc-cap-s, #disco-case input.dc-cap-s { font: italic 400 13px "Disco PT Serif", serif; color: #F2C98A; }
-.k-paper .dc-cap-s, #disco-case .k-paper input.dc-cap-s { color: #5A4320; }
 #disco-case .dc-cap input::placeholder { color: inherit; opacity: .45; }
 
 .dc-tag { position: absolute; top: -16px; right: 6px; height: 28px; padding: 0 8px; display: flex; align-items: center; gap: 5px;
@@ -117,7 +115,7 @@ button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-t
 .dc-sheet { position: absolute; inset: 0; filter: drop-shadow(0 14px 16px rgba(0,0,0,.6)) drop-shadow(0 2px 2px rgba(0,0,0,.45)); pointer-events: none; }
 .dc-sheet i { position: absolute; inset: 0; clip-path: polygon(0.6% 0.8%, 38% 0%, 71% 0.7%, 99.6% 0.2%, 99% 34%, 100% 68%, 99.2% 98.4%, 97.0% 98.0%, 95.1% 98.4%, 93.1% 97.6%, 90.5% 99.8%, 86.8% 99.4%, 84.6% 98.8%, 82.3% 97.8%, 80.4% 98.0%, 76.4% 99.6%, 72.7% 99.5%, 70.6% 98.2%, 67.4% 99.3%, 63.6% 99.7%, 61.7% 99.0%, 58.4% 98.7%, 56.3% 98.6%, 54.5% 99.8%, 50.7% 98.8%, 48.3% 99.8%, 45.2% 99.7%, 41.4% 98.7%, 38.7% 99.0%, 36.0% 97.8%, 33.6% 99.5%, 31.9% 97.5%, 28.6% 98.1%, 25.7% 98.6%, 23.2% 100.0%, 21.1% 98.5%, 18.9% 99.0%, 16.6% 98.3%, 13.1% 98.2%, 10.0% 99.8%, 8.2% 97.6%, 6.0% 99.4%, 2.8% 98.0%, 0.3% 97.0%, 0.1% 93.4%, 1.3% 89.0%, 1.1% 83.6%, 0.0% 78.3%, 1.4% 75.2%, 0.6% 70.5%, 0.9% 65.2%, 0.4% 60.4%, 0.7% 57.7%, 0.6% 55.2%, 0.5% 49.8%, 0.1% 47.8%, 1.2% 45.2%, 0.4% 42.0%, 1.5% 39.6%, 0.3% 36.1%, 0.1% 33.9%, 1.0% 31.3%, 0.1% 28.8%, 0.4% 25.1%, 0.2% 19.6%, 1.2% 15.7%, 1.5% 12.3%, 0.4% 8.6%, 0.1% 5.2%);
   background: linear-gradient(90deg, transparent 49.6%, rgba(70,52,24,.2) 50%, rgba(255,250,232,.35) 50.5%, transparent 52%), radial-gradient(120% 90% at 50% 45%, rgba(140,104,48,0) 60%, rgba(120,86,36,.38) 100%), #DDD2B4; }
-.dc-paper { position: relative; padding: 9px 13px 4px; display: flex; flex-direction: column; color: #1B1610; }
+.dc-paper { position: relative; padding: 9px 13px 26px; display: flex; flex-direction: column; color: #1B1610; }
 .dc-dateline { display: flex; justify-content: space-between; min-height: 17px; padding: 0 96px 5px 0; font: 400 12px/1 "Disco PT Serif", serif; color: #2A2218; }
 .dc-mast { height: 57px; display: flex; align-items: center; justify-content: center; border-top: 1px solid #2A2218; padding-bottom: 5px; font: 900 46px/1 "Disco Playfair", "Disco PT Serif", serif; letter-spacing: -.01em; white-space: nowrap; }
 .dc-rule { height: 6px; border-top: 3px solid #1B1610; border-bottom: 1px solid #1B1610; }
@@ -132,7 +130,6 @@ button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-t
 .dc-news-photo img { filter: grayscale(1) contrast(1.35) sepia(.25); }
 .dc-dots { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(27,22,16,.5) 0 .8px, transparent 1.1px) 0 0 / 3px 3px; }
 .dc-news-add { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.k-paper .dc-cap { position: relative; padding: 3px 13px 14px; }
 
 /* ── удостоверения РГМ ── */
 .dc-cops { position: absolute; transform-origin: 100% 0; display: flex; flex-wrap: wrap; align-content: flex-start; }
@@ -147,13 +144,13 @@ button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-t
 .dc-cop:hover { background: transparent; }
 .dc-id:hover .dc-cop img { border-color: #EF8A55; }
 .dc-cop img { position: absolute; left: 0; top: 0; width: 126px; height: 168px; object-fit: cover; object-position: 50% 15%; display: block; border: 2px solid #D9E2E6; background: #0F2438; }
-.dc-id-info { position: absolute; left: 136px; top: 36px; width: 86px; height: 132px; display: flex; flex-direction: column; }
-.dc-cop-name { font: 600 20px/1.1 "Disco Oswald", Oswald, sans-serif; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dc-id-arch { min-height: 47px; font: italic 400 12.5px/1.2 "Disco PT Serif", serif; color: #D6E1EA; }
-.dc-id-k { font: 500 11px/1.3 "Disco Oswald", Oswald, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-.dc-id-k.h { color: #F5B58C; }
-.dc-id-k.m { color: #B9DAF7; margin-top: 3px; }
-.dc-pips { display: flex; flex-wrap: wrap; gap: 2px; min-height: 12px; }
+/* У Лааза над головой много пустого — кадр прижат к низу картинки, голова уходит к верхней кромке. */
+.dc-cop img[src*="06-laaz"] { object-position: 50% 100%; }
+.dc-id-info { position: absolute; left: 136px; top: 34px; width: 90px; height: 132px; display: flex; flex-direction: column; }
+.dc-cop-name { flex: none; font: 600 20px/1.12 "Disco Oswald", Oswald, sans-serif; letter-spacing: .03em; text-transform: uppercase; }
+.dc-cop-name span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-id-rank { flex: 1; min-height: 0; margin-top: 3px; overflow: hidden; font: 500 13px/1.15 "Disco Oswald", Oswald, sans-serif; letter-spacing: .01em; color: #D6E1EA; overflow-wrap: anywhere; }
+.dc-pips { flex: none; display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; }
 .dc-pips i { width: 12px; height: 12px; border: 1.5px solid; }
 .dc-pips.h i { border-color: #F08A45; }
 .dc-pips.h i.on { background: #F08A45; }

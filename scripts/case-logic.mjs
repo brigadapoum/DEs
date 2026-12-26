@@ -187,7 +187,7 @@ export function fitStage(area, stage = STAGE) {
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const EYE = `<svg width="15" height="11" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6 C3.5 1.5 12.5 1.5 15 6 C12.5 10.5 3.5 10.5 1 6 Z" stroke="currentColor" stroke-width="1.5" fill="none"></path><circle cx="8" cy="6" r="2.2" fill="currentColor"></circle></svg>`;
 
-function captionHtml(id, card, isGM, paper) {
+function captionHtml(id, card, isGM) {
   if (isGM) {
     return `<div class="dc-cap">
       <input type="text" class="dc-cap-t" data-case-field="${id}.title" value="${esc(card.title)}" placeholder="подпись" aria-label="Подпись, строка 1">
@@ -242,13 +242,58 @@ function cardHtml(def, card, isGM) {
     : "";
   const cls = `dc-card k-${def.kind}${card.shown ? "" : " is-hidden"}`;
   return `<div class="${cls}" data-card="${def.id}" data-kind="${def.kind}" style="left: ${def.x}px; top: ${def.y}px; width: ${def.w}px; transform: rotate(${def.r}deg)${def.k ? ` scale(${def.k})` : ""}; --dc-bg: ${def.bg}">
-    ${cardBody(def, card, isGM)}${captionHtml(def.id, card, isGM, def.kind === "paper")}${tag}
+    ${cardBody(def, card, isGM)}${def.kind === "paper" ? "" : captionHtml(def.id, card, isGM)}${tag}
   </div>`;
 }
 
-function pipsHtml(cls, label, t) {
+/** Имя на удостоверении: первое слово — первая строка, остальное — вторая. */
+export function nameLines(name) {
+  const [first = "", ...rest] = String(name ?? "").trim().split(/\s+/);
+  return rest.length ? [first, rest.join(" ")] : [first];
+}
+
+const ID_TEXT_W = 90; // ширина колонки текста на удостоверении
+const ID_TEXT_H = 134; // высота от имени до нижней кромки
+
+/** Кегль имени: 20, а длинная фамилия — мельче, чтобы влезла в строку. */
+export function nameSize(lines) {
+  const n = Math.max(1, ...lines.map((l) => l.length));
+  return Math.max(9, Math.min(20, Math.floor(ID_TEXT_W / (n * 0.6))));
+}
+
+/** Сколько строк займёт текст: перенос по пробелам и после дефиса. Оценка по средней ширине буквы Oswald. */
+function lineCount(text, size) {
+  const max = ID_TEXT_W / (size * 0.52);
+  let lines = 1, len = 0;
+  for (const part of text.match(/[^\s-]+-?\s*|-\s*/g) ?? []) {
+    const w = part.trimEnd().length;
+    if (w > max) return Infinity;
+    if (len && len + w > max) { lines++; len = 0; }
+    len += part.length;
+  }
+  return lines;
+}
+
+/** Кегль звания: самый крупный, при котором оно целиком помещается между именем и клетками. */
+export function rankSize(rank, nameH, pipsH) {
+  const free = ID_TEXT_H - nameH - pipsH - 3;
+  return [13, 12, 11, 10, 9, 8].find((s) => lineCount(rank, s) * s * 1.15 <= free) ?? 8;
+}
+
+const pipsHeight = (t) => (t.max ? 4 + Math.ceil(t.max / 6) * 14 - 2 : 0); // шесть клеток в ряд
+
+/** Текст удостоверения: имя в две строки, звание, клетки Здоровья (оранжевые) и Морали (голубые) без подписей. */
+function idInfoHtml(c) {
+  const lines = nameLines(c.name);
+  const size = nameSize(lines);
+  const rank = String(c.rank ?? "").trim();
+  const rs = rankSize(rank, lines.length * size * 1.12, pipsHeight(c.health) + pipsHeight(c.morale));
+  return `<span class="dc-id-info"><span class="dc-cop-name" style="font-size: ${size}px">${lines.map((l) => `<span>${esc(l)}</span>`).join("")}</span><span class="dc-id-rank" style="font-size: ${rs}px">${esc(rank)}</span>${pipsHtml("h", c.health)}${pipsHtml("m", c.morale)}</span>`;
+}
+
+function pipsHtml(cls, t) {
   if (!t.max) return "";
-  return `<span class="dc-id-k ${cls}">${label}</span><span class="dc-pips ${cls}">${pips(t.max, t.value).map((p) => `<i class="${p.on ? "on" : ""}"></i>`).join("")}</span>`;
+  return `<span class="dc-pips ${cls}">${pips(t.max, t.value).map((p) => `<i class="${p.on ? "on" : ""}"></i>`).join("")}</span>`;
 }
 
 /** Удостоверения РГМ. Мастер видит и пустые места (до четырёх) с «+»; игроки — только занятые. */
@@ -263,7 +308,7 @@ function copsHtml(cops, isGM, plate) {
     const inner = c
       ? `<button type="button" class="dc-cop" data-case="cop" data-actor="${esc(c.id)}" aria-label="${esc(`${c.name}${c.health.max ? `: здоровье ${c.health.value} из ${c.health.max}, мораль ${c.morale.value} из ${c.morale.max}` : ""}`)}">
         <img src="${esc(c.img)}" alt="">
-        <span class="dc-id-info"><span class="dc-cop-name">${esc(c.name)}</span><span class="dc-id-arch">${esc(c.arch)}</span>${pipsHtml("h", "Здоровье", c.health)}${pipsHtml("m", "Мораль", c.morale)}</span>
+        ${idInfoHtml(c)}
       </button>${isGM ? `<button type="button" class="dc-id-x" data-case="cop-clear" data-slot="${slot}" aria-label="${esc(`Убрать: ${c.name}`)}">×</button>` : ""}`
       : `<button type="button" class="dc-id-add" data-case="cop-add" data-slot="${slot}" aria-label="Выбрать персонажа"><b>+</b>Токен</button><span class="dc-id-blank" aria-hidden="true"><i></i><i></i><i></i></span>`;
     return `<article class="dc-id${c ? "" : " is-empty"}" data-slot="${slot}" ><div class="dc-id-in" style="transform: rotate(${rots[i]}deg)">
@@ -356,7 +401,7 @@ function shardsHtml() {
   return `<div class="dc-shards" aria-hidden="true">${SHARDS.map(([x, y, w, color, o, r]) => `<i style="left: ${x}px; top: ${y}px; width: ${Math.round(w * 1.25)}px; height: ${w}px; background: ${color}; opacity: ${o}; transform: rotate(${r}deg) skewX(${-r}deg)"></i>`).join("")}</div>`;
 }
 
-/** Весь слой. own — какие картинки мастер уже поставил свои: { ball, notebook }. cops — места по порядку: { id, name, img, arch, health: {max, value}, morale: {max, value} } или null (пусто). */
+/** Весь слой. own — какие картинки мастер уже поставил свои: { ball, notebook }. cops — места по порядку: { id, name, img, rank, health: {max, value}, morale: {max, value} } или null (пусто). */
 export function caseStageHtml(raw, { isGM = false, cops = [], art = {}, own = {} } = {}) {
   const pic = { ...CASE_ART, ...Object.fromEntries(Object.entries(art).filter(([, v]) => v)) };
   const c = normCase(raw);

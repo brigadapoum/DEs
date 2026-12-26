@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 import {
-  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copGrid, musicHtml, neighbourTrack, placedCards, INTERCOM, SHARDS, placeCop, trimSlots, pips, nextFit, CARDS, DAY, TRACK, CASE_ART,
-} from "../scripts/case-logic.mjs";
+  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copGrid, musicHtml, neighbourTrack, placedCards, INTERCOM, SHARDS, placeCop, trimSlots, pips, nextFit, CARDS, DAY, TRACK, CASE_ART, nameLines, nameSize, rankSize } from "../scripts/case-logic.mjs";
 
 const dom = (html) => new JSDOM(`<body>${html}</body>`).window.document;
 
@@ -89,7 +88,7 @@ test("шар, книжка, удостоверения: мастер и игро
   assert.equal(gm.querySelectorAll(".dc-id").length, 4);
   assert.deepEqual([...gm.querySelectorAll('[data-case="cop-add"]')].map((b) => b.dataset.slot), ["1", "2", "3"]);
   assert.equal(gm.querySelector('[data-case="cop-clear"]').dataset.slot, "0");
-  assert.equal(gm.querySelector(".dc-id-arch").textContent, "Архивный коп");
+  assert.equal(gm.querySelector(".dc-id-rank").textContent, "Лейтенант-дважды-ефрейтор");
   assert.deepEqual([...gm.querySelectorAll('[data-case="own-art"]')].map((b) => b.dataset.art), ["ball", "notebook"]);
   const set = dom(caseStageHtml({}, { isGM: true, own: { ball: "x", notebook: "y" } }));
   assert.equal(set.querySelectorAll('[data-case="own-art"]').length, 0, "свои картинки стоят — кнопок нет");
@@ -102,7 +101,7 @@ test("шар, книжка, удостоверения: мастер и игро
 });
 
 const cops = [
-  { id: "a1", name: "Хлоя", img: "c.webp", arch: "Архивный коп", health: { max: 3, value: 3 }, morale: { max: 2, value: 1 } },
+  { id: "a1", name: "Хлоя Верне", img: "c.webp", rank: "Лейтенант-дважды-ефрейтор", health: { max: 3, value: 3 }, morale: { max: 2, value: 1 } },
   { id: "a2", name: "Клод", img: "k.webp", health: { max: 0, value: 0 }, morale: { max: 0, value: 0 } },
 ];
 
@@ -144,4 +143,17 @@ test("плеер: мастер, игрок, владелец, без плейл�
   assert.equal(musicHtml({ exists: false, isGM: false }), "");
   const t = ["a", "b", "c"];
   assert.deepEqual([neighbourTrack(t, "c", 1), neighbourTrack(t, "a", -1), neighbourTrack(t, undefined, 1), neighbourTrack(t, undefined, -1), neighbourTrack([], "a", 1)], ["a", "c", "a", "c", null]);
+});
+
+test("удостоверение: имя в две строки, звание, без подписей; у газеты нет подписи", () => {
+  assert.deepEqual(nameLines("  Лааз   Моро "), ["Лааз", "Моро"]);
+  assert.deepEqual(nameLines("Лааз"), ["Лааз"]);
+  assert.deepEqual(nameLines("Реми де ла Круа"), ["Реми", "де ла Круа"]);
+  assert.equal(nameSize(["Хлоя", "Верне"]), 20);
+  assert.ok(nameSize(["Жан", "Константинопольский"]) < 12);
+  assert.ok(rankSize("Сержант", 45, 28) > rankSize("Лейтенант-дважды-ефрейтор дивизиона расследования исчезновений", 45, 28));
+  const d = dom(caseStageHtml({}, { isGM: true, cops }));
+  assert.deepEqual([...d.querySelectorAll('[data-actor="a1"] .dc-cop-name span')].map((x) => x.textContent), ["Хлоя", "Верне"]);
+  assert.doesNotMatch(d.querySelector('[data-actor="a1"]').textContent, /Здоровье|Мораль|коп/);
+  assert.equal(d.querySelectorAll(".k-paper .dc-cap").length, 0);
 });

@@ -19,8 +19,8 @@ const data = {
   },
 };
 const cops = [
-  ["Хлоя", "07-chloe", 3, 3, 2, 2, "Архивный коп"], ["Лааз", "06-laaz", 6, 6, 2, 2, "Сумеречный коп"], ["Реми", "05-remi", 2, 2, 5, 4, "Передающий дела коп"], ["Стебан", "12-steban", 2, 2, 4, 4, "Уютный коп"],
-].slice(0, Number(process.argv[4] ?? 4)).map(([name, f, hm, hv, mm, mv, arch], i) => ({ id: `a${i}`, name, arch, img: `${R}art/portraits/${f}.webp`, health: { max: hm, value: hv }, morale: { max: mm, value: mv } }));
+  ["Хлоя Верне", "07-chloe", 3, 3, 2, 2, "Младший офицер"], ["Лааз Моро", "06-laaz", 6, 6, 2, 2, "Патрульный ефрейтор"], ["Реми Лафайет", "05-remi", 2, 2, 5, 4, "Лейтенант-дважды-ефрейтор"], ["Стебан Ортега", "12-steban", 2, 2, 4, 4, "Лейтенант-детектив"],
+].slice(0, Number(process.argv[4] ?? 4)).map(([name, f, hm, hv, mm, mv, rank], i) => ({ id: `a${i}`, name, rank, img: `${R}art/portraits/${f}.webp`, health: { max: hm, value: hv }, morale: { max: mm, value: mv } }));
 
 const art = Object.fromEntries(Object.entries(CASE_ART).map(([k, v]) => [k, v.replace("modules/disco/", R)]));
 
