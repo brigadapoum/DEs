@@ -402,13 +402,6 @@ function cardArt(d, id) {
   return { id, src: c.src, title: paper ? c.head : c.title, sub: paper ? "" : c.sub };
 }
 
-/** Мастер: открыть картинку крупно на экранах всех игроков. */
-async function showToPlayers({ id, src, title, sub }) {
-  if (!src) return;
-  await canvas.scene?.setFlag(MODULE_ID, "caseShow", { id, src, title, sub, t: Date.now() });
-  ui.notifications.info("Disco: картинка открыта на экранах игроков.");
-}
-
 let lb = null;
 function closeLightbox() { lb?.remove(); lb = null; document.removeEventListener("keydown", onLbKey, true); }
 function onLbKey(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeLightbox(); } }
@@ -420,8 +413,7 @@ function openLightbox({ id, src, title, sub }) {
   lb.id = "disco-case-lightbox";
   lb.setAttribute("role", "dialog");
   lb.setAttribute("aria-label", title || "Арт");
-  lb.innerHTML = `<div class="hint">клик вокруг — закрыть · Esc</div><figure><img src="${esc(src)}" alt="${esc(title)}"><figcaption><span>${esc(title)}</span><span class="s">${esc(sub)}</span>
-    ${game.user.isGM ? `<button type="button" data-lb="share">Показать всем</button>` : ""}<button type="button" data-lb="close" aria-label="Закрыть">×</button></figcaption></figure>`;
+  lb.innerHTML = `<div class="hint">клик вокруг — закрыть · Esc</div><figure><img src="${esc(src)}" alt="${esc(title)}"><figcaption><span>${esc(title)}</span><span class="s">${esc(sub)}</span><button type="button" data-lb="close" aria-label="Закрыть">×</button></figcaption></figure>`;
   // Маленькая картинка тоже растягивается на экран: ширина считается из её пропорций (см. case.css).
   const big = lb.querySelector("img");
   const size = () => { if (big.naturalWidth) big.style.setProperty("--r", String(big.naturalWidth / big.naturalHeight)); };
@@ -431,15 +423,9 @@ function openLightbox({ id, src, title, sub }) {
     if (e.button !== 0 || e.target.closest("figcaption")) return;
     e.preventDefault(); e.stopPropagation(); closeLightbox();
   }, true);
-  lb.addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-lb]");
-    if (!b) return;
+  lb.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-lb]")) return;
     e.stopPropagation();
-    if (b.dataset.lb === "share") {
-      await showToPlayers({ id, src, title, sub });
-      b.textContent = "Показано"; b.disabled = true;
-      return;
-    }
     closeLightbox();
   });
   document.addEventListener("keydown", onLbKey, true);
@@ -469,7 +455,6 @@ async function onClick(event) {
     case "music-pick": return pickPlaylist();
     case "toggle": return change((x) => { x.cards[id].shown = !x.cards[id].shown; });
     case "pick": return pickImage(d.cards[id].src, (path) => change((x) => { x.cards[id].src = path; }));
-    case "show": return showToPlayers(cardArt(d, id));
     case "clear": return change((x) => { x.cards[id].src = ""; });
     case "list-edit": return editList();
     case "paper-edit": return editPaper();
@@ -549,9 +534,6 @@ export function registerCase() {
   Hooks.on("canvasTearDown", () => { unmount(); closeLightbox(); });
   Hooks.on("updateScene", (scene, diff) => {
     if (scene.id !== canvas?.scene?.id) return;
-    // Повторный показ той же картинки меняет только время, поэтому саму картинку берём со сцены, а не из изменений.
-    const show = foundry.utils.hasProperty(diff, `flags.${MODULE_ID}.caseShow`) ? scene.getFlag(MODULE_ID, "caseShow") : null;
-    if (show?.src && !game.user.isGM) openLightbox(show);
     if (foundry.utils.hasProperty(diff, `flags.${MODULE_ID}.${FLAG}`)) render();
     if ("playlist" in diff) fillMusic();
   });

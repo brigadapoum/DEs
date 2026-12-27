@@ -46,7 +46,7 @@ export function fitArt(root) {
 /** Картинка в рамке: сзади размытая копия (видна, только когда арт стоит целиком), поверх — кнопка «открыть крупно». */
 const picHtml = (id, src, alt, extra = "") => `<img class="dc-pic-bg" src="${esc(src)}" alt="" aria-hidden="true"><img class="dc-pic" src="${esc(src)}" alt="${esc(alt)}" decoding="sync">${extra}<button type="button" class="dc-zoom" data-case="zoom" data-id="${id}" aria-label="Открыть крупно"></button>`;
 /** Кнопки мастера на поставленной картинке. */
-const picGm = (id, label) => `<span class="dc-gm"><button type="button" class="dc-mini" data-case="show" data-id="${id}" title="Открыть крупно на экранах игроков">Показать</button><button type="button" class="dc-mini" data-case="pick" data-id="${id}" title="Заменить картинку">${label}</button><button type="button" class="dc-mini" data-case="clear" data-id="${id}" title="Убрать картинку" aria-label="Убрать картинку">×</button></span>`;
+const picGm = (id, label) => `<span class="dc-gm"><button type="button" class="dc-mini" data-case="pick" data-id="${id}" title="Заменить картинку">${label}</button><button type="button" class="dc-mini" data-case="clear" data-id="${id}" title="Убрать картинку" aria-label="Убрать картинку">×</button></span>`;
 
 /** Шкала дня. */
 export const DAY = { start: 8 * 60, end: 20 * 60, step: 30 };

@@ -119,7 +119,7 @@ test("слой мастера: кнопки, поля подписей, скры
   assert.ok(d.querySelector('[data-case="time-back"]').textContent.includes("−30"));
   assert.ok(d.querySelector(".dc-flag").textContent.includes("Капитан ждёт ответов · 12:40"));
   assert.equal(d.querySelectorAll('[data-case="actor"], [data-case="fit"]').length, 0, "кнопок «Персонаж» и «Кадр» больше нет");
-  assert.deepEqual([...d.querySelectorAll('[data-card="small2"] .dc-gm button')].map((b) => b.dataset.case), ["show", "pick", "clear"]);
+  assert.deepEqual([...d.querySelectorAll('[data-card="small2"] .dc-gm button')].map((b) => b.dataset.case), ["pick", "clear"]);
   assert.equal(d.querySelectorAll(".dc-cop").length, 2);
   assert.equal(d.querySelectorAll('.dc-cop[data-actor="a1"] .dc-pips.m i.on').length, 1);
   assert.equal(d.querySelectorAll('.dc-cop[data-actor="a2"] .dc-pips i').length, 0, "у не-копа клеток нет");
@@ -173,5 +173,5 @@ test("кадр сам: портрет в широкой рамке — цели�
   assert.equal(showWhole(undefined, frame), false, "ещё не загружена");
   const pl = dom(caseStageHtml({ cards: { small1: { shown: true, src: "a.webp" } } }, { isGM: false }));
   assert.ok(pl.querySelector('.dc-zoom[data-case="zoom"][data-id="small1"]'), "игрок открывает арт кликом");
-  assert.equal(pl.querySelectorAll('[data-case="show"], .dc-gm').length, 0);
+  assert.equal(pl.querySelectorAll('.dc-gm').length, 0);
 });
