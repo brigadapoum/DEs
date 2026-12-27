@@ -1,6 +1,6 @@
 // Disco — модуль Мастерской: свой лист копа поверх любой системы (на Sqyre — Custom System Builder).
 // Коп, мысль и вещь — собственные типы модуля (disco.cop, disco.thought, disco.gear), данные CSB не трогаем.
-import { MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, SKILL_KEYS, ABILITY_KEYS, artMapFromFiles, skillArtPath, sessionTick, esc } from "./logic.mjs";
+import { MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, SKILL_KEYS, ABILITY_KEYS, artMapFromFiles, skillArtPath, sessionTick, refreshedTexts, esc } from "./logic.mjs";
 import { makeCopSheet, makeItemSheet, thoughtDoneMessage, wirePickLimit } from "./sheet.mjs";
 import { wireRollDialog, rollSkill, rollPassive, rollBlack, skillVoice, artUrls, artFolder } from "./roll.mjs";
 import { registerCase, createCaseScene } from "./case.mjs";
@@ -55,7 +55,7 @@ Hooks.once("init", async () => {
           effect: text(),
           cost: text(),
           substance: text(),
-          quantity: new f.NumberField({ required: true, integer: true, min: 0, initial: 1 }),
+          quantity: new f.NumberField({ required: true, integer: true, min: 0, initial: 1 }), pack: segs(),
           inEffect: new f.BooleanField({ initial: false }),
           text: text(),
         })),
@@ -100,7 +100,7 @@ Hooks.once("init", async () => {
         effect: text(),
         cost: text(),
         substance: text(),
-        quantity: new f.NumberField({ required: true, integer: true, min: 0, initial: 1 }),
+        quantity: new f.NumberField({ required: true, integer: true, min: 0, initial: 1 }), pack: segs(),
         inEffect: new f.BooleanField({ initial: false }),
         text: text(),
         props: new f.ObjectField({ required: false, initial: {} }),
@@ -206,6 +206,36 @@ export async function refreshSkillArt({ notify = false } = {}) {
 
 // Мастер пересобирает карту арта при каждом входе в мир: вдруг файлы добавили.
 Hooks.once("ready", () => { if (game.user.isGM) refreshSkillArt(); });
+
+/**
+ * Мысли и вещи лежат на листах копиями, поэтому новые тексты модуля сами туда не попадают.
+ * При входе мастера меняем дословно прежние тексты на нынешние; всё, что правили руками, остаётся.
+ */
+export async function refreshTexts() {
+  if (!game.user.isGM || (game.users?.activeGM && !game.users.activeGM.isSelf)) return 0;
+  const read = async (n) => (await fetch(foundry.utils.getRoute(`modules/${MODULE_ID}/data/${n}.json`), { cache: "no-cache" })).json();
+  let count = 0;
+  try {
+    const [legacy, ...lists] = await Promise.all(["legacy-texts", "thoughts", "gear", "consumables"].map(read));
+    const fresh = Object.fromEntries(lists.flat().map((d) => [d.name, d.system]));
+    for (const actor of game.actors.filter((a) => a.type === COP_TYPE)) {
+      const upd = {};
+      for (const list of ["thoughts", "gear"]) {
+        const arr = foundry.utils.deepClone(actor._source.system?.[list] ?? []);
+        const n = arr.filter((e) => { const t = refreshedTexts(e.name, e, fresh, legacy); return t && Object.assign(e, t); }).length;
+        if (n) { upd[`system.${list}`] = arr; count += n; }
+      }
+      if (Object.keys(upd).length) await actor.update(upd);
+    }
+    for (const item of game.items.filter((i) => [THOUGHT_TYPE, GEAR_TYPE].includes(i.type))) {
+      const t = refreshedTexts(item.name, item._source.system, fresh, legacy);
+      if (t && await item.update({ system: t })) count++;
+    }
+  } catch (err) { console.error(`${MODULE_ID} | не обновил тексты мыслей и вещей`, err); }
+  if (count) ui.notifications.info(`Disco: обновлены тексты мыслей и вещей — ${count}.`);
+  return count;
+}
+Hooks.once("ready", () => refreshTexts());
 
 // Шанс успеха в окне броска пересчитывается на лету.
 Hooks.on("renderDialogV2", (app, element) => {

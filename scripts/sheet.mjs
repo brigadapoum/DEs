@@ -91,6 +91,7 @@ export function makeCopSheet(Base) {
         endScene: DiscoCopSheet.#onEndScene,
         blackCheck: DiscoCopSheet.#onBlackCheck,
         tickThought: DiscoCopSheet.#onTickThought,
+        tickUses: DiscoCopSheet.#onTickUses,
         endSession: DiscoCopSheet.#onEndSession,
       },
     };
@@ -236,7 +237,7 @@ export function makeCopSheet(Base) {
       if (res === "delete") return "delete";
       if (!res || typeof res !== "object") return null;
       const out = { ...entry, ...(res.system ?? {}), name: String(res.name ?? entry.name).trim() || entry.name };
-      for (const k of ["damage", "quantity", "size", "filled"]) if (k in out) out[k] = Math.max(0, Math.round(Number(out[k]) || 0));
+      for (const k of ["damage", "quantity", "pack", "size", "filled"]) if (k in out) out[k] = Math.max(0, Math.round(Number(out[k]) || 0));
       if (res.toWorld) await toWorldItems(type, out);
       return list === "thoughts" ? normThought(out) : out;
     }
@@ -347,6 +348,15 @@ export function makeCopSheet(Base) {
       if (learned) return thoughtDoneMessage(this.actor, next);
     }
 
+    /** Клик по делению расходника: поправить остаток руками, без действия вещества. */
+    static #onTickUses(event, target) {
+      const found = this.#find(target.dataset.itemId);
+      if (!found || found.list !== "gear" || !this.isEditable) return;
+      const arr = this.#list("gear");
+      arr[found.index].quantity = trackClick(arr[found.index].quantity ?? 0, Number(target.dataset.n));
+      return this.#save("gear", arr);
+    }
+
     /** Конец сессии для этого копа: +1 деление каждой обдумываемой мысли. */
     static async #onEndSession() {
       if (!this.isEditable) return;
@@ -451,7 +461,7 @@ export function makeCopSheet(Base) {
         has: new Set((this.actor.system.thoughts ?? []).map((e) => e.name)),
         describe: (t) => {
           const s = t.system ?? {};
-          return [s.size && `делений: ${s.size}`, `пока обдумывается: ${thoughtEffectText({ ...s, status: "research" }) || "—"}`, `усвоена: ${thoughtEffectText({ ...s, status: "done" }) || "—"}`].filter(Boolean).join(" · ");
+          return [s.text, s.size && `делений: ${s.size}`, `пока обдумывается: ${thoughtEffectText({ ...s, status: "research" }) || "—"}`, `усвоена: ${thoughtEffectText({ ...s, status: "done" }) || "—"}`].filter(Boolean).join(" · ");
         },
       });
       if (picked.length) return this.#add("thoughts", picked.map((t) => entryFromDoc(t, foundry.utils.randomID()).entry));

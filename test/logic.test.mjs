@@ -220,7 +220,8 @@ test("расходники: бонус только пока действует,
   const ctx = buildCopContext({ name: "X", img: "", sys, items: [{ id: "c1", ...alco, system: { ...alco.system, quantity: 2, inEffect: true } }], editable: true });
   const doc = new JSDOM(tpl("cop.hbs")(ctx)).window.document;
   assert.ok(doc.querySelector(".disco-row.is-consumable.is-in-effect [data-action=useItem]"));
-  assert.equal(doc.querySelector(".disco-qty").textContent, "×2");
+  assert.equal(doc.querySelectorAll(".disco-uses .disco-seg.is-on").length, 2);
+  assert.equal(doc.querySelectorAll(".disco-uses .disco-seg").length, 3);
   assert.ok(doc.querySelector("[data-action=endScene]"));
 });
 

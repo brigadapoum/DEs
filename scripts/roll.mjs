@@ -2,7 +2,7 @@
 import {
   DIFFICULTIES, CHECK_KINDS, computeCop, skillInfo, abilityInfo, successChance,
   resolveCheck, checkCardHtml, passiveCardHtml, voiceCardHtml, esc, signed, skillArtPath,
-  entriesAsItems, passiveWithRules, afterCheck, SKILL_ABOUT, BLACK_TRACKS, resolveBlack, blackCardHtml,
+  entriesAsItems, passiveWithRules, afterCheck, SKILL_ABOUT, BLACK_TRACKS, BLACK_DIFFICULTY, resolveBlack, blackCardHtml, blackTrackFor,
 } from "./logic.mjs";
 
 /**
@@ -56,10 +56,14 @@ export function readRollForm(form) {
     difficulty: Number(el.target?.value || el.difficulty?.value || 10),
     versus: !!Number(el.target?.value || 0),
     mod: Number(el.mod?.value || 0),
-    kind: el.kind?.value ?? "white",
+    kind: el.kind?.value ?? "plain",
+    track: el.track?.value ?? "",
     conds: [...(form?.querySelectorAll?.("input[data-cond]") ?? [])].filter((i) => i.checked).map((i) => Number(i.dataset.cond)),
   };
 }
+
+/** Шанс чёрной проверки: 2к6 ≥ 8. */
+const BLACK_CHANCE = successChance(0, BLACK_DIFFICULTY);
 
 /** Живой пересчёт шанса в окне броска. Вешается из хука renderDialogV2. */
 export function wireRollDialog(root) {
@@ -70,7 +74,15 @@ export function wireRollDialog(root) {
   const base = Number(box.dataset.skill || 0);
   const passive = box.dataset.passive === "1";
   const get = (n) => box.querySelector(`[name="${n}"]`);
+  const kindBox = get("kind");
   const update = () => {
+    const kind = kindBox?.value ?? "";
+    if (kindBox) {
+      box.dataset.kind = kind; // чёрная прячет сложность, модификаторы и навык — см. disco.css
+      const hint = box.querySelector("[data-kind-hint]");
+      if (hint) hint.textContent = CHECK_KINDS[kind]?.hint ?? "";
+      if (kind === "black") { if (out) out.textContent = `${BLACK_CHANCE}%`; return; }
+    }
     const difficulty = Number(get("target")?.value || get("difficulty")?.value || 10);
     const mod = Number(get("mod")?.value || 0)
       + [...box.querySelectorAll("input[data-cond]")].reduce((t, i) => t + (i.checked ? Number(i.dataset.value) : 0), 0);
@@ -88,7 +100,7 @@ async function applyAfter(actor, { health, morale }) {
   if (Object.keys(upd).length && actor.isOwner) await actor.update(upd);
 }
 
-/** Активная проверка: окно (сложность или пассив цели, модификатор, белая/красная) → бросок 2к6 → карточка в чат. */
+/** Активная проверка: окно (вид проверки, сложность или пассив цели, модификатор) → бросок 2к6 → карточка в чат. */
 export async function rollSkill(actor, skillKey) {
   const c = computeCop(actor.system, itemsOf(actor));
   const skill = c.skills[skillKey];
@@ -96,18 +108,21 @@ export async function rollSkill(actor, skillKey) {
   const ab = abilityInfo(info.ability);
   const D = foundry.applications.api.DialogV2;
   const conds = c.conditionalFor(skillKey);
+  const blackTrack = blackTrackFor(c, skillKey);
   const critShift = c.rules.noGuarantees?.done ? 1 : 0;
   const redFail = !!c.rules.noGuarantees && !c.rules.noGuarantees.done;
   const kinds = Object.entries(CHECK_KINDS).map(([k, v]) => `<option value="${k}" title="${esc(v.hint)}">${esc(v.label)}</option>`).join("");
   const content = `
-<div class="disco-roll-dialog" style="--ab:${ab.color}" data-skill="${skill.total}" data-crit="${critShift}" data-redfail="${redFail ? 1 : 0}">
+<div class="disco-roll-dialog" style="--ab:${ab.color}" data-kind="plain" data-skill="${skill.total}" data-crit="${critShift}" data-redfail="${redFail ? 1 : 0}">
   <div class="disco-roll-skill"><span>${esc(info.label)}</span><b>${skill.total}</b></div>
   <p class="disco-small">${esc(SKILL_ABOUT[skillKey])}</p>
+  <label>Проверка <select name="kind">${kinds}</select></label>
+  <p class="disco-small disco-kind-hint" data-kind-hint>${esc(CHECK_KINDS.plain.hint)}</p>
+  <label class="disco-only-black">Что на нуле <select name="track">${Object.entries(BLACK_TRACKS).map(([k, v]) => `<option value="${k}"${k === blackTrack ? " selected" : ""}>${v}</option>`).join("")}</select></label>
   <label>Сложность <select name="difficulty">${difficultyOptions(10)}</select></label>
   ${ATTACKS[skillKey] ? `<label title="Навык цели + 6. Заполнено — бросок идёт против этого числа вместо сложности; ничья в пользу нападающего.">Пассив цели: ${ATTACKS[skillKey]} <input type="number" name="target" value="" min="0" step="1" placeholder="в драке"></label>` : ""}
   <label>Модификатор <input type="number" name="mod" value="0" step="1"></label>
   ${conds.map((b, i) => `<label class="disco-inline"><input type="checkbox" data-cond="${i}" data-value="${b.value}"> ${esc(`${signed(b.value)} ${b.cond}`)} <span class="disco-small">${esc(b.source)}</span></label>`).join("")}
-  <label>Проверка <select name="kind">${kinds}</select></label>
   ${redFail ? `<p class="disco-small">${esc(c.rules.noGuarantees.source)}: пока мысль обдумывается, все красные проверки провалены.</p>` : ""}
   <p class="disco-chance">Шанс успеха: <b data-chance>${successChance(skill.total, 10, critShift)}%</b></p>
 </div>`;
@@ -122,6 +137,7 @@ export async function rollSkill(actor, skillKey) {
     ],
   });
   if (!data || typeof data !== "object") return null;
+  if (data.kind === "black") return rollBlack(actor, data.track || blackTrack);
 
   const roll = new Roll("2d6");
   await roll.evaluate();

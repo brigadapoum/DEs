@@ -60,6 +60,9 @@
     <label>Осталось
       <input type="number" name="system.quantity" value="{{system.quantity}}" min="0" data-dtype="Number">
     </label>
+    <label>В упаковке
+      <input type="number" name="system.pack" value="{{system.pack}}" min="0" max="12" data-dtype="Number" title="Применений в пачке или бутылке: столько делений у трекера. 1 — без трекера, 0 — по названию">
+    </label>
     <label title="Чтобы мысли учитывали этот расходник">Вещество
       <select name="system.substance">
         <option value="">по названию</option>

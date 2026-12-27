@@ -941,3 +941,18 @@ li.chat-message.disco-msg .message-content .dice-roll { display: none; }
 .disco.disco-entry-dialog .disco-item-sheet { height: auto; }
 .disco.disco-entry-dialog .disco-item-sheet .disco-grow textarea { min-height: 110px; }
 .disco.disco-entry-dialog .form-footer { padding: 0 14px 12px; }
+
+/* ── 0.5.5: трекер применений, описание мысли, виды проверок ───────────── */
+.disco-uses { display: inline-flex; align-items: center; gap: 3px; align-self: center; flex: 0 0 auto; }
+.disco-uses button.disco-seg { flex: 0 0 14px; width: 14px; height: 14px; }
+.disco-thought p.disco-thought-about { margin: 0 0 2px; font-size: 13px; line-height: 1.35; }
+.disco-roll-dialog select[name="kind"] { border-left: 8px solid #8f8a7e; }
+.disco-roll-dialog[data-kind="white"] select[name="kind"] { border-left-color: #fff; }
+.disco-roll-dialog[data-kind="red"] select[name="kind"] { border-left-color: #d8434e; }
+.disco-roll-dialog[data-kind="black"] select[name="kind"] { border-left-color: #000; outline: 1px solid #ff7a5c; }
+.disco-roll-dialog p.disco-kind-hint { margin: 0; }
+.disco-roll-dialog:not([data-kind="black"]) .disco-only-black { display: none; }
+.disco-roll-dialog[data-kind="black"] :is(.disco-roll-skill b, .disco-roll-skill + .disco-small, label:has([name="difficulty"], [name="target"], [name="mod"], [data-cond])) { display: none; }
+.disco-roll-dialog .disco-small { color: var(--d-soft); }
+.disco-row { padding-right: 20px; }
+.disco-row button.disco-del { position: absolute; right: 0; top: 6px; }

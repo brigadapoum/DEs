@@ -12,6 +12,7 @@
       "effect": "Физиология +1",
       "cost": "Мораль −1",
       "quantity": 3,
+      "pack": 3,
       "inEffect": false,
       "text": "В бутылке 3 применения. Цена: пиво 3 реала, вино 5, выдержанная водка 30. Действуют одинаково.",
       "props": {}
@@ -35,6 +36,7 @@
       "effect": "Интеллект +1",
       "cost": "Здоровье −1",
       "quantity": 3,
+      "pack": 3,
       "inEffect": false,
       "text": "В пачке 3 применения. Цена: 3 реала.",
       "props": {}
@@ -58,6 +60,7 @@
       "effect": "Психика +1",
       "cost": "Здоровье −1",
       "quantity": 3,
+      "pack": 3,
       "inEffect": false,
       "text": "Даёт галлюцинации. 3 применения. Цена: 10 реалов, из-под полы.",
       "props": {}
@@ -81,6 +84,7 @@
       "effect": "Моторика +1",
       "cost": "Мораль −1",
       "quantity": 3,
+      "pack": 3,
       "inEffect": false,
       "text": "3 применения. Цена: 8 реалов, из-под полы.",
       "props": {}
@@ -104,6 +108,7 @@
       "effect": "",
       "cost": "Здоровье +1",
       "quantity": 1,
+      "pack": 1,
       "inEffect": false,
       "text": "Цена: 1 реал.",
       "props": {}
@@ -127,6 +132,7 @@
       "effect": "",
       "cost": "Мораль +1",
       "quantity": 1,
+      "pack": 1,
       "inEffect": false,
       "text": "Цена: 1 реал.",
       "props": {}
@@ -150,6 +156,7 @@
       "effect": "",
       "cost": "Здоровье +1",
       "quantity": 3,
+      "pack": 3,
       "inEffect": false,
       "text": "В упаковке 3 применения. Цена: 3 реала.",
       "props": {}
@@ -173,6 +180,7 @@
       "effect": "",
       "cost": "Здоровье +1 или Мораль +1",
       "quantity": 1,
+      "pack": 1,
       "inEffect": false,
       "text": "Цена: 2 реала.",
       "props": {}

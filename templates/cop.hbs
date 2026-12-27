@@ -82,7 +82,12 @@
               <i class="fa-solid fa-hand-holding-droplet"></i>
             </button>
             <a class="disco-row-name" data-action="openItem" data-item-id="{{id}}" title="{{about}}">{{name}}</a>
-            <span class="disco-qty">×{{quantity}}</span>
+            {{#if uses}}
+            <span class="disco-uses" title="Осталось применений: {{uses.left}} из {{uses.total}}. Клик по делению — поправить руками">
+              {{#each uses.segments}}<button type="button" class="disco-seg{{#if on}} is-on{{/if}}" data-action="tickUses" data-item-id="{{../id}}" data-n="{{n}}" aria-label="Применение {{n}}"></button>{{/each}}
+              <span class="disco-seg-label">{{uses.left}}/{{uses.total}}</span>
+            </span>
+            {{else}}<span class="disco-qty">×{{quantity}}</span>{{/if}}
             {{#if inEffect}}<span class="disco-effect-badge" title="Бонус действует до конца сцены">действует</span>{{/if}}
           {{else}}
           <li class="disco-row{{#unless active}} is-off{{/unless}}" data-item-id="{{id}}">
@@ -102,7 +107,7 @@
       </section>
       <section class="disco-panel disco-state">
         <h3>Биография</h3>
-        <textarea name="system.state" placeholder="Откуда родом, как попал в РГМ, что не отпускает…">{{state}}</textarea>
+        <textarea name="system.state" placeholder="Откуда родом, что привело в РГМ, что не отпускает…">{{state}}</textarea>
       </section>
     </div>
   </main>
@@ -121,6 +126,7 @@
         {{#each thoughts}}
         <li class="disco-thought{{#if done}} is-done{{/if}}" data-item-id="{{id}}">
           <a class="disco-row-name" data-action="openItem" data-item-id="{{id}}">{{name}}</a>
+          {{#if about}}<p class="disco-thought-about">{{about}}</p>{{/if}}
           {{#if counter}}
           <div class="disco-segs" title="{{#if done}}Усвоена{{else}}Обдумывается{{/if}}: {{filled}} из {{size}}">
             {{#each segments}}<button type="button" class="disco-seg{{#if on}} is-on{{/if}}" data-action="tickThought" data-item-id="{{../id}}" data-n="{{n}}" aria-label="Деление {{n}}"></button>{{/each}}

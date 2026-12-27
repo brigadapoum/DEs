@@ -149,7 +149,7 @@ export const THOUGHT_DEFAULTS = { name: "Новая мысль", img: "icons/svg
 export const THOUGHT_SLOTS = 3;
 export const GEAR_DEFAULTS = {
   name: "Новая вещь", img: "icons/svg/item-bag.svg", kind: "keep", active: true, bonus: "", damage: 0,
-  effect: "", cost: "", substance: "", quantity: 1, inEffect: false, text: "",
+  effect: "", cost: "", substance: "", quantity: 1, pack: 0, inEffect: false, text: "",
 };
 
 /** Запись для system.thoughts / system.gear из документа списка (data/*.json) или перетащенного предмета. */
@@ -211,6 +211,35 @@ export function substanceOf(name, s) {
   if (/^(амфетамин|спид)/.test(n)) return "speed";
   if (/^пирролидон/.test(n)) return "pyrholidon";
   return "";
+}
+
+/** Применений в упаковке: поле pack, а если пусто (вещи до 0.5.5) — по названию. 1 — трекер не нужен. */
+export function packOf(name, s) {
+  const pack = clampInt(s?.pack, 0, 12, 0);
+  if (pack) return pack;
+  return substanceOf(name, s) || /^друамин/.test(norm(name)) ? 3 : 1;
+}
+
+/** Трекер применений: деления на все начатые упаковки, закрашены оставшиеся. Больше 12 — только число. */
+export function usesTrack(name, s) {
+  const pack = packOf(name, s);
+  const left = Math.max(0, Math.round(Number(s?.quantity) || 0));
+  const total = Math.max(1, Math.ceil(left / pack)) * pack;
+  if (pack < 2 || total > 12) return null;
+  return { left, total, segments: Array.from({ length: total }, (_, i) => ({ n: i + 1, on: i < left })) };
+}
+
+/**
+ * Запись с листа или из «Предметов»: если в ней дословно прежний текст модуля, вернуть новый. Правленное руками не трогаем.
+ * fresh — { имя: {when, text} }, legacy — { имя: {when: […], text: […]} }. → { when?, text? } или null.
+ */
+export function refreshedTexts(name, s, fresh, legacy) {
+  const out = {};
+  for (const k of ["when", "text"]) {
+    const next = fresh[name]?.[k];
+    if (next && s?.[k] !== next && legacy[name]?.[k]?.includes(s?.[k])) out[k] = next;
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 /** Расходник с учётом усвоенных мыслей: { effect, cost, sources } — sources: какие мысли вмешались. */
@@ -483,9 +512,18 @@ export function afterCheck(c, { skillKey, kind, success }) {
 const notesHtml = (notes) => (notes ?? []).map((n) => `<div class="disco-card-crit">${esc(n)}</div>`).join("");
 
 export const CHECK_KINDS = {
+  plain: { label: "Обычная", hint: "просто бросок против сложности, без особых условий" },
   white: { label: "Белая", hint: "провал ничего не ломает; вернуться можно, когда что-то изменится" },
   red: { label: "Красная", hint: "один шанс; провал разыграется в сюжете" },
+  black: { label: "Чёрная", hint: "Здоровье или Мораль на нуле: 2к6 без навыка и бонусов, нужно 8, попытка одна" },
 };
+
+/** Какая шкала под чёрной проверкой: та, что на нуле; если на нуле обе или ни одной — по навыку (тело — Здоровье, голова — Мораль). */
+export function blackTrackFor(c, skillKey) {
+  const zero = ["health", "morale"].filter((t) => c[t].value === 0);
+  if (zero.length === 1) return zero[0];
+  return ["int", "psy"].includes(skillInfo(skillKey).ability) ? "morale" : "health";
+}
 
 const esc = (s) => String(s ?? "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -640,7 +678,7 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
       gear.push({
         about: s.text ?? "",
         id: it.id, name: it.name, img: it.img, active: !!s.active, damage: s.damage || 0,
-        consumable, quantity: qty, empty: consumable && qty <= 0, inEffect: consumable && !!s.inEffect,
+        consumable, quantity: qty, uses: consumable ? usesTrack(it.name, s) : null, empty: consumable && qty <= 0, inEffect: consumable && !!s.inEffect,
         bonusText: consumable ? [eff.effect && `${eff.effect} на сцену`, eff.cost, ...eff.sources.map((x) => `мысль «${x}»`)].filter(Boolean).join("; ") : (s.bonus || ""),
       });
     }

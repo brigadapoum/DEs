@@ -21,7 +21,7 @@ export const consumableDoc = (c, i) => ({
   sort: (i + 1) * 100,
   system: {
     kind: "consumable", active: true, bonus: "", damage: 0,
-    effect: c.effect, cost: c.cost, quantity: c.quantity ?? 1, inEffect: false,
+    effect: c.effect, cost: c.cost, quantity: c.quantity ?? 1, pack: c.quantity ?? 1, inEffect: false,
     text: [c.text, c.price].filter(Boolean).join(" "), props: {},
   },
   flags: { disco: { consumable: i + 1 } },
