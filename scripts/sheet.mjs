@@ -36,7 +36,7 @@ export function thoughtDoneMessage(actor, t) {
   const text = thoughtEffectText({ ...t, status: "done" });
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="disco-voice" style="--ab:#d9a63a"><span class="disco-voice-skill">Мысль усвоена</span><span class="disco-voice-dash"> — </span><span class="disco-voice-text">${esc(actor.name)}: «${esc(t.name)}».${text ? ` ${esc(text)}.` : ""}</span></div>`,
+    content: `<div class="disco-voice" style="--ab:#e2683f"><span class="disco-voice-skill">Мысль усвоена</span><span class="disco-voice-dash"> — </span><span class="disco-voice-text">${esc(actor.name)}: «${esc(t.name)}».${text ? ` ${esc(text)}.` : ""}</span></div>`,
     flags: { disco: { thought: { name: t.name } } },
   });
 }
@@ -473,7 +473,7 @@ export function makeCopSheet(Base) {
       if (eff.sources.length) parts.push(`мысль «${esc(eff.sources.join("», «"))}»`);
       return ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-        content: `<div class="disco-voice" style="--ab:#d9a63a"><span class="disco-voice-skill">${esc(this.actor.name)}</span><span class="disco-voice-dash"> — </span><span class="disco-voice-text">${esc(s.name)}${parts.length ? `: ${parts.join(", ")}` : ""}.</span></div>`,
+        content: `<div class="disco-voice" style="--ab:#e2683f"><span class="disco-voice-skill">${esc(this.actor.name)}</span><span class="disco-voice-dash"> — </span><span class="disco-voice-text">${esc(s.name)}${parts.length ? `: ${parts.join(", ")}` : ""}.</span></div>`,
         flags: { disco: { use: { item: s.name } } },
       });
     }

@@ -1,0 +1,99 @@
+/* Чёрно-оранжевая гамма листа (0.4.5) — по диалогам видеоигры: почти чистый чёрный, кирпичный оранжевый, тёплый белый.
+   Подключается после disco.css и меняет только цвета. */
+.disco {
+  --d-ink: #0a0a09;
+  --d-bg: #080808;
+  --d-bg2: #11100f;
+  --d-line: #2d2a27;
+  --d-text: #e8e3d6;
+  --d-soft: #aaa598;
+  --d-paper: #e8e3d6;
+  --d-paper2: #e8e3d6;
+  --d-paper-ink: #0a0a09;
+  --d-muted: #8f8a7e;
+  --d-accent: #b84828;
+  --d-accent-t: #e2683f; /* тот же оранжевый для мелкого текста на чёрном */
+  --d-gold: #e2683f;
+  --d-health: #c4502b;
+  --d-morale: #3d6c91;
+  --d-red: #d8434e;
+}
+.disco.disco-cop .window-content,
+.disco.disco-item .window-content,
+.disco.disco-dialog .window-content {
+  background: radial-gradient(90% 60% at 12% 0, #171513 0, transparent 70%), #080808;
+  color: var(--d-text);
+}
+
+.disco-portrait { border-color: var(--d-line); }
+.disco-sheet select.disco-rank {
+  color: var(--d-accent-t);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23e2683f'/%3E%3C/svg%3E");
+}
+.disco-sheet select.disco-rank.is-empty { color: var(--d-muted); }
+.disco-sheet select.disco-rank option { background: #11100f; color: var(--d-text); }
+.disco-sheet textarea.disco-quote { border-left-color: var(--d-accent); color: var(--d-text); }
+.disco-sheet input.disco-name:hover,
+.disco-sheet input.disco-archetype:hover,
+.disco-item-sheet input.disco-name:hover,
+.disco-sheet select.disco-rank:hover { border-bottom-color: #55504a; }
+
+/* панели */
+.disco-panel { background: #0f0e0d; color: var(--d-text); border: 1px solid var(--d-line); box-shadow: none; }
+.disco-panel h3 { color: var(--d-text); border-bottom: 2px solid var(--d-accent); }
+.disco-panel textarea {
+  color: var(--d-text);
+  background: repeating-linear-gradient(180deg, transparent 0 21px, rgba(232, 227, 214, 0.13) 21px 22px);
+}
+.disco-panel textarea::placeholder { color: #7d786d; opacity: 1; }
+.disco-panel .disco-small, .disco-panel .disco-empty { color: var(--d-soft); }
+.disco-panel .disco-warn { color: #ff7a5c; }
+.disco button.disco-lock { border-color: #45403a; }
+.disco button.disco-lock.is-open { color: var(--d-accent-t); border-color: var(--d-accent-t); }
+
+/* способности и навыки */
+.disco-ability-tile { background: #0f0e0d; color: var(--d-text); border: 1px solid var(--d-line); border-left: 6px solid var(--ab); }
+.disco-ability-label { color: color-mix(in srgb, var(--ab) 62%, #fff); }
+.disco-ability-tile input.disco-ability-value { background: #1c1a18; color: var(--d-text); }
+.disco-skill { border-color: var(--d-line); }
+.disco-skill:not(.has-art) { background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--ab) 45%, transparent), transparent 70%), #0b0a0a; }
+.disco-skill:hover { border-color: var(--d-accent-t); }
+.disco-skill-value { background: #080808; color: var(--d-text); border: 1px solid color-mix(in srgb, var(--ab) 70%, #000); line-height: 29px; }
+.disco-skill.is-signature { border-color: var(--d-accent); box-shadow: 0 0 12px rgba(184, 72, 40, 0.45); }
+.disco-skill.is-signature .disco-skill-value { background: var(--d-accent); border-color: var(--d-accent); color: #fff; }
+.disco-sig-badge { background: var(--d-accent); color: #fff; }
+.disco-skill-dev input { background: #1c1a18; color: var(--d-text); border: 1px solid #45403a; }
+
+/* снаряжение и мысли */
+.disco-row, .disco-thought { border-bottom-color: var(--d-line); }
+.disco-row-name, .disco-money, .disco-money span { color: var(--d-text); }
+.disco-row-name:hover { color: var(--d-accent-t); }
+.disco-row-bonus, .disco-when, .disco-seg-label, .disco-slots, .disco-qty { color: var(--d-soft); }
+.disco-when b { color: var(--d-accent-t); }
+.disco-slots.is-full { color: var(--d-accent-t); }
+.disco button.disco-add, .disco button.disco-del, .disco button.disco-check { color: var(--d-soft); }
+.disco button.disco-add:hover, .disco button.disco-del:hover, .disco button.disco-check:hover, .disco button.disco-use { color: var(--d-accent-t); }
+.disco-sheet .disco-money input { color: var(--d-text); background: #1c1a18; border-color: #55504a; }
+.disco button.disco-status { border-color: #6a645a; color: var(--d-soft); }
+.disco-thought.is-done button.disco-status { background: var(--d-text); color: #0a0a09; }
+.disco button.disco-seg { background: #1c1a18; border-color: #55504a; }
+.disco button.disco-seg.is-on { background: var(--d-accent); border-color: var(--d-accent-t); }
+.disco button.disco-seg:hover { background: var(--d-accent-t); border-color: #fff; }
+.disco-thought.is-done button.disco-seg.is-on { background: var(--d-text); border-color: var(--d-text); }
+.disco-slot-free { border-color: #45403a; color: var(--d-muted); }
+.disco-effect-badge { background: var(--d-accent); color: #fff; }
+
+/* окна: вещь, мысль, бросок */
+.disco-item-sheet input[type="text"], .disco-item-sheet input[type="number"], .disco-item-sheet select, .disco-item-sheet textarea,
+.disco-roll-dialog select, .disco-roll-dialog input[type="number"], .disco-roll-dialog input[type="text"], .disco-roll-dialog textarea {
+  background: #1c1a18; color: var(--d-text); border: 1px solid #45403a; border-radius: 0;
+}
+.disco-item-sheet input[type="text"].disco-name { background: transparent; border: 0; }
+.disco-roll-skill b { background: var(--d-accent); color: #fff; }
+.disco-pregen-list.is-stacked .disco-pregen-row { border-bottom-color: var(--d-line); }
+.disco input[type="checkbox"] { accent-color: var(--d-accent); }
+
+/* чат */
+.disco-card, .disco-voice { --d-paper: #e8e3d6; --d-gold: #e2683f; background: #0a0a09; color: #e8e3d6; }
+.disco-die.d6 { background: #b84828; color: #fff; }
+li.chat-message.disco-msg { background: #080808; border-color: #2d2a27; color: #e8e3d6; }

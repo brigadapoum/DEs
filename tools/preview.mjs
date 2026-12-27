@@ -29,7 +29,7 @@ const cards = [
   passiveCardHtml({ skillKey: "perception", skillValue: 4, difficulty: 10, result: { total: 10, success: true }, img: gimg, actorName: "Гастон" }),
   voiceCardHtml({ skillKey: "encyclopedia", art: process.argv[4] ? process.argv[4] + "/encyclopedia.webp" : "", text: "Радиорелейные станции Серости строили ещё при Коалиции. Половина из них до сих пор ловит то, чего ловить не должна." }),
 ];
-const css = ["node_modules/@fortawesome/fontawesome-free/css/all.min.css", "styles/fonts.css", "styles/disco.css"]
+const css = ["node_modules/@fortawesome/fontawesome-free/css/all.min.css", "styles/fonts.css", "styles/disco.css", "styles/noir.css"]
   .map((p) => `<link rel="stylesheet" href="${new URL(p, R).href}">`).join("\n");
 writeFileSync(out, `<!doctype html><html><head><meta charset="utf-8">${css}
 <style>body{margin:0;background:#0b0a09;font-family:sans-serif;display:flex;gap:16px;padding:16px;align-items:flex-start}

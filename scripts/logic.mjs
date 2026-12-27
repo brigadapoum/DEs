@@ -8,28 +8,28 @@ export const GEAR_TYPE = `${MODULE_ID}.gear`;
 /** Способности и навыки — термины официальной русской локализации игры. */
 export const ABILITIES = [
   {
-    key: "int", label: "Интеллект", color: "#4fb3bf",
+    key: "int", label: "Интеллект", color: "#5a97a8",
     skills: [
       ["logic", "Логика"], ["encyclopedia", "Энциклопедия"], ["rhetoric", "Риторика"],
       ["drama", "Драма"], ["conceptualization", "Концептуализация"], ["visualCalculus", "Визуальный анализ"],
     ],
   },
   {
-    key: "psy", label: "Психика", color: "#8a6bc9",
+    key: "psy", label: "Психика", color: "#7f69b5",
     skills: [
       ["volition", "Сила воли"], ["inlandEmpire", "Внутренняя империя"], ["empathy", "Эмпатия"],
       ["authority", "Авторитет"], ["espritDeCorps", "Полицейская волна"], ["suggestion", "Внушение"],
     ],
   },
   {
-    key: "fys", label: "Физиология", color: "#c2463d",
+    key: "fys", label: "Физиология", color: "#a8324a",
     skills: [
       ["endurance", "Стойкость"], ["painThreshold", "Болевой порог"], ["physicalInstrument", "Грубая сила"],
       ["electrochemistry", "Электрохимия"], ["shivers", "Трепет"], ["halfLight", "Сумрак"],
     ],
   },
   {
-    key: "mot", label: "Моторика", color: "#d6a23a",
+    key: "mot", label: "Моторика", color: "#c4a044",
     skills: [
       ["handEyeCoordination", "Координация"], ["perception", "Восприятие"], ["reactionSpeed", "Скорость реакции"],
       ["savoirFaire", "Эквилибристика"], ["interfacing", "Техника"], ["composure", "Самообладание"],
