@@ -384,22 +384,10 @@ export function endSceneTracks(sys, after) {
 export const BLACK_DIFFICULTY = 8;
 export const BLACK_TRACKS = { health: "Здоровье", morale: "Мораль" };
 
-/** Трагичные финалы, к6 — заголовки газеты. */
-export const TRAGIC_ENDS = {
-  health: [
-    "Сердце копа не выдержало лестницы", "Фонарь погас: РГМ теряет сотрудника", "Герой или растяпа? Спорят очевидцы",
-    "Последние слова копа оказались неприличными", "Скорая ехала сорок минут", "Мафия прислала венок",
-  ],
-  morale: [
-    "Коп сдал жетон в ломбард", "Следователь ушёл за сигаретами. Ищут", "Служебная мотокарета найдена без водителя",
-    "Бывший коп поёт в караоке. Плохо", "«Я больше не полицейский», — кричал он чайкам", "Искал пропавших — пропал сам",
-  ],
-};
-
 /** 2к6 без навыка и бонусов против 8. */
 export const resolveBlack = (dice) => ({ total: dice[0] + dice[1], success: dice[0] + dice[1] >= BLACK_DIFFICULTY });
 
-/** Карточка чёрной проверки. end — результат к6 по таблице финалов, если провал. */
+/** Карточка чёрной проверки. end — результат к6, если провал; сама таблица финалов — в журнале мастера. */
 export function blackCardHtml({ track, dice, result, end = 0, actorName, img }) {
   const die = (n) => `<span class="disco-die${n === 6 ? " d6" : n === 1 ? " d1" : ""}">${n}</span>`;
   return `
@@ -411,7 +399,7 @@ export function blackCardHtml({ track, dice, result, end = 0, actorName, img }) 
   <div class="disco-card-dice">${die(dice[0])}${die(dice[1])}<span class="disco-card-total">= ${result.total}</span><span class="disco-card-vs">против ${BLACK_DIFFICULTY}</span></div>
   ${result.success
     ? `<div class="disco-card-crit">Полчаса игрового времени, чтобы восстановить хотя бы одну клетку.</div>`
-    : `<div class="disco-card-crit">Трагичный финал, к6: ${end}. В газете напишут:</div><div class="disco-headline">${esc(TRAGIC_ENDS[track][end - 1])}</div>`}
+    : `<div class="disco-card-crit">Трагичный финал. Строка таблицы, к6:</div><div class="disco-headline">${end}</div>`}
   </div></div>
 </div>`;
 }

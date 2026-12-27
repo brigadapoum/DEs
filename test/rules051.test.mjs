@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import Handlebars from "handlebars";
 import { JSDOM } from "jsdom";
 import {
-  SKILL_KEYS, SKILL_ABOUT, TRAGIC_ENDS, resolveBlack, blackCardHtml, checkCardHtml, computeCop, endSceneTracks,
+  SKILL_KEYS, SKILL_ABOUT, resolveBlack, blackCardHtml, checkCardHtml, computeCop, endSceneTracks,
   entriesAsItems, buildCopContext, skillBreakdown,
 } from "../scripts/logic.mjs";
 import { rollSkill, rollBlack, readRollForm, wireRollDialog } from "../scripts/roll.mjs";
@@ -37,15 +37,14 @@ test("чёрная проверка: 8 и больше — успех, навы�
   let ok = 0;
   for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) ok += resolveBlack([a, b]).success;
   assert.equal(ok, 15);
-  assert.deepEqual([TRAGIC_ENDS.health.length, TRAGIC_ENDS.morale.length], [6, 6]);
-  assert.match(blackCardHtml({ track: "morale", dice: [1, 2], result: resolveBlack([1, 2]), end: 1 }), /жетон в ломбард/);
+  assert.match(blackCardHtml({ track: "morale", dice: [1, 2], result: resolveBlack([1, 2]), end: 1 }), /Трагичный финал[\s\S]*disco-headline">1</);
 });
 
 test("чёрная проверка с листа: провал бросает к6, успех — нет", async () => {
   const s = stage(base(), [1, 2, 6, 5, 5]);
   await s.act("blackCheck", { track: "health" });
   assert.equal(s.chat[0].flags.disco.black.end, 6);
-  assert.match(s.chat[0].content, /Мафия прислала венок/);
+  assert.match(s.chat[0].content, /disco-headline">6</);
   assert.equal(s.chat[0].rolls.length, 2);
   await rollBlack(s.actor, "morale");
   assert.match(s.chat[1].content, /Полчаса игрового времени/);
