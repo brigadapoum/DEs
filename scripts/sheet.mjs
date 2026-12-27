@@ -107,9 +107,19 @@ export function makeCopSheet(Base) {
       }), { uid: this.id });
     }
 
+    /** Прокрутка листа: перед перерисовкой запоминаем место, после — возвращаем. */
+    #scroll = null;
+
+    async _preRender(context, options) {
+      await super._preRender(context, options);
+      const box = this.element?.querySelector(".window-content");
+      this.#scroll = box ? { top: box.scrollTop, left: box.scrollLeft } : null;
+    }
+
     async _onRender(context, options) {
       await super._onRender(context, options);
       const root = this.element.querySelector(".disco-sheet");
+      const box = this.element.querySelector(".window-content");
       if (!root) return;
       // ПКМ по навыку — пассивная проверка.
       root.querySelectorAll(".disco-skill[data-skill]").forEach((el) => {
@@ -122,12 +132,18 @@ export function makeCopSheet(Base) {
       });
       // Цитата растёт под текст, без прокрутки.
       root.querySelectorAll("textarea.disco-autosize").forEach((t) => {
-        const fit = () => { t.style.height = "auto"; t.style.height = `${t.scrollHeight + 2}px`; };
+        const fit = () => {
+          const top = box?.scrollTop ?? 0; // на миг цитата сжимается — лист внизу не должен прыгать
+          t.style.height = "auto";
+          t.style.height = `${t.scrollHeight + 2}px`;
+          if (box) box.scrollTop = top;
+        };
         fit();
         t.addEventListener("input", fit);
         document.fonts?.ready?.then(fit);
         requestAnimationFrame(fit);
       });
+      if (box && this.#scroll) box.scrollTo({ ...this.#scroll, behavior: "instant" });
       checkSkillArt(root);
       // «Своё звание…» — окно для своего текста вместо пункта списка.
       root.querySelector("select.disco-rank")?.addEventListener("change", async (event) => {

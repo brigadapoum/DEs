@@ -30,6 +30,16 @@
   font-family: var(--d-serif);
 }
 
+/* Лист копа прокручивается целиком, если не помещается в окно (0.5.4). */
+.disco.disco-cop .window-content {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--d-gold) transparent;
+}
+.disco.disco-cop .window-content > .disco-sheet { flex: none; }
+
 .disco input,
 .disco textarea,
 .disco select {
