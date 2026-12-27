@@ -25,7 +25,7 @@ const item = t("item.hbs")(buildItemContext({ ...items[3], img: "jeanne.png" }))
 const gimg = new URL("art/portraits/03-gaston.webp", R).href;
 const cards = [
   checkCardHtml({ skillKey: "endurance", skillValue: 4, dice: [6, 2], mods: [], difficulty: 10, kind: "white", result: { total: 12, success: true, crit: null }, img: gimg, actorName: "Гастон" }),
-  checkCardHtml({ skillKey: "physicalInstrument", skillValue: 5, dice: [1, 1], mods: [{ label: "совет навыка", value: 2 }], difficulty: 14, kind: "red", result: { total: 9, success: false, crit: "fail" }, img: gimg, actorName: "Гастон" }),
+  checkCardHtml({ skillKey: "physicalInstrument", skillValue: 5, dice: [1, 1], mods: [{ label: "модификатор", value: 2 }], difficulty: 14, kind: "red", result: { total: 9, success: false, crit: "fail" }, img: gimg, actorName: "Гастон" }),
   passiveCardHtml({ skillKey: "perception", skillValue: 4, difficulty: 10, result: { total: 10, success: true }, img: gimg, actorName: "Гастон" }),
   voiceCardHtml({ skillKey: "encyclopedia", art: process.argv[4] ? process.argv[4] + "/encyclopedia.webp" : "", text: "Радиорелейные станции Серости строили ещё при Коалиции. Половина из них до сих пор ловит то, чего ловить не должна." }),
 ];

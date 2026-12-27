@@ -146,21 +146,22 @@
         <div class="disco-boxes">
           {{#each health.boxes}}<button type="button" class="disco-box{{#if filled}} is-filled{{/if}}{{#if over}} is-over{{/if}}" data-action="setTrack" data-track="health" data-n="{{n}}"></button>{{/each}}
         </div>
-        {{#if health.zero}}<p class="disco-warn">Здоровье на нуле: проверка Болевого порога.</p>{{/if}}
+        {{#if health.zero}}<button type="button" class="disco-black-btn" data-action="blackCheck" data-track="health" title="2к6 без навыка и бонусов, нужно 8. Успех — полчаса игрового времени, чтобы восстановить клетку. Провал — трагичный финал.">Чёрная проверка</button>{{/if}}
       </div>
       <div class="disco-track is-morale{{#if morale.zero}} is-zero{{/if}}">
         <div class="disco-track-bar"><span>Мораль</span><b>{{morale.value}} / {{morale.max}}</b></div>
         <div class="disco-boxes">
           {{#each morale.boxes}}<button type="button" class="disco-box{{#if filled}} is-filled{{/if}}{{#if over}} is-over{{/if}}" data-action="setTrack" data-track="morale" data-n="{{n}}"></button>{{/each}}
         </div>
-        {{#if morale.zero}}<p class="disco-warn">Мораль на нуле: нервный срыв.</p>{{/if}}
+        {{#if morale.zero}}<button type="button" class="disco-black-btn" data-action="blackCheck" data-track="morale" title="2к6 без навыка и бонусов, нужно 8. Успех — полчаса игрового времени, чтобы восстановить клетку. Провал — трагичный финал.">Чёрная проверка</button>{{/if}}
       </div>
       <p class="disco-small">Здоровье = Стойкость, Мораль = Сила воли.</p>
     </section>
 
     <section class="disco-panel disco-passive">
       <h3>Пассивно</h3>
-      <p><b class="disco-big">{{savoirFaire}}</b> Эквилибристика — по вам бьют против этого числа.</p>
+      <p><b class="disco-big">{{savoirFaire}}</b> Эквилибристика — против ударов.</p>
+      <p><b class="disco-big">{{reactionSpeed}}</b> Скорость реакции — против выстрелов.</p>
       <p class="disco-small">Любой навык без броска: значение + 6.</p>
     </section>
   </aside>

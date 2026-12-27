@@ -2,9 +2,9 @@
 import {
   MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, buildCopContext, computeCop, trackClick, parseBonuses, esc,
   costAlternatives, applyCost, signed, entryFromDoc, THOUGHT_DEFAULTS, GEAR_DEFAULTS, THOUGHT_SLOTS, RULES, SUBSTANCES,
-  consumableEffect, normThought, sessionTick, thoughtEffectText,
+  consumableEffect, endSceneTracks, entriesAsItems, normThought, sessionTick, thoughtEffectText,
 } from "./logic.mjs";
-import { itemsOf, rollSkill, rollPassive, skillVoice, artFolder, artUrls } from "./roll.mjs";
+import { itemsOf, rollSkill, rollPassive, rollBlack, skillVoice, artFolder, artUrls } from "./roll.mjs";
 
 const FP = () => foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
 
@@ -89,6 +89,7 @@ export function makeCopSheet(Base) {
         pickThought: DiscoCopSheet.#onPickThought,
         useItem: DiscoCopSheet.#onUseItem,
         endScene: DiscoCopSheet.#onEndScene,
+        blackCheck: DiscoCopSheet.#onBlackCheck,
         tickThought: DiscoCopSheet.#onTickThought,
         endSession: DiscoCopSheet.#onEndSession,
       },
@@ -478,12 +479,21 @@ export function makeCopSheet(Base) {
       });
     }
 
-    /** Конец сцены: бонусы всех расходников копа снимаются. */
+    /** Чёрная проверка — кнопка под шкалой, упавшей до нуля. */
+    static async #onBlackCheck(event, target) {
+      if (!this.isEditable) return;
+      return rollBlack(this.actor, target.dataset.track);
+    }
+
+    /** Конец сцены: бонусы всех расходников копа снимаются, клетки сверх обычного максимума сгорают. */
     static async #onEndScene() {
       if (!this.isEditable) return;
       const arr = this.#list("gear");
       if (!arr.some((e) => e.inEffect)) return;
-      return this.#save("gear", arr.map((e) => ({ ...e, inEffect: false })));
+      const next = arr.map((e) => ({ ...e, inEffect: false }));
+      const sys = this.actor.system;
+      const after = computeCop(sys, [...itemsOf(this.actor).filter((i) => i.type !== GEAR_TYPE), ...entriesAsItems({ gear: next })]);
+      return this.#save("gear", next, endSceneTracks(sys, after));
     }
 
     static #onEditPortrait() {

@@ -164,7 +164,7 @@ test("кнопки: деление, выбор мыслей, предел в т�
   await act("pickGear", { list: "consumables" });
   assert.deepEqual(actor.system.gear.map((g) => [g.name, g.quantity]), [["Сигареты", 5], ["Нозафед", 1]]);
   actor.system.thoughts[2] = thought("Никаких гарантий");
-  answer = () => ({ difficulty: 6, mod: 0, advice: false, kind: "red", conds: [] });
+  answer = () => ({ difficulty: 6, mod: 0, kind: "red", conds: [] });
   await rollSkill(actor, "logic");
   assert.equal(chat.at(-1).flags.disco.check.success, false);
   assert.match(chat.at(-1).content, /красная проверка провалена/);

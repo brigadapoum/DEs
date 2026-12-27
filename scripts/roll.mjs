@@ -2,7 +2,7 @@
 import {
   DIFFICULTIES, CHECK_KINDS, computeCop, skillInfo, abilityInfo, successChance,
   resolveCheck, checkCardHtml, passiveCardHtml, voiceCardHtml, esc, signed, skillArtPath,
-  entriesAsItems, passiveWithRules, afterCheck,
+  entriesAsItems, passiveWithRules, afterCheck, SKILL_ABOUT, BLACK_TRACKS, resolveBlack, blackCardHtml,
 } from "./logic.mjs";
 
 /**
@@ -46,13 +46,16 @@ function difficultyOptions(selected = 10) {
   return DIFFICULTIES.map((d) => `<option value="${d.value}"${d.value === selected ? " selected" : ""}>${d.value} — ${esc(d.label)}</option>`).join("");
 }
 
+/** Чем бьют и чем защищаются: у этих навыков в окне броска есть поле «пассив цели». */
+export const ATTACKS = { handEyeCoordination: "Скорость реакции", physicalInstrument: "Эквилибристика" };
+
 /** Значения формы окна броска. */
 export function readRollForm(form) {
   const el = form?.elements ?? {};
   return {
-    difficulty: Number(el.difficulty?.value ?? 10),
+    difficulty: Number(el.target?.value || el.difficulty?.value || 10),
+    versus: !!Number(el.target?.value || 0),
     mod: Number(el.mod?.value || 0),
-    advice: !!el.advice?.checked,
     kind: el.kind?.value ?? "white",
     conds: [...(form?.querySelectorAll?.("input[data-cond]") ?? [])].filter((i) => i.checked).map((i) => Number(i.dataset.cond)),
   };
@@ -68,8 +71,8 @@ export function wireRollDialog(root) {
   const passive = box.dataset.passive === "1";
   const get = (n) => box.querySelector(`[name="${n}"]`);
   const update = () => {
-    const difficulty = Number(get("difficulty")?.value ?? 10);
-    const mod = Number(get("mod")?.value || 0) + (get("advice")?.checked ? 2 : 0)
+    const difficulty = Number(get("target")?.value || get("difficulty")?.value || 10);
+    const mod = Number(get("mod")?.value || 0)
       + [...box.querySelectorAll("input[data-cond]")].reduce((t, i) => t + (i.checked ? Number(i.dataset.value) : 0), 0);
     const doomed = box.dataset.redfail === "1" && get("kind")?.value === "red";
     if (out) out.textContent = passive ? (base + 6 + Number(box.dataset.ease || 0) >= difficulty || box.dataset.sure === "1" ? "успех" : "провал") : doomed ? "0%" : `${successChance(base + mod, difficulty, Number(box.dataset.crit || 0))}%`;
@@ -85,7 +88,7 @@ async function applyAfter(actor, { health, morale }) {
   if (Object.keys(upd).length && actor.isOwner) await actor.update(upd);
 }
 
-/** Активная проверка: окно (сложность, модификатор, совет, белая/красная) → бросок 2к6 → карточка в чат. */
+/** Активная проверка: окно (сложность или пассив цели, модификатор, белая/красная) → бросок 2к6 → карточка в чат. */
 export async function rollSkill(actor, skillKey) {
   const c = computeCop(actor.system, itemsOf(actor));
   const skill = c.skills[skillKey];
@@ -99,9 +102,10 @@ export async function rollSkill(actor, skillKey) {
   const content = `
 <div class="disco-roll-dialog" style="--ab:${ab.color}" data-skill="${skill.total}" data-crit="${critShift}" data-redfail="${redFail ? 1 : 0}">
   <div class="disco-roll-skill"><span>${esc(info.label)}</span><b>${skill.total}</b></div>
+  <p class="disco-small">${esc(SKILL_ABOUT[skillKey])}</p>
   <label>Сложность <select name="difficulty">${difficultyOptions(10)}</select></label>
+  ${ATTACKS[skillKey] ? `<label title="Навык цели + 6. Заполнено — бросок идёт против этого числа вместо сложности; ничья в пользу нападающего.">Пассив цели: ${ATTACKS[skillKey]} <input type="number" name="target" value="" min="0" step="1" placeholder="в драке"></label>` : ""}
   <label>Модификатор <input type="number" name="mod" value="0" step="1"></label>
-  <label class="disco-inline"><input type="checkbox" name="advice"> Совет навыка +2</label>
   ${conds.map((b, i) => `<label class="disco-inline"><input type="checkbox" data-cond="${i}" data-value="${b.value}"> ${esc(`${signed(b.value)} ${b.cond}`)} <span class="disco-small">${esc(b.source)}</span></label>`).join("")}
   <label>Проверка <select name="kind">${kinds}</select></label>
   ${redFail ? `<p class="disco-small">${esc(c.rules.noGuarantees.source)}: пока мысль обдумывается, все красные проверки провалены.</p>` : ""}
@@ -124,7 +128,6 @@ export async function rollSkill(actor, skillKey) {
   const dice = roll.dice[0].results.map((r) => r.result);
   const mods = [
     { label: "модификатор", value: data.mod },
-    { label: "совет навыка", value: data.advice ? 2 : 0 },
     ...(data.conds ?? []).map((i) => conds[i]).filter(Boolean).map((b) => ({ label: `${b.source}, ${b.cond}`, value: b.value })),
   ];
   const forcedFail = redFail && data.kind === "red";
@@ -133,7 +136,7 @@ export async function rollSkill(actor, skillKey) {
   const notes = [...(forcedFail ? [`${c.rules.noGuarantees.source}: красная проверка провалена при любом броске.`] : []), ...after.notes];
   const content2 = checkCardHtml({
     skillKey, skillValue: skill.total, dice, mods, difficulty: data.difficulty, kind: data.kind, result,
-    img: actor.img, actorName: actor.name, notes,
+    img: actor.img, actorName: actor.name, notes, versus: data.versus,
   });
   await applyAfter(actor, after);
   return ChatMessage.create({
@@ -142,6 +145,30 @@ export async function rollSkill(actor, skillKey) {
     rolls: [roll],
     sound: CONFIG.sounds?.dice,
     flags: { disco: { check: { skill: skillKey, difficulty: data.difficulty, kind: data.kind, success: result.success, crit: result.crit } } },
+  });
+}
+
+/** Чёрная проверка: Здоровье или Мораль на нуле. 2к6 без навыка и бонусов против 8; провал — к6 по таблице трагичных финалов. */
+export async function rollBlack(actor, track) {
+  if (!Object.hasOwn(BLACK_TRACKS, track)) return null;
+  const roll = new Roll("2d6");
+  await roll.evaluate();
+  const dice = roll.dice[0].results.map((r) => r.result);
+  const result = resolveBlack(dice);
+  const rolls = [roll];
+  let end = 0;
+  if (!result.success) {
+    const fate = new Roll("1d6");
+    await fate.evaluate();
+    end = fate.dice[0].results[0].result;
+    rolls.push(fate);
+  }
+  return ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: blackCardHtml({ track, dice, result, end, img: actor.img, actorName: actor.name }),
+    rolls,
+    sound: CONFIG.sounds?.dice,
+    flags: { disco: { black: { track, success: result.success, end } } },
   });
 }
 

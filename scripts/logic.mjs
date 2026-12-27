@@ -43,6 +43,35 @@ export const ABILITY_KEYS = ABILITIES.map((a) => a.key);
 export const skillInfo = (key) => SKILLS.find((s) => s.key === key) ?? null;
 export const abilityInfo = (key) => ABILITIES.find((a) => a.key === key) ?? null;
 
+
+/** Чем занят навык и какой у него нрав — подсказка на листе и строка в окне броска. Тексты свои, как в памятке игрокам. */
+export const SKILL_ABOUT = {
+  logic: "Сопоставляет факты и ловит на противоречиях. Обожает быть правой и легко ведётся на лесть.",
+  encyclopedia: "Знает всё обо всём: историю, марки мотокарет, сорта сыра. Нужное вспоминает вперемешку с бесполезным.",
+  rhetoric: "Ведёт споры, слышит подтекст и чужую политику. Хочет победить в разговоре, даже когда нужно просто узнать адрес.",
+  drama: "Врёт и распознаёт враньё. Любую беседу считает сценой, а тебя — звездой труппы.",
+  conceptualization: "Видит красоту, стиль и замысел. Беспощадный критик: банальность ранит её сильнее пули.",
+  visualCalculus: "Восстанавливает события по следам: траектории, расстояния, кто где стоял. К людям равнодушен.",
+  volition: "Держит тебя в строю и не даёт сдаться. От неё зависит Мораль. Самый здравый голос в голове и самый занудный.",
+  inlandEmpire: "Предчувствия, сны и беседы с неживыми предметами. Иногда галстук действительно знает больше свидетеля.",
+  empathy: "Чувствует, что у человека на душе и о чём он молчит. Чужая боль при этом становится и твоей.",
+  authority: "Требует уважения и умеет давить. Срывается на крик, если уважения не дают.",
+  espritDeCorps: "Чутьё на своих: понимаешь напарников без слов и знаешь, как думают копы.",
+  suggestion: "Мягко подводит людей к нужной мысли, так что они считают её своей. Обаяние с лёгким привкусом стыда.",
+  endurance: "Здоровье, сердце и выносливость. От неё зависит, сколько ударов переживёт твоё тело.",
+  painThreshold: "Помогает терпеть боль и действовать через неё. Подозрительно часто просит добавки.",
+  physicalInstrument: "Мышцы: выбить дверь, поднять тяжёлое, ударить. В драке бьёшь ею. Любой вопрос предлагает решать кулаком.",
+  electrochemistry: "Знает всё о веществах, выпивке и удовольствиях. Хочет их прямо сейчас.",
+  shivers: "Через него с тобой говорит Ревашоль: ветер, дождь, далёкие улицы. Мурашки приходят раньше улик.",
+  halfLight: "Животный страх и готовность ударить раньше всех. Чует угрозу, даже когда её нет.",
+  handEyeCoordination: "Точность рук: стрелять, бросать и ловить. В драке из неё стреляешь. Очень хочет достать пистолет.",
+  perception: "Зрение, слух, нюх. Замечает мелочи, которые все пропустили, и не умеет отключаться.",
+  reactionSpeed: "Уклоняется от пуль и острых слов. В драке защищает от выстрелов. Успевает ответить раньше, чем подумать.",
+  savoirFaire: "Ловкость, скрытность и стиль. В драке защищает от ударов. Готова рискнуть шеей ради красивого трюка.",
+  interfacing: "Замки, приборы, моторы и чужие карманы. С механизмами ей проще, чем с людьми.",
+  composure: "Держит лицо и осанку, читает чужие позы. Не даёт показать, что внутри всё рушится.",
+};
+
 /** Сложности Random Rules (с. 7): значение по умолчанию для списка и название диапазона. */
 export const DIFFICULTIES = [
   { value: 6, label: "Тривиальная" },
@@ -332,12 +361,59 @@ export function skillBreakdown(skill) {
   if (skill.signature) parts.push("коронный +1");
   if (skill.dev) parts.push(`развитие ${signed(skill.dev)}`);
   for (const b of skill.bonuses) parts.push(`${b.source} ${signed(b.value)}`);
-  return `${parts.join(", ")} = ${skill.total}. Пассивно ${skill.passive}.`;
+  return `${SKILL_ABOUT[skill.key] ? `${SKILL_ABOUT[skill.key]}\n` : ""}${parts.join(", ")} = ${skill.total}. Пассивно ${skill.passive}.`;
 }
 
 /** Клики по клеткам Здоровья/Морали: клик по n — заполнить до n, повторный по последней — снять одну. */
 export function trackClick(value, n) {
   return n === value ? n - 1 : n;
+}
+
+/** Здоровье и Мораль в конце сцены: вещества больше не действуют, лишние клетки над максимумом сгорают. null — «полное», не трогаем. */
+export function endSceneTracks(sys, after) {
+  const out = {};
+  for (const t of ["health", "morale"]) {
+    const v = sys?.[t]?.value;
+    if (v !== null && v !== undefined && v > after[t].max) out[`system.${t}.value`] = after[t].max;
+  }
+  return out;
+}
+
+// ── Чёрная проверка: Здоровье или Мораль на нуле ──────────────────────────────
+
+export const BLACK_DIFFICULTY = 8;
+export const BLACK_TRACKS = { health: "Здоровье", morale: "Мораль" };
+
+/** Трагичные финалы, к6 — заголовки газеты. */
+export const TRAGIC_ENDS = {
+  health: [
+    "Сердце копа не выдержало лестницы", "Фонарь погас: РГМ теряет сотрудника", "Герой или растяпа? Спорят очевидцы",
+    "Последние слова копа оказались неприличными", "Скорая ехала сорок минут", "Мафия прислала венок",
+  ],
+  morale: [
+    "Коп сдал жетон в ломбард", "Следователь ушёл за сигаретами. Ищут", "Служебная мотокарета найдена без водителя",
+    "Бывший коп поёт в караоке. Плохо", "«Я больше не полицейский», — кричал он чайкам", "Искал пропавших — пропал сам",
+  ],
+};
+
+/** 2к6 без навыка и бонусов против 8. */
+export const resolveBlack = (dice) => ({ total: dice[0] + dice[1], success: dice[0] + dice[1] >= BLACK_DIFFICULTY });
+
+/** Карточка чёрной проверки. end — результат к6 по таблице финалов, если провал. */
+export function blackCardHtml({ track, dice, result, end = 0, actorName, img }) {
+  const die = (n) => `<span class="disco-die${n === 6 ? " d6" : n === 1 ? " d1" : ""}">${n}</span>`;
+  return `
+<div class="disco-card is-black ${result.success ? "is-success" : "is-fail"}" style="--ab:${track === "morale" ? "#7f69b5" : "#a8324a"}">
+  ${portraitHtml(img, actorName)}
+  <div class="disco-card-body"><div class="disco-card-main">
+  <div class="disco-card-head"><span class="disco-card-skill">${esc(BLACK_TRACKS[track])} на нуле</span> <span class="disco-card-verdict">[${result.success ? "Успех" : "Провал"}]</span></div>
+  <div class="disco-card-kind">Чёрная проверка</div>
+  <div class="disco-card-dice">${die(dice[0])}${die(dice[1])}<span class="disco-card-total">= ${result.total}</span><span class="disco-card-vs">против ${BLACK_DIFFICULTY}</span></div>
+  ${result.success
+    ? `<div class="disco-card-crit">Полчаса игрового времени, чтобы восстановить хотя бы одну клетку.</div>`
+    : `<div class="disco-card-crit">Трагичный финал, к6: ${end}. В газете напишут:</div><div class="disco-headline">${esc(TRAGIC_ENDS[track][end - 1])}</div>`}
+  </div></div>
+</div>`;
 }
 
 // ── Проверки ──────────────────────────────────────────────────────────────────
@@ -442,7 +518,7 @@ export function portraitHtml(img, name) {
 export const skillArtSlot = (key) => `<div class="disco-card-skillart" data-skill="${esc(key)}"></div>`;
 
 /** HTML карточки проверки в чате. */
-export function checkCardHtml({ skillKey, skillValue, dice, mods, difficulty, kind, result, actorName, img, notes = [] }) {
+export function checkCardHtml({ skillKey, skillValue, dice, mods, difficulty, kind, result, actorName, img, notes = [], versus = false }) {
   const s = skillInfo(skillKey);
   const ab = abilityInfo(s.ability);
   const verdict = result.success ? "Успех" : "Провал";
@@ -458,7 +534,7 @@ export function checkCardHtml({ skillKey, skillValue, dice, mods, difficulty, ki
   <div class="disco-card-main">
   <div class="disco-card-head">
     <span class="disco-card-skill">${esc(s.label)}</span>
-    <span class="disco-card-verdict">[${esc(difficultyLabel(difficulty))}: ${verdict}]</span>
+    <span class="disco-card-verdict">[${versus ? "Против пассива" : esc(difficultyLabel(difficulty))}: ${verdict}]</span>
   </div>
   ${kindInfo ? `<div class="disco-card-kind" title="${esc(kindInfo.hint)}">${esc(kindInfo.label)} проверка</div>` : ""}
   <div class="disco-card-dice">
@@ -591,7 +667,7 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
     abilities,
     health: { ...c.health, boxes: boxes(c.health), zero: c.health.value === 0 },
     morale: { ...c.morale, boxes: boxes(c.morale), zero: c.morale.value === 0 },
-    savoirFaire: c.skills.savoirFaire.passive,
+    savoirFaire: c.skills.savoirFaire.passive, reactionSpeed: c.skills.reactionSpeed.passive,
     signatureLabel: c.signature ? skillInfo(c.signature).label : "",
     thoughts, gear, slotsUsed: thoughts.length, slotsMax: THOUGHT_SLOTS, slotsFull: thoughts.length >= THOUGHT_SLOTS,
     freeSlots: Array.from({ length: Math.max(0, THOUGHT_SLOTS - thoughts.length) }), canTick: thoughts.some((t) => t.counter && !t.done),

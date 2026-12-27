@@ -103,3 +103,12 @@ blockquote.disco-read { margin: 0 0 1em; padding: 10px 16px; background: #0a0a09
 blockquote.disco-read p { color: inherit; margin: 0 0 0.7em; }
 blockquote.disco-read p:last-child { margin-bottom: 0; }
 p.disco-gap { padding: 6px 10px; border: 1px dashed #b84828; font-style: italic; }
+
+/* ── Чёрная проверка (0.5.1) ─────────────────────────────────────────── */
+.disco-black-btn {
+  width: 100%; height: auto; margin: 6px 0 0; padding: 6px 8px;
+  background: #000; color: #f4efe6; border: 1px solid #ff7a5c; border-radius: 0;
+  font: 600 14px/1.2 "Disco Oswald", sans-serif; letter-spacing: .04em; cursor: pointer;
+}
+.disco-black-btn:hover, .disco-black-btn:focus-visible { background: #ff7a5c; color: #000; }
+.disco-headline { margin-top: 6px; padding: 6px 8px; background: #e9e4da; color: #14110f; font: 700 17px/1.2 "Disco Playfair", "Disco PT Serif", serif; }
