@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/logic.test.mjs test/case.test.mjs test/thoughts.test.mjs"
+    "test": "node --test test/logic.test.mjs test/case.test.mjs test/thoughts.test.mjs test/journal.test.mjs"
   },
   "keywords": [],
   "author": "",

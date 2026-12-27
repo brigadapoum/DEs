@@ -97,3 +97,9 @@
 .disco-card, .disco-voice { --d-paper: #e8e3d6; --d-gold: #e2683f; background: #0a0a09; color: #e8e3d6; }
 .disco-die.d6 { background: #b84828; color: #fff; }
 li.chat-message.disco-msg { background: #080808; border-color: #2d2a27; color: #e8e3d6; }
+
+/* журнал приключения: текст «вслух» и пробелы дока */
+blockquote.disco-read { margin: 0 0 1em; padding: 10px 16px; background: #0a0a09; color: #e8e3d6; border: 0; border-left: 5px solid #b84828; font-family: "Disco PT Serif", "PT Serif", Georgia, serif; font-size: 16px; line-height: 1.5; }
+blockquote.disco-read p { color: inherit; margin: 0 0 0.7em; }
+blockquote.disco-read p:last-child { margin-bottom: 0; }
+p.disco-gap { padding: 6px 10px; border: 1px dashed #b84828; font-style: italic; }

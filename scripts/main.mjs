@@ -4,9 +4,11 @@ import { MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, SKILL_KEYS, ABILITY_KEYS,
 import { makeCopSheet, makeItemSheet, thoughtDoneMessage, wirePickLimit } from "./sheet.mjs";
 import { wireRollDialog, rollSkill, rollPassive, skillVoice, artUrls, artFolder } from "./roll.mjs";
 import { registerCase, createCaseScene } from "./case.mjs";
+import { registerJournal, importJournal } from "./journal.mjs";
 import { fileToDataUrl, pickFiles } from "./files.mjs";
 
 registerCase();
+registerJournal();
 
 Hooks.once("init", async () => {
   const f = foundry.data.fields;
@@ -159,7 +161,7 @@ Hooks.once("init", async () => {
   ]);
 
   // Для макросов: game.modules.get("disco").api.rollSkill(actor, "logic")
-  game.modules.get(MODULE_ID).api = { rollSkill, rollPassive, skillVoice, createPregens, refreshSkillArt, uploadSkillArt, createCaseScene, endSession };
+  game.modules.get(MODULE_ID).api = { rollSkill, rollPassive, skillVoice, createPregens, refreshSkillArt, uploadSkillArt, createCaseScene, endSession, importJournal };
   console.log(`${MODULE_ID} | лист копа подключён`);
 });
 
