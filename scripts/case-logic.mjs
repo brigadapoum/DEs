@@ -376,12 +376,15 @@ export function neighbourTrack(ids, current, dir) {
 /** Кнопка мастера прямо на месте шара или книжки: выбрать свою картинку. Поставлена — кнопка исчезает. */
 const artButton = (key, label, own, style) => own ? "" : `<button type="button" class="dc-mini dc-own" data-case="own-art" data-art="${key}" style="${style}" aria-label="Поставить свою картинку: ${label.toLowerCase()}">+ ${label}</button>`;
 
+/** Крестик мастера на своей картинке шара или книжки: снять её, вернётся рисунок из модуля и кнопка «+». */
+const artClear = (key, label, own, style) => own ? `<button type="button" class="dc-own-x" data-case="own-art-clear" data-art="${key}" style="${style}" title="Снять свою картинку: ${label}" aria-label="Снять свою картинку: ${label}">×</button>` : "";
+
 /** Записная книжка под верхним краем своей карточки. Скрыта карточка — игроки не видят и книжку. */
 function notebookHtml(c, isGM, src, own) {
   const shown = c.cards[NOTEBOOK.card].shown;
   if (!shown && !isGM) return "";
   const n = NOTEBOOK;
-  return `<img class="dc-notebook${shown ? "" : " is-dim"}" src="${esc(src)}" alt="" style="left: ${n.x}px; top: ${n.y}px; width: ${n.w}px; height: ${n.h}px; transform: rotate(${n.r}deg)">${isGM ? artButton("notebook", "Книжка", own, `left: ${n.x + 44}px; top: ${n.y + 66}px`) : ""}`;
+  return `<img class="dc-notebook${shown ? "" : " is-dim"}" src="${esc(src)}" alt="" style="left: ${n.x}px; top: ${n.y}px; width: ${n.w}px; height: ${n.h}px; transform: rotate(${n.r}deg)">${isGM ? artButton("notebook", "Книжка", own, `left: ${n.x + 44}px; top: ${n.y + 66}px`) + artClear("notebook", "книжка", own, `left: ${n.x + 2}px; top: ${n.y + 2}px`) : ""}`;
 }
 
 /** Цветные осколки света вокруг шара, неподвижный фон (анимация в 0.3.7–0.3.8 тормозила): [x, y, ширина, цвет, прозрачность, поворот]. */
@@ -415,7 +418,7 @@ export function caseStageHtml(raw, { isGM = false, cops = [], art = {}, own = {}
     ${timeHtml(c, isGM)}
     <span class="dc-ball" aria-hidden="true"><i></i><img src="${esc(pic.ball)}" alt="" decoding="sync"></span>
     ${shardsHtml()}
-    ${isGM ? artButton("ball", "Шар", own.ball, "left: 119px; top: 112px") : ""}
+    ${isGM ? artButton("ball", "Шар", own.ball, "left: 119px; top: 112px") + artClear("ball", "шар", own.ball, "left: 200px; top: 6px") : ""}
     ${threads}
     ${notebookHtml(c, isGM, pic.notebook, own.notebook)}
     ${defs.map((d) => cardHtml(d, c.cards[d.id], isGM)).join("")}

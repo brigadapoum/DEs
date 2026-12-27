@@ -304,6 +304,12 @@ async function loadOwnArt(key) {
   }
 }
 
+/** Снять свою картинку шара или книжки: вернётся рисунок из модуля, вторая картинка остаётся. */
+function clearOwnArt(key) {
+  const { [key]: _, ...rest } = ownArt();
+  return game.settings.set(MODULE_ID, "caseArt", rest);
+}
+
 /** Заменить свои картинки или вернуть рисунки из модуля. */
 async function editDecor() {
   const own = ownArt();
@@ -473,6 +479,7 @@ async function onClick(event) {
       return change((x) => { x.cops = trimSlots(slots); });
     }
     case "own-art": return loadOwnArt(btn.dataset.art);
+    case "own-art-clear": return clearOwnArt(btn.dataset.art);
     case "decor": return editDecor();
     case "bg": return pickImage(d.bg, (path) => change((x) => { x.bg = path; }));
   }

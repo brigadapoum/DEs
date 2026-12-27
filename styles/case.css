@@ -184,6 +184,8 @@ button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-t
 
 .dc-own { position: absolute; border: 1px dashed #EF8A55; color: #EF8A55; white-space: nowrap; }
 .dc-own:hover { background: #0E1315; color: #F0E4CC; }
+.dc-own-x { position: absolute; z-index: 2; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 0; background: rgba(14,19,21,.85); color: #F0E4CC; font: 400 20px/1 "Disco Oswald", Oswald, sans-serif; display: flex; align-items: center; justify-content: center; }
+.dc-own-x:hover { color: #EF8A55; background: rgba(14,19,21,.95); }
 .dc-notebook { position: absolute; max-width: none; object-fit: contain; display: block; border: 0; pointer-events: none; will-change: transform; filter: drop-shadow(-6px 8px 7px rgba(0,0,0,.7)); }
 .dc-notebook.is-dim { opacity: .5; }
 

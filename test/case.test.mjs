@@ -92,6 +92,11 @@ test("шар, книжка, удостоверения: мастер и игро
   assert.deepEqual([...gm.querySelectorAll('[data-case="own-art"]')].map((b) => b.dataset.art), ["ball", "notebook"]);
   const set = dom(caseStageHtml({}, { isGM: true, own: { ball: "x", notebook: "y" } }));
   assert.equal(set.querySelectorAll('[data-case="own-art"]').length, 0, "свои картинки стоят — кнопок нет");
+  const xs = (html) => [...dom(html).querySelectorAll('[data-case="own-art-clear"]')].map((b) => b.dataset.art);
+  assert.deepEqual(xs(caseStageHtml({}, { isGM: true, own: { ball: "x", notebook: "y" } })), ["ball", "notebook"], "на своих картинках крестики");
+  assert.deepEqual(xs(caseStageHtml({}, { isGM: true, own: { notebook: "y" } })), ["notebook"]);
+  assert.deepEqual(xs(caseStageHtml({}, { isGM: true })), [], "рисунок модуля снимать нечем");
+  assert.deepEqual(xs(caseStageHtml({ cards: { small1: { shown: true } } }, { isGM: false, own: { ball: "x", notebook: "y" } })), [], "игрокам крестик не виден");
   const pl = dom(caseStageHtml({}, { isGM: false, cops: list }));
   assert.equal(pl.querySelectorAll(".dc-id").length, 1);
   assert.equal(pl.querySelectorAll('[data-case="cop-add"], [data-case="cop-clear"], [data-case="decor"], [data-case="own-art"], .dc-notebook').length, 0);
