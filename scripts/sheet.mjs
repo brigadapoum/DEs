@@ -1,7 +1,8 @@
 // Лист копа и лист вещи/мысли. Base — HandlebarsApplicationMixin(ActorSheetV2 / ItemSheetV2).
 import {
   MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, buildCopContext, computeCop, trackClick, parseBonuses, esc,
-  costAlternatives, applyCost, signed, entryFromDoc, THOUGHT_DEFAULTS, GEAR_DEFAULTS,
+  costAlternatives, applyCost, signed, entryFromDoc, THOUGHT_DEFAULTS, GEAR_DEFAULTS, THOUGHT_SLOTS, RULES, SUBSTANCES,
+  consumableEffect, normThought, sessionTick, thoughtEffectText,
 } from "./logic.mjs";
 import { itemsOf, rollSkill, rollPassive, skillVoice, artFolder, artUrls } from "./roll.mjs";
 
@@ -30,6 +31,29 @@ function checkSkillArt(root) {
   img.src = url;
 }
 
+/** Строка в чат: мысль усвоена и что она теперь даёт. */
+export function thoughtDoneMessage(actor, t) {
+  const text = thoughtEffectText({ ...t, status: "done" });
+  return ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="disco-voice" style="--ab:#d9a63a"><span class="disco-voice-skill">Мысль усвоена</span><span class="disco-voice-dash"> — </span><span class="disco-voice-text">${esc(actor.name)}: «${esc(t.name)}».${text ? ` ${esc(text)}.` : ""}</span></div>`,
+    flags: { disco: { thought: { name: t.name } } },
+  });
+}
+
+/** Список с пределом (data-max): отмечено сколько можно — остальные галочки гаснут. */
+export function wirePickLimit(root) {
+  const box = root?.querySelector?.(".disco-pregen-list[data-max]");
+  if (!box || box.dataset.wired) return;
+  box.dataset.wired = "1";
+  const max = Number(box.dataset.max);
+  const boxes = [...box.querySelectorAll("input[type=checkbox]")].filter((b) => !b.disabled);
+  box.addEventListener("change", () => {
+    const full = boxes.filter((b) => b.checked).length >= max;
+    for (const b of boxes) b.disabled = full && !b.checked;
+  });
+}
+
 const WORLD_FOLDER = "Disco";
 
 /** Копия мысли или вещи в раздел «Предметы» мира (папка «Disco»), чтобы выдавать другим копам. */
@@ -38,6 +62,7 @@ async function toWorldItems(type, entry) {
   if (!folder) folder = await Folder.create({ name: WORLD_FOLDER, type: "Item", color: "#d9a63a" });
   const { id, name, img, ...system } = entry;
   if (type === GEAR_TYPE) system.inEffect = false;
+  else if (system.size) Object.assign(system, { filled: 0, status: "research" }); // чужую голову начинают с нуля
   const item = await Item.implementation.create({ name, img, type, folder: folder?.id ?? null, system });
   if (item) ui.notifications.info(`Disco: «${name}» — копия в «Предметах», папка «${WORLD_FOLDER}».`);
   else ui.notifications.error("Disco: не удалось положить копию в «Предметы».");
@@ -64,6 +89,8 @@ export function makeCopSheet(Base) {
         pickThought: DiscoCopSheet.#onPickThought,
         useItem: DiscoCopSheet.#onUseItem,
         endScene: DiscoCopSheet.#onEndScene,
+        tickThought: DiscoCopSheet.#onTickThought,
+        endSession: DiscoCopSheet.#onEndSession,
       },
     };
 
@@ -145,7 +172,23 @@ export function makeCopSheet(Base) {
       return this.actor.update({ [`system.${list}`]: arr, ...extra });
     }
 
+    /** Сколько мест в шкафчике свободно. */
+    get #freeSlots() {
+      return Math.max(0, THOUGHT_SLOTS - (this.actor.system.thoughts?.length ?? 0));
+    }
+
+    /** Есть ли место для мысли; нет — сказать об этом. */
+    #hasSlot() {
+      if (this.#freeSlots > 0) return true;
+      ui.notifications.warn(`Disco: в шкафчике ${THOUGHT_SLOTS} места, и все заняты. Чтобы взять новую мысль, забудьте одну из старых.`);
+      return false;
+    }
+
     async #add(list, entries) {
+      if (list === "thoughts") {
+        if (!this.#hasSlot()) return;
+        entries = entries.slice(0, this.#freeSlots).map(normThought);
+      }
       return this.#save(list, [...this.#list(list), ...entries]);
     }
 
@@ -176,9 +219,9 @@ export function makeCopSheet(Base) {
       if (res === "delete") return "delete";
       if (!res || typeof res !== "object") return null;
       const out = { ...entry, ...(res.system ?? {}), name: String(res.name ?? entry.name).trim() || entry.name };
-      for (const k of ["damage", "quantity"]) if (k in out) out[k] = Math.max(0, Math.round(Number(out[k]) || 0));
+      for (const k of ["damage", "quantity", "size", "filled"]) if (k in out) out[k] = Math.max(0, Math.round(Number(out[k]) || 0));
       if (res.toWorld) await toWorldItems(type, out);
-      return out;
+      return list === "thoughts" ? normThought(out) : out;
     }
 
     async #onDrop(event) {
@@ -230,6 +273,7 @@ export function makeCopSheet(Base) {
       if (!this.isEditable) return ui.notifications.warn("Disco: у вас нет прав менять этот лист.");
       const list = target.dataset.kind === "thought" ? "thoughts" : "gear";
       const base = list === "thoughts" ? THOUGHT_DEFAULTS : GEAR_DEFAULTS;
+      if (list === "thoughts" && !this.#hasSlot()) return;
       const entry = { id: foundry.utils.randomID(), ...base };
       const out = await this.#editDialog(list, entry, { isNew: true });
       if (out && out !== "delete") return this.#add(list, [out]);
@@ -245,7 +289,9 @@ export function makeCopSheet(Base) {
       const arr = this.#list(found.list);
       if (out === "delete") arr.splice(found.index, 1);
       else arr[found.index] = out;
-      return this.#save(found.list, arr);
+      const learned = found.list === "thoughts" && out !== "delete" && out.size && out.status === "done" && found.entry.status !== "done";
+      await this.#save(found.list, arr);
+      if (learned) return thoughtDoneMessage(this.actor, out);
     }
 
     static async #onDeleteItem(event, target) {
@@ -272,8 +318,29 @@ export function makeCopSheet(Base) {
       return this.#save(found.list, arr);
     }
 
+    /** Клик по делению счётчика: закрасить до него, повторный — снять. Полный счётчик — мысль усвоена. */
+    static async #onTickThought(event, target) {
+      const found = this.#find(target.dataset.itemId);
+      if (!found || found.list !== "thoughts" || !this.isEditable) return;
+      const arr = this.#list("thoughts");
+      const next = normThought({ ...arr[found.index], filled: trackClick(arr[found.index].filled ?? 0, Number(target.dataset.n)) });
+      const learned = next.status === "done" && found.entry.status !== "done";
+      arr[found.index] = next;
+      await this.#save("thoughts", arr);
+      if (learned) return thoughtDoneMessage(this.actor, next);
+    }
+
+    /** Конец сессии для этого копа: +1 деление каждой обдумываемой мысли. */
+    static async #onEndSession() {
+      if (!this.isEditable) return;
+      const { list, done, ticked } = sessionTick(this.#list("thoughts"));
+      if (!ticked) return;
+      await this.#save("thoughts", list);
+      for (const t of done) await thoughtDoneMessage(this.actor, t);
+    }
+
     /** Окно с галочками. docs — [{doc, origin}], describe(doc) — серая подпись. Возвращает отмеченные doc. */
-    async #pickDialog({ title, icon, hint, docs, has, describe }) {
+    async #pickDialog({ title, icon, hint, docs, has, describe, max = 0, stacked = false }) {
       const rows = docs.map(({ doc, origin }, i) => {
         const dup = has.has(doc.name);
         return `<label class="disco-inline disco-pregen-row${dup ? " is-has" : ""}">
@@ -283,7 +350,7 @@ export function makeCopSheet(Base) {
       const picked = await foundry.applications.api.DialogV2.wait({
         window: { title, icon },
         classes: ["disco", "disco-dialog"],
-        content: `<div class="disco-roll-dialog disco-pregen-list"><p class="disco-small">${hint}</p>${rows}</div>`,
+        content: `<div class="disco-roll-dialog disco-pregen-list${stacked ? " is-stacked" : ""}"${max ? ` data-max="${max}"` : ""}><p class="disco-small">${hint}</p>${rows}</div>`,
         rejectClose: false,
         buttons: [
           { action: "ok", label: "Взять", icon: "fa-solid fa-check", default: true,
@@ -334,19 +401,29 @@ export function makeCopSheet(Base) {
       if (picked.length) return this.#add("gear", picked.map((g) => entryFromDoc(g, foundry.utils.randomID()).entry));
     }
 
-    /** Мысли на выбор: «Мысль (Disco)» из раздела «Предметы» мира. */
+    /** Мысли на выбор: список модуля (data/thoughts.json) и «Мысль (Disco)» из раздела «Предметы» мира. */
     static async #onPickThought() {
       if (!this.isEditable) return;
-      const docs = DiscoCopSheet.worldDocs(THOUGHT_TYPE);
-      if (!docs.length) {
-        return ui.notifications.info("Disco: в разделе «Предметы» пока нет мыслей. Создайте там «Мысль (Disco)» — и она появится в этом списке.");
+      if (!this.#hasSlot()) return;
+      let list = [];
+      try {
+        list = await (await fetch(foundry.utils.getRoute(`modules/${MODULE_ID}/data/thoughts.json`))).json();
+      } catch (err) {
+        console.error("disco | не прочитал список мыслей", err);
       }
+      const own = DiscoCopSheet.worldDocs(THOUGHT_TYPE);
+      const ownNames = new Set(own.map((d) => d.doc.name)); // своя версия мысли важнее списка модуля
+      const docs = [...own, ...list.filter((d) => !ownNames.has(d.name)).map((doc) => ({ doc, origin: "" }))];
+      const free = this.#freeSlots;
       const picked = await this.#pickDialog({
         title: "Мысли", icon: "fa-solid fa-brain",
-        hint: "Мысли из раздела «Предметы». Мысль ложится в шкафчик со своим статусом.",
-        docs,
+        hint: `Свободных мест в шкафчике: ${free} из ${THOUGHT_SLOTS}. Свои мысли — «Мысль (Disco)» в разделе «Предметы».`,
+        docs, max: free, stacked: true,
         has: new Set((this.actor.system.thoughts ?? []).map((e) => e.name)),
-        describe: (t) => [t.system?.researchBonus && `пока обдумывается: ${t.system.researchBonus}`, t.system?.bonus && `усвоена: ${t.system.bonus}`].filter(Boolean).join("; "),
+        describe: (t) => {
+          const s = t.system ?? {};
+          return [s.size && `делений: ${s.size}`, `пока обдумывается: ${thoughtEffectText({ ...s, status: "research" }) || "—"}`, `усвоена: ${thoughtEffectText({ ...s, status: "done" }) || "—"}`].filter(Boolean).join(" · ");
+        },
       });
       if (picked.length) return this.#add("thoughts", picked.map((t) => entryFromDoc(t, foundry.utils.randomID()).entry));
     }
@@ -357,7 +434,9 @@ export function makeCopSheet(Base) {
       if (!found || !this.isEditable) return;
       const s = found.entry;
       if ((s.quantity ?? 0) <= 0) return ui.notifications.warn(`Disco: «${s.name}» кончилось.`);
-      const alts = costAlternatives(s.cost);
+      const before = computeCop(this.actor.system, itemsOf(this.actor));
+      const eff = consumableEffect(s.name, s, before.rules); // мысли меняют действие веществ
+      const alts = costAlternatives(eff.cost);
       let cost = alts[0] ?? "";
       if (alts.length > 1) {
         cost = await foundry.applications.api.DialogV2.wait({
@@ -369,16 +448,17 @@ export function makeCopSheet(Base) {
         });
         if (typeof cost !== "string") return;
       }
-      const before = computeCop(this.actor.system, itemsOf(this.actor));
       const r = applyCost(before, cost);
       const arr = this.#list("gear");
       arr[found.index].quantity = s.quantity - 1;
-      arr[found.index].inEffect = !!s.effect;
+      arr[found.index].inEffect = !!eff.effect;
       await this.#save("gear", arr, { "system.health.value": r.health, "system.morale.value": r.morale });
       const parts = [];
-      if (s.effect) parts.push(`${esc(s.effect)} до конца сцены`);
+      if (eff.effect) parts.push(`${esc(eff.effect)} до конца сцены`);
+      else if (s.effect) parts.push("бонуса нет");
       if (r.healthDelta) parts.push(`Здоровье ${signed(r.healthDelta)} (${r.health})`);
       if (r.moraleDelta) parts.push(`Мораль ${signed(r.moraleDelta)} (${r.morale})`);
+      if (eff.sources.length) parts.push(`мысль «${esc(eff.sources.join("», «"))}»`);
       return ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor: this.actor }),
         content: `<div class="disco-voice" style="--ab:#d9a63a"><span class="disco-voice-skill">${esc(this.actor.name)}</span><span class="disco-voice-dash"> — </span><span class="disco-voice-text">${esc(s.name)}${parts.length ? `: ${parts.join(", ")}` : ""}.</span></div>`,
@@ -411,6 +491,9 @@ export function buildItemContext(item) {
     kindLabel: thought ? "Мысль" : "Вещь",
     kindClass: thought ? "is-thought" : "is-gear",
     researching: s.status !== "done",
+    hasCounter: thought && Number(s.size) > 0,
+    ruleOptions: Object.entries(RULES).map(([value, r]) => ({ value, label: [r.research && `пока обдумывается: ${r.research.toLowerCase()}; усвоена`, r.label].filter(Boolean).join(": "), selected: s.rule === value })),
+    substanceOptions: Object.entries(SUBSTANCES).map(([value, label]) => ({ value, label, selected: s.substance === value })),
     textPlaceholder: thought ? "О чём эта мысль, откуда взялась" : "Как выглядит, откуда взялась",
     isConsumable: !thought && s.kind === "consumable",
     bonusUnknown: parseBonuses(s.bonus).unknown,

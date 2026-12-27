@@ -108,9 +108,10 @@
 
   <aside class="disco-right">
     <section class="disco-panel disco-thoughts">
-      <h3>Шкафчик мыслей
+      <h3><span>Шкафчик мыслей <span class="disco-slots{{#if slotsFull}} is-full{{/if}}" title="Мест занято">{{slotsUsed}}/{{slotsMax}}</span></span>
         {{#if editable}}<span class="disco-h3-actions">
-          <button type="button" class="disco-add" data-action="pickThought" title="Мысли из раздела «Предметы»"><i class="fa-solid fa-list"></i></button>
+          {{#if canTick}}<button type="button" class="disco-add" data-action="endSession" title="Конец сессии: +1 деление каждой обдумываемой мысли"><i class="fa-solid fa-moon"></i></button>{{/if}}
+          <button type="button" class="disco-add" data-action="pickThought" title="Мысли — выбрать из списка"><i class="fa-solid fa-list"></i></button>
           <button type="button" class="disco-add" data-action="createItem" data-kind="thought" title="Новая мысль"><i class="fa-solid fa-plus"></i></button>
         </span>{{/if}}
       </h3>
@@ -119,15 +120,22 @@
         {{#each thoughts}}
         <li class="disco-thought{{#if done}} is-done{{/if}}" data-item-id="{{id}}">
           <a class="disco-row-name" data-action="openItem" data-item-id="{{id}}">{{name}}</a>
+          {{#if counter}}
+          <div class="disco-segs" title="{{#if done}}Усвоена{{else}}Обдумывается{{/if}}: {{filled}} из {{size}}">
+            {{#each segments}}<button type="button" class="disco-seg{{#if on}} is-on{{/if}}" data-action="tickThought" data-item-id="{{../id}}" data-n="{{n}}" aria-label="Деление {{n}}"></button>{{/each}}
+            <span class="disco-seg-label">{{#if done}}усвоена{{else}}{{filled}}/{{size}}{{/if}}</span>
+          </div>
+          {{else}}
           <button type="button" class="disco-status" data-action="toggleItem" data-item-id="{{id}}" title="Сменить статус">{{statusLabel}}{{#unless done}}{{#if time}} · {{time}}{{/if}}{{/unless}}</button>
+          {{/if}}
           {{#if bonusText}}<span class="disco-row-bonus">{{bonusText}}</span>{{/if}}
-          {{#if ../editable}}<button type="button" class="disco-del" data-action="deleteItem" data-item-id="{{id}}" title="Убрать"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+          {{#if when}}<span class="disco-when"><b>+1, когда:</b> {{when}}</span>{{/if}}
+          {{#if ../editable}}<button type="button" class="disco-del" data-action="deleteItem" data-item-id="{{id}}" title="Забыть мысль"><i class="fa-solid fa-xmark"></i></button>{{/if}}
         </li>
         {{/each}}
       </ul>
-      {{else}}
-      <p class="disco-empty">Мысль придумывает игрок, утверждает мастер</p>
       {{/if}}
+      {{#each freeSlots}}<p class="disco-slot-free">свободное место</p>{{/each}}
     </section>
 
     <section class="disco-panel disco-tracks">

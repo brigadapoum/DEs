@@ -1,0 +1,890 @@
+[
+  {
+    "name": "Пальцы-пистолеты (9мм)",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 100,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Решил дело жестом или блефом там, где просилось оружие.",
+      "researchBonus": "Эквилибристика −2",
+      "bonus": "Скорость реакции +1 если в руках пусто, Внушение +1 если в руках пусто",
+      "note": "",
+      "rule": "",
+      "text": "Твои пальцы — твоё оружие.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 1
+      }
+    }
+  },
+  {
+    "name": "Магниевая форма жизни",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 200,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Отказался от соблазна или слабости ради режима.",
+      "researchBonus": "Трепет −1",
+      "bonus": "Сила воли +2, Логика −1",
+      "note": "",
+      "rule": "",
+      "text": "Организм держится на магнии, и воля, кажется, тоже.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 2
+      }
+    }
+  },
+  {
+    "name": "Эстетика хардкора",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 300,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 4,
+      "filled": 0,
+      "when": "Выбрал трудный честный путь, хотя был лёгкий.",
+      "researchBonus": "Техника −2",
+      "bonus": "Стойкость +1, Сила воли +1",
+      "note": "",
+      "rule": "",
+      "text": "Жёсткая честность к себе как стиль: никаких поблажек ни телу, ни духу.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 3
+      }
+    }
+  },
+  {
+    "name": "Палец на кнопке катапульты",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 400,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 4,
+      "filled": 0,
+      "when": "Только в конце сессии. За решения деления нет.",
+      "researchBonus": "Авторитет +2, Внушение +2",
+      "bonus": "Мораль −3",
+      "note": "",
+      "rule": "",
+      "text": "Навязчивая мысль о самоубийстве.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 4
+      }
+    }
+  },
+  {
+    "name": "Пилотское приветствие",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 500,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 4,
+      "filled": 0,
+      "when": "Рискнул собой или делом ради напарника.",
+      "researchBonus": "Эмпатия +1 к напарнику",
+      "bonus": "Полицейская волна +1, Эмпатия +1 к напарнику",
+      "note": "",
+      "rule": "",
+      "text": "Вы с напарником хлопнули друг друга по ладони, и что-то между вами встало на место.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 5
+      }
+    }
+  },
+  {
+    "name": "Поисковой отдел",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 600,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 4,
+      "filled": 0,
+      "when": "Ищешь того, кого никто не ищет.",
+      "researchBonus": "",
+      "bonus": "Восприятие +2",
+      "note": "",
+      "rule": "",
+      "text": "Кто-то должен искать тех, кого больше никто не ищет. Почему не ты?",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 6
+      }
+    }
+  },
+  {
+    "name": "Необъяснимая феминистическая повестка",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 700,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 4,
+      "filled": 0,
+      "when": "Встал на сторону женщины, хотя это было невыгодно.",
+      "researchBonus": "Авторитет +2 против мужчин",
+      "bonus": "Эмпатия +1, Электрохимия −1",
+      "note": "",
+      "rule": "",
+      "text": "Ты вдруг встал на сторону женщин и сам не до конца понимаешь почему.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 7
+      }
+    }
+  },
+  {
+    "name": "Уборка в комнатах",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 800,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 6,
+      "filled": 0,
+      "when": "Признал вслух неприятное о себе или отпустил старую обиду.",
+      "researchBonus": "",
+      "bonus": "Риторика +1, Внушение +1, Внутренняя империя +1",
+      "note": "",
+      "rule": "",
+      "text": "Навести порядок в голове: вынести хлам и посмотреть, что осталось.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 8
+      }
+    }
+  },
+  {
+    "name": "Токоприёмник",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 900,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 6,
+      "filled": 0,
+      "when": "Пошёл туда, куда потянул город, а не улики.",
+      "researchBonus": "Авторитет −1, Координация −1",
+      "bonus": "Трепет +2",
+      "note": "",
+      "rule": "",
+      "text": "Искры на проводах над ночной улицей и старая боль, которая за ними прячется.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 9
+      }
+    }
+  },
+  {
+    "name": "Боядейро",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 1000,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 6,
+      "filled": 0,
+      "when": "Ушёл решать проблему один, никого не предупредив.",
+      "researchBonus": "Грубая сила −1",
+      "bonus": "Полицейская волна −1",
+      "note": "",
+      "rule": "boiadeiro",
+      "text": "Одинокий ковбой с сигаретой: спокойный, вольный и никому не коллега.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 10
+      }
+    }
+  },
+  {
+    "name": "Пустошь реальности",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 1100,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 8,
+      "filled": 0,
+      "when": "Остался трезвым, когда выпить было проще.",
+      "researchBonus": "Грубая сила −2",
+      "bonus": "Психика +1, Грубая сила −1, Внушение −1, Внутренняя империя −1, Драма +1, Восприятие +1",
+      "note": "",
+      "rule": "wasteland",
+      "text": "Трезвость: мир без анестезии, серый, резкий и настоящий.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 11
+      }
+    }
+  },
+  {
+    "name": "Суперзвезда какая-то",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 1200,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Перетянул внимание на себя в неподходящий момент.",
+      "researchBonus": "Логика −2",
+      "bonus": "Логика −1, Электрохимия +1, Самообладание +1",
+      "note": "",
+      "rule": "",
+      "text": "Ты не просто коп, ты звезда. Остальные ещё не в курсе.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 12
+      }
+    }
+  },
+  {
+    "name": "Королевство совести",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 1300,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Уговорил стороны на компромисс.",
+      "researchBonus": "Сумрак −2",
+      "bonus": "Логика +1",
+      "note": "Мораль +1 за моралистскую реплику",
+      "rule": "",
+      "text": "Вера в умеренность: мир исправится сам, если вести себя прилично.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 13
+      }
+    }
+  },
+  {
+    "name": "Современная расовая теория",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 1400,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Разобрал вслух расистскую логику, а не отмахнулся.",
+      "researchBonus": "Драма −1",
+      "bonus": "Концептуализация +1",
+      "note": "",
+      "rule": "",
+      "text": "Добро пожаловать в Ревашоль.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 14
+      }
+    }
+  },
+  {
+    "name": "Противопредметный отряд",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 1500,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 5,
+      "filled": 0,
+      "when": "Сломал вещь вместо того, чтобы договориться с человеком.",
+      "researchBonus": "Болевой порог −2",
+      "bonus": "Болевой порог +1, Сумрак +1",
+      "note": "Здоровье +1 за удар по предмету",
+      "rule": "",
+      "text": "Война с вещами: двери, ящики и автоматы первыми начали.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 15
+      }
+    }
+  },
+  {
+    "name": "Вершитель закона",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 1600,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 4,
+      "filled": 0,
+      "when": "Решил сам, что законно, и тут же привёл в исполнение.",
+      "researchBonus": "Риторика −1",
+      "bonus": "Координация +1, Риторика −1",
+      "note": "",
+      "rule": "lawbringer",
+      "text": "Ты и есть закон.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 16
+      }
+    }
+  },
+  {
+    "name": "Бомжекоп",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 1700,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 5,
+      "filled": 0,
+      "when": "Взял с улицы то, чем другие побрезговали, или заночевал где пришлось.",
+      "researchBonus": "Самообладание −2",
+      "bonus": "Трепет +2, Авторитет −1",
+      "note": "",
+      "rule": "",
+      "text": "Жизнь на улице, бутылки в пакете и полная свобода от квартплаты.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 17
+      }
+    }
+  },
+  {
+    "name": "Гийом ле Мийон",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 1800,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 5,
+      "filled": 0,
+      "when": "Скрыл настоящие чувства за улыбкой, и это сработало.",
+      "researchBonus": "Логика −1",
+      "bonus": "Болевой порог +1, Драма +1",
+      "note": "",
+      "rule": "",
+      "text": "Лицо в зеркале застыло в чужой улыбке, подсмотренной у певца прошлых лет.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 18
+      }
+    }
+  },
+  {
+    "name": "Одинокая дорога домой",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 1900,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 6,
+      "filled": 0,
+      "when": "Искал путь.",
+      "researchBonus": "Энциклопедия +1",
+      "bonus": "Восприятие +1",
+      "note": "",
+      "rule": "lonesome",
+      "text": "Где-то у тебя должен быть дом. Осталось вспомнить где.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 19
+      }
+    }
+  },
+  {
+    "name": "Коп Апокалипсиса",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 2000,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 6,
+      "filled": 0,
+      "when": "Предупредил людей о конце света и поступил так, будто он завтра.",
+      "researchBonus": "Риторика −1",
+      "bonus": "Внутренняя империя +1, Авторитет +1, Самообладание −1",
+      "note": "",
+      "rule": "",
+      "text": "Конец света близко, и кто-то обязан предупреждать об этом прохожих.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 20
+      }
+    }
+  },
+  {
+    "name": "Литания Контактному Мику",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 2100,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Осознал святость бокса.",
+      "researchBonus": "Драма −1, Логика −1, Концептуализация −1",
+      "bonus": "Грубая сила +1",
+      "note": "Заново открыть белые проверки Физиологии",
+      "rule": "",
+      "text": "Молитва великому боксёру: чемпион тоже падал, но вставал.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 21
+      }
+    }
+  },
+  {
+    "name": "Механофил",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 2200,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Вступил в близкий контакт с машиной или механизмом.",
+      "researchBonus": "Концептуализация −2",
+      "bonus": "Техника +1",
+      "note": "Заново открыть белые проверки Техники",
+      "rule": "",
+      "text": "Любовь к моторам, лошадиным силам и всему, что рычит.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 22
+      }
+    }
+  },
+  {
+    "name": "Ещё одна дверь",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 2300,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Полез за закрытую дверь, хотя просили не лезть.",
+      "researchBonus": "Сумрак +1",
+      "bonus": "Сумрак −1",
+      "note": "Заново открыть белые проверки Психики",
+      "rule": "",
+      "text": "Закрытая дверь не даёт покоя: за ней точно лежит ответ на всё.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 23
+      }
+    }
+  },
+  {
+    "name": "Арно ван Эйк",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 2400,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Выбрал музыку, танец или праздник, когда ждали серьёзности.",
+      "researchBonus": "Техника +1",
+      "bonus": "Эквилибристика +1",
+      "note": "Заново открыть белые проверки Моторики; по городу появляются афиши",
+      "rule": "",
+      "text": "Кумир танцевальной сцены, чья музыка обещает, что всё ещё может быть хорошо.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 24
+      }
+    }
+  },
+  {
+    "name": "Островалийское чудо",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 2500,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 7,
+      "filled": 0,
+      "when": "Поставил на безнадёжное дело или человека.",
+      "researchBonus": "",
+      "bonus": "",
+      "note": "Заново открыть все белые проверки",
+      "rule": "",
+      "text": "Мечта о том, что нищий архипелаг однажды резко разбогатеет.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 25
+      }
+    }
+  },
+  {
+    "name": "Южное шоссе",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 2600,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 8,
+      "filled": 0,
+      "when": "Доверился чужому воспоминанию или сну как улике.",
+      "researchBonus": "Визуальный анализ −1",
+      "bonus": "Внутренняя империя +1",
+      "note": "Заново открыть белые проверки Интеллекта",
+      "rule": "",
+      "text": "Дорога сквозь Серость, где водители теряют себя и подхватывают чужую память.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 26
+      }
+    }
+  },
+  {
+    "name": "Центр «Тили-Тили-Бом»",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 2700,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Застрял на бесполезном факте, и это чего-то стоило.",
+      "researchBonus": "Внушение −1",
+      "bonus": "Энциклопедия +1, Внушение −2",
+      "note": "",
+      "rule": "trivia",
+      "text": "Гордость за бесполезные знания: справка по любому поводу, даже если не спросили.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 27
+      }
+    }
+  },
+  {
+    "name": "Настоящее художественное образование",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 2800,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Поставил красоту выше пользы.",
+      "researchBonus": "Восприятие −1",
+      "bonus": "Координация −1",
+      "note": "",
+      "rule": "artDegree",
+      "text": "Ты разбираешься в искусстве и намерен рассказать об этом каждому забору.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 28
+      }
+    }
+  },
+  {
+    "name": "Способы косвенного налогообложения",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 2900,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Получил плату за оказание помощи.",
+      "researchBonus": "Эмпатия −2",
+      "bonus": "Эмпатия −1",
+      "note": "+1 реал за ультралиберальную реплику",
+      "rule": "",
+      "text": "Рынок всё расставит по местам, начиная с твоего кошелька.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 29
+      }
+    }
+  },
+  {
+    "name": "Социал-экономический мазовизм",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 3000,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 4,
+      "filled": 0,
+      "when": "Встал на сторону рабочих против начальства или богатых.",
+      "researchBonus": "Визуальный анализ −2",
+      "bonus": "Авторитет −1, Визуальный анализ −1",
+      "note": "Мораль +1 и Здоровье +1 за левую реплику",
+      "rule": "",
+      "text": "Революцию проиграли, но теорию ещё можно дочитать.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 30
+      }
+    }
+  },
+  {
+    "name": "Никаких гарантий",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 3100,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 5,
+      "filled": 0,
+      "when": "Доверил важное решение случаю.",
+      "researchBonus": "",
+      "bonus": "",
+      "note": "",
+      "rule": "noGuarantees",
+      "text": "Любое дело может прогореть без причины, а мир держится на броске кубика.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 31
+      }
+    }
+  },
+  {
+    "name": "Самоубийство Краса Мазова",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 3200,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 6,
+      "filled": 0,
+      "when": "Довёл проигранное дело до конца из принципа.",
+      "researchBonus": "Риторика −1",
+      "bonus": "Риторика +1",
+      "note": "",
+      "rule": "mazov",
+      "text": "Чем закончил вождь проигранной революции и почему его имя тебе так подходит.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 32
+      }
+    }
+  },
+  {
+    "name": "Процедура банкротства",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 3300,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 6,
+      "filled": 0,
+      "when": "Вложил деньги или репутацию в заведомо провальную затею.",
+      "researchBonus": "Эмпатия −1",
+      "bonus": "",
+      "note": "",
+      "rule": "bankruptcy",
+      "text": "Провальный бизнес-план как форма искусства.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 33
+      }
+    }
+  },
+  {
+    "name": "Беспощадная самокритика",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 3400,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 6,
+      "filled": 0,
+      "when": "Извинился и взял вину на себя, когда никто не требовал этого.",
+      "researchBonus": "Авторитет −1",
+      "bonus": "",
+      "note": "",
+      "rule": "selfCritique",
+      "text": "Извиняться за всё подряд, пока это не станет источником силы.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 34
+      }
+    }
+  },
+  {
+    "name": "Отряд дальновидцев",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 3500,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 6,
+      "filled": 0,
+      "when": "Поступил исходя из реальности паранормальной версии.",
+      "researchBonus": "Восприятие −1",
+      "bonus": "Визуальный анализ +1, Драма −1",
+      "note": "",
+      "rule": "remoteViewers",
+      "text": "Паранормальное подразделение, в котором пока служишь ты один.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 35
+      }
+    }
+  },
+  {
+    "name": "Национальная гордость за Ревашоль",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 3600,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 8,
+      "filled": 0,
+      "when": "Поставил честь Ревашоля выше своих интересов.",
+      "researchBonus": "Самообладание −1",
+      "bonus": "",
+      "note": "Мораль +1 за националистическую реплику",
+      "rule": "nationhood",
+      "text": "Тоска по величию, которого, возможно, и не было, лучше всего идёт под выпивку.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 36
+      }
+    }
+  },
+  {
+    "name": "Антагонист опиоидных рецепторов",
+    "type": "disco.thought",
+    "img": "icons/svg/daze.svg",
+    "sort": 3700,
+    "system": {
+      "status": "research",
+      "time": "",
+      "size": 3,
+      "filled": 0,
+      "when": "Отказался от выпивки или веществ, когда была возможность.",
+      "researchBonus": "Электрохимия −2",
+      "bonus": "",
+      "note": "",
+      "rule": "antagonist",
+      "text": "Тело больше не отзывается на химию, и праздника не будет.",
+      "props": {}
+    },
+    "flags": {
+      "disco": {
+        "thought": 37
+      }
+    }
+  }
+]

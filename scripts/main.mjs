@@ -1,7 +1,7 @@
 // Disco — модуль Мастерской: свой лист копа поверх любой системы (на Sqyre — Custom System Builder).
 // Коп, мысль и вещь — собственные типы модуля (disco.cop, disco.thought, disco.gear), данные CSB не трогаем.
-import { MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, SKILL_KEYS, ABILITY_KEYS, artMapFromFiles, skillArtPath } from "./logic.mjs";
-import { makeCopSheet, makeItemSheet } from "./sheet.mjs";
+import { MODULE_ID, COP_TYPE, THOUGHT_TYPE, GEAR_TYPE, SKILL_KEYS, ABILITY_KEYS, artMapFromFiles, skillArtPath, sessionTick, esc } from "./logic.mjs";
+import { makeCopSheet, makeItemSheet, thoughtDoneMessage, wirePickLimit } from "./sheet.mjs";
 import { wireRollDialog, rollSkill, rollPassive, skillVoice, artUrls, artFolder } from "./roll.mjs";
 import { registerCase, createCaseScene } from "./case.mjs";
 import { fileToDataUrl, pickFiles } from "./files.mjs";
@@ -11,6 +11,7 @@ registerCase();
 Hooks.once("init", async () => {
   const f = foundry.data.fields;
   const text = () => new f.StringField({ required: false, blank: true, initial: "" });
+  const segs = () => new f.NumberField({ required: true, integer: true, min: 0, max: 12, initial: 0 });
 
   class CopData extends foundry.abstract.TypeDataModel {
     static defineSchema() {
@@ -32,8 +33,13 @@ Hooks.once("init", async () => {
           img: text(),
           status: new f.StringField({ required: true, initial: "research", choices: ["research", "done"] }),
           time: text(),
+          size: segs(), // делений в счётчике; 0 — мысль без счётчика (до 0.4.2)
+          filled: segs(),
+          when: text(),
           researchBonus: text(),
           bonus: text(),
+          note: text(),
+          rule: text(),
           text: text(),
         })),
         gear: new f.ArrayField(new f.SchemaField({
@@ -46,6 +52,7 @@ Hooks.once("init", async () => {
           damage: new f.NumberField({ required: true, integer: true, min: 0, max: 3, initial: 0 }),
           effect: text(),
           cost: text(),
+          substance: text(),
           quantity: new f.NumberField({ required: true, integer: true, min: 0, initial: 1 }),
           inEffect: new f.BooleanField({ initial: false }),
           text: text(),
@@ -66,8 +73,13 @@ Hooks.once("init", async () => {
       return {
         status: new f.StringField({ required: true, initial: "research", choices: ["research", "done"] }),
         time: text(),
+        size: segs(),
+        filled: segs(),
+        when: text(),
         researchBonus: text(),
         bonus: text(),
+        note: text(),
+        rule: text(),
         text: text(),
         props: new f.ObjectField({ required: false, initial: {} }),
       };
@@ -84,6 +96,7 @@ Hooks.once("init", async () => {
         damage: new f.NumberField({ required: true, integer: true, min: 0, max: 3, initial: 0 }),
         effect: text(),
         cost: text(),
+        substance: text(),
         quantity: new f.NumberField({ required: true, integer: true, min: 0, initial: 1 }),
         inEffect: new f.BooleanField({ initial: false }),
         text: text(),
@@ -145,7 +158,7 @@ Hooks.once("init", async () => {
   ]);
 
   // Для макросов: game.modules.get("disco").api.rollSkill(actor, "logic")
-  game.modules.get(MODULE_ID).api = { rollSkill, rollPassive, skillVoice, createPregens, refreshSkillArt, uploadSkillArt, createCaseScene };
+  game.modules.get(MODULE_ID).api = { rollSkill, rollPassive, skillVoice, createPregens, refreshSkillArt, uploadSkillArt, createCaseScene, endSession };
   console.log(`${MODULE_ID} | лист копа подключён`);
 });
 
@@ -193,7 +206,9 @@ Hooks.once("ready", () => { if (game.user.isGM) refreshSkillArt(); });
 
 // Шанс успеха в окне броска пересчитывается на лету.
 Hooks.on("renderDialogV2", (app, element) => {
-  wireRollDialog(element instanceof HTMLElement ? element : app?.element);
+  const el = element instanceof HTMLElement ? element : app?.element;
+  wireRollDialog(el);
+  wirePickLimit(el);
 });
 
 // Новый коп: токен привязан к актёру и дружественный.
@@ -207,6 +222,8 @@ Hooks.on("preCreateActor", (actor) => {
 
 // Картинки по умолчанию для мыслей и вещей.
 Hooks.on("preCreateItem", (item, data) => {
+  // Новая мысль — сразу со счётчиком на 3; у копии старой мысли size уже есть.
+  if (item.type === THOUGHT_TYPE && data.system?.size === undefined) item.updateSource({ "system.size": 3 });
   if (data.img) return;
   if (item.type === THOUGHT_TYPE) item.updateSource({ img: "icons/svg/daze.svg" });
   else if (item.type === GEAR_TYPE) item.updateSource({ img: "icons/svg/item-bag.svg" });
@@ -257,6 +274,29 @@ export async function createPregens() {
     picked.map((d) => ({ ...foundry.utils.deepClone(d), folder: folder?.id ?? null })),
   );
   ui.notifications.info(`Disco: созданы прегены — ${created.map((a) => a.name).join(", ")}.`);
+}
+
+// ── Конец сессии: +1 деление всем обдумываемым мыслям ──────────────────────
+
+/** Кнопка мастера: копы игроков (или все копы, если игроков нет) получают по делению на каждую обдумываемую мысль. */
+export async function endSession() {
+  if (!game.user.isGM) return;
+  const all = game.actors.filter((a) => a.type === COP_TYPE);
+  const owned = all.filter((a) => a.hasPlayerOwner);
+  const cops = (owned.length ? owned : all).map((a) => ({ a, ...sessionTick(foundry.utils.deepClone(a._source.system?.thoughts ?? [])) })).filter((x) => x.ticked);
+  if (!cops.length) return ui.notifications.info("Disco: никто сейчас ничего не обдумывает.");
+  const ok = await foundry.applications.api.DialogV2.confirm({
+    window: { title: "Конец сессии", icon: "fa-solid fa-moon" },
+    classes: ["disco", "disco-dialog"],
+    content: `<p>Каждая обдумываемая мысль получит +1 деление:</p><p>${cops.map((x) => `<b>${esc(x.a.name)}</b> — мыслей: ${x.ticked}${x.done.length ? `, усвоится: ${esc(x.done.map((t) => t.name).join(", "))}` : ""}`).join("<br>")}</p>`,
+    rejectClose: false,
+  });
+  if (!ok) return;
+  for (const x of cops) {
+    await x.a.update({ "system.thoughts": x.list });
+    for (const t of x.done) await thoughtDoneMessage(x.a, t);
+  }
+  ui.notifications.info("Disco: конец сессии — деления проставлены.");
 }
 
 // ── Арт навыков: загрузка картинок с компьютера прямо в мир ─────────────────
@@ -317,6 +357,7 @@ Hooks.on("renderActorDirectory", (app, html) => {
   row.className = "disco-dir-row";
   row.append(
     make("disco-pregens-btn", "fa-user-secret", "Прегены Disco", () => createPregens()),
+    make("disco-session-btn", "fa-moon", "Конец сессии", () => endSession()),
     make("disco-art-btn", "fa-images", "Арт навыков", () => uploadSkillArt()),
   );
   const actions = root.querySelector(".header-actions") ?? root.querySelector(".directory-header");

@@ -81,10 +81,12 @@ const NAME_INDEX = (() => {
 /**
  * «Энциклопедия +1, Драма −1; Интеллект +1» → [{kind, key, value, label}].
  * Порядок «+1 Логика» тоже понимаем. Нераспознанное возвращаем в unknown, чтобы показать на листе вещи.
+ * «Эмпатия +1 к напарнику» — условный бонус (conditional): сам не действует, в окне броска появляется галочка.
  */
 export function parseBonuses(text) {
   const bonuses = [];
   const unknown = [];
+  const conditional = [];
   for (const raw of String(text ?? "").split(/[,;\n]+/)) {
     const part = raw.replace(/[−–—]/g, "-").trim();
     if (!part) continue;
@@ -95,11 +97,17 @@ export function parseBonuses(text) {
       if (m) { num = m[1]; name = m[2]; }
     }
     const target = name !== undefined ? NAME_INDEX.get(norm(name)) : undefined;
-    if (!target) { unknown.push(raw.trim()); continue; }
+    if (!target) {
+      const c = part.match(/^(.+?)\s*([+-]\s*\d+)\s+(\S.*)$/);
+      const t = c && NAME_INDEX.get(norm(c[1]));
+      if (t) conditional.push({ ...t, value: Number(c[2].replace(/\s+/g, "")), label: c[1].trim(), cond: c[3].trim() });
+      else unknown.push(raw.trim());
+      continue;
+    }
     const value = Number(num.replace(/\s+/g, ""));
     bonuses.push({ ...target, value, label: name.trim() });
   }
-  return { bonuses, unknown };
+  return { bonuses, unknown, conditional };
 }
 
 export const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
@@ -107,10 +115,12 @@ export const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0
 // ── Мысли и вещи живут в данных копа (system.thoughts / system.gear), а не отдельными предметами ──
 // Так их не может отменить система мира (Custom System Builder молча отменяет создание чужих предметов).
 
-export const THOUGHT_DEFAULTS = { name: "Новая мысль", img: "icons/svg/daze.svg", status: "research", time: "", researchBonus: "", bonus: "", text: "" };
+export const THOUGHT_DEFAULTS = { name: "Новая мысль", img: "icons/svg/daze.svg", status: "research", time: "", size: 3, filled: 0, when: "", researchBonus: "", bonus: "", note: "", rule: "", text: "" };
+/** Мест в шкафчике: обдумываемые и усвоенные вместе. */
+export const THOUGHT_SLOTS = 3;
 export const GEAR_DEFAULTS = {
   name: "Новая вещь", img: "icons/svg/item-bag.svg", kind: "keep", active: true, bonus: "", damage: 0,
-  effect: "", cost: "", quantity: 1, inEffect: false, text: "",
+  effect: "", cost: "", substance: "", quantity: 1, inEffect: false, text: "",
 };
 
 /** Запись для system.thoughts / system.gear из документа списка (data/*.json) или перетащенного предмета. */
@@ -119,7 +129,7 @@ export function entryFromDoc(doc, id) {
   const base = thought ? THOUGHT_DEFAULTS : GEAR_DEFAULTS;
   const sys = doc.system ?? {};
   const entry = { id, name: doc.name || base.name, img: doc.img || base.img };
-  for (const k of Object.keys(base)) if (!(k in entry)) entry[k] = sys[k] ?? base[k];
+  for (const k of Object.keys(base)) if (!(k in entry)) entry[k] = sys[k] ?? (k === "size" ? 0 : base[k]); // мысли до 0.4.2 — без счётчика
   return { list: thought ? "thoughts" : "gear", entry };
 }
 
@@ -129,14 +139,106 @@ export function entriesAsItems(sys) {
   return [...(sys?.thoughts ?? []).map(wrap(THOUGHT_TYPE)), ...(sys?.gear ?? []).map(wrap(GEAR_TYPE))];
 }
 
+// ── Особые правила мыслей ─────────────────────────────────────────────────────
+// То, что не записать как «Навык +1»: связь с веществами и проверками. Действует, когда мысль усвоена;
+// research — отдельное действие, пока обдумывается.
+
+export const RULES = {
+  boiadeiro: { label: "Сигареты дают Интеллект +2 вместо +1", substance: { tobacco: { effect: "Интеллект +2" } } },
+  nationhood: { label: "Алкоголь даёт Физиологию +2 вместо +1", substance: { alcohol: { effect: "Физиология +2" } } },
+  lonesome: { label: "Амфетамины дают ещё и Психику +1", substance: { speed: { add: "Психика +1" } } },
+  wasteland: { label: "Алкоголь больше не даёт бонусов", substance: { alcohol: { none: true } } },
+  antagonist: { label: "Алкоголь не даёт штрафов, наркотики не дают бонусов", substance: { alcohol: { noPenalty: true }, speed: { none: true }, pyrholidon: { none: true } } },
+  noGuarantees: { label: "Криты чаще: 11–12 на кубиках — успех, 2–3 — провал", research: "Все красные проверки провалены" },
+  lawbringer: { label: "Пассивные проверки Координации всегда успешны" },
+  remoteViewers: { label: "Пассивные проверки Психики легче на 1" },
+  trivia: { label: "Удачная пассивная Энциклопедия: Мораль +1 и 2 реала" },
+  artDegree: { label: "Удачная пассивная Концептуализация: Мораль +1" },
+  mazov: { label: "Провал белой проверки возвращает всю Мораль" },
+  bankruptcy: { label: "Провал белой проверки Интеллекта: +1 реал" },
+  selfCritique: { label: "Провал красной лечит: Интеллект и Психика — Мораль +1, Физиология и Моторика — Здоровье +1" },
+};
+
+/** Какие особые правила сейчас у копа: { ключ: { done, source } }. */
+export function activeRules(items) {
+  const out = {};
+  for (const it of items ?? []) {
+    const s = it.system ?? {};
+    if (it.type !== THOUGHT_TYPE || !Object.hasOwn(RULES, s.rule ?? "")) continue;
+    const done = s.status === "done";
+    if (!out[s.rule] || done) out[s.rule] = { done, source: it.name };
+  }
+  return out;
+}
+
+export const SUBSTANCES = { alcohol: "алкоголь", tobacco: "сигареты", speed: "амфетамины", pyrholidon: "пирролидон" };
+
+/** Что это за вещество: поле расходника, а если пусто — по названию. */
+export function substanceOf(name, s) {
+  if (Object.hasOwn(SUBSTANCES, s?.substance ?? "")) return s.substance;
+  const n = norm(name);
+  if (/^алкогол/.test(n)) return "alcohol";
+  if (/^сигарет/.test(n)) return "tobacco";
+  if (/^(амфетамин|спид)/.test(n)) return "speed";
+  if (/^пирролидон/.test(n)) return "pyrholidon";
+  return "";
+}
+
+/** Расходник с учётом усвоенных мыслей: { effect, cost, sources } — sources: какие мысли вмешались. */
+export function consumableEffect(name, s, rules) {
+  const sub = substanceOf(name, s);
+  let effect = s?.effect ?? "", cost = s?.cost ?? "", none = false;
+  const add = [], sources = [];
+  if (sub) for (const [key, r] of Object.entries(rules ?? {})) {
+    const m = r.done && RULES[key].substance?.[sub];
+    if (!m) continue;
+    sources.push(r.source);
+    if (m.effect) effect = m.effect;
+    if (m.add) add.push(m.add);
+    if (m.none) none = true;
+    if (m.noPenalty) cost = cost.split(/[,;]+/).map((t) => t.trim()).filter((t) => t && !(parseBonuses(t).bonuses[0]?.value < 0)).join(", ");
+  }
+  return { effect: none ? "" : [effect, ...add].filter(Boolean).join(", "), cost, sources };
+}
+
+/** Привести счётчик мысли в порядок: закрашено не больше делений, полный счётчик — мысль усвоена. Без счётчика (size 0) статус ставят руками. */
+export function normThought(e) {
+  const size = clampInt(e.size, 0, 12, 0);
+  const filled = clampInt(e.filled, 0, size, 0);
+  return { ...e, size, filled, status: size ? (filled >= size ? "done" : "research") : (e.status === "done" ? "done" : "research") };
+}
+
+/** Конец сессии: +1 деление каждой обдумываемой мысли. → { list, done } — done: имена усвоенных этим делением. */
+export function sessionTick(thoughts) {
+  const done = [];
+  let ticked = 0;
+  const list = (thoughts ?? []).map((e) => {
+    if (!e.size || e.status === "done") return e;
+    const next = normThought({ ...e, filled: (e.filled ?? 0) + 1 });
+    ticked++;
+    if (next.status === "done") done.push(next);
+    return next;
+  });
+  return { list, done, ticked };
+}
+
+/** Что даёт мысль в своём нынешнем статусе — строкой для листа и чата. */
+export function thoughtEffectText(s) {
+  const rule = Object.hasOwn(RULES, s.rule ?? "") ? RULES[s.rule] : null;
+  return s.status === "done"
+    ? [s.bonus, rule?.label, s.note].filter(Boolean).join("; ")
+    : [s.researchBonus, rule?.research].filter(Boolean).join("; ");
+}
+
 /** Какие строки бонусов сейчас действуют: вещь — если активна, мысль — по статусу обдумывания. */
 export function activeBonusSources(items) {
   const out = [];
+  const rules = activeRules(items);
   for (const it of items ?? []) {
     const s = it.system ?? {};
     if (it.type === GEAR_TYPE) {
       if (s.kind === "consumable") {
-        if (s.inEffect) out.push({ name: it.name, text: s.effect });
+        if (s.inEffect) out.push({ name: it.name, text: consumableEffect(it.name, s, rules).effect });
       } else if (s.active) out.push({ name: it.name, text: s.bonus });
     } else if (it.type === THOUGHT_TYPE) {
       out.push({ name: it.name, text: s.status === "done" ? s.bonus : s.researchBonus });
@@ -164,8 +266,11 @@ export function computeCop(sys, items) {
   const skillBonus = Object.fromEntries(SKILL_KEYS.map((k) => [k, []]));
   const abilityBonus = Object.fromEntries(ABILITY_KEYS.map((k) => [k, []]));
   const trackBonus = { health: [], morale: [] };
+  const conditional = [];
   for (const src of sources) {
-    for (const b of parseBonuses(src.text).bonuses) {
+    const parsed = parseBonuses(src.text);
+    for (const b of parsed.conditional) if (b.key) conditional.push({ ...b, source: src.name });
+    for (const b of parsed.bonuses) {
       const entry = { source: src.name, value: b.value };
       if (b.kind === "skill") skillBonus[b.key].push(entry);
       else if (b.kind === "ability") abilityBonus[b.key].push(entry);
@@ -192,6 +297,9 @@ export function computeCop(sys, items) {
   const moraleMax = Math.max(0, skills.volition.total + sum(trackBonus.morale));
   return {
     abilities, signature, skills,
+    /** Условные бонусы к навыку: галочки в окне броска. */
+    conditionalFor: (key) => conditional.filter((b) => b.key === key || b.key === skillInfo(key).ability),
+    rules: activeRules(items),
     health: { max: healthMax, value: clampInt(sys?.health?.value, 0, 99, healthMax) },
     morale: { max: moraleMax, value: clampInt(sys?.morale?.value, 0, 99, moraleMax) },
   };
@@ -234,24 +342,25 @@ export function trackClick(value, n) {
 
 // ── Проверки ──────────────────────────────────────────────────────────────────
 
-/** Итог активной проверки: 2к6 + навык + модификаторы ≥ сложность; 6+6 — всегда успех, 1+1 — всегда провал. */
-export function resolveCheck({ dice, skill, mods = [], difficulty }) {
+/** Итог активной проверки: 2к6 + навык + модификаторы ≥ сложность; 6+6 — всегда успех, 1+1 — всегда провал. critShift 1 — криты с 11 и до 3; forcedFail — провал при любом броске. */
+export function resolveCheck({ dice, skill, mods = [], difficulty, critShift = 0, forcedFail = false }) {
   const [a, b] = dice;
   const modSum = mods.reduce((t, m) => t + Number(m.value || 0), 0);
   const total = a + b + skill + modSum;
   let crit = null;
-  if (a === 6 && b === 6) crit = "success";
-  else if (a === 1 && b === 1) crit = "fail";
+  if (a + b >= 12 - critShift) crit = "success";
+  else if (a + b <= 2 + critShift) crit = "fail";
+  if (forcedFail) return { total, modSum, success: false, crit: crit === "fail" ? crit : null };
   const success = crit === "success" ? true : crit === "fail" ? false : total >= difficulty;
   return { total, modSum, success, crit };
 }
 
 /** Шанс успеха в процентах (как в игре перед броском). */
-export function successChance(bonus, difficulty) {
+export function successChance(bonus, difficulty, critShift = 0) {
   let ok = 0;
   for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) {
-    if (a === 6 && b === 6) ok++;
-    else if (a === 1 && b === 1) continue;
+    if (a + b >= 12 - critShift) ok++;
+    else if (a + b <= 2 + critShift) continue;
     else if (a + b + bonus >= difficulty) ok++;
   }
   return Math.round((ok / 36) * 100);
@@ -261,6 +370,53 @@ export function successChance(bonus, difficulty) {
 export function resolvePassive(skill, difficulty) {
   return { total: skill + 6, success: skill + 6 >= difficulty };
 }
+
+/** Пассивная проверка с учётом мыслей: { total, success, notes }. */
+export function passiveWithRules(c, skillKey, difficulty) {
+  const { ability } = skillInfo(skillKey);
+  const notes = [];
+  let d = difficulty;
+  if (ability === "psy" && c.rules.remoteViewers?.done) { d -= 1; notes.push(`${c.rules.remoteViewers.source}: легче на 1.`); }
+  const r = resolvePassive(c.skills[skillKey].total, d);
+  if (!r.success && skillKey === "handEyeCoordination" && c.rules.lawbringer?.done) {
+    r.success = true;
+    notes.push(`${c.rules.lawbringer.source}: Координация пассивно всегда успешна.`);
+  }
+  return { ...r, notes };
+}
+
+/**
+ * Что мысли дают после проверки. kind: white | red | passive. → { health, morale, notes }:
+ * health и morale — новые значения или null, если не изменились.
+ */
+export function afterCheck(c, { skillKey, kind, success }) {
+  const { ability } = skillInfo(skillKey);
+  const on = (k) => (c.rules[k]?.done ? c.rules[k].source : "");
+  const notes = [];
+  let health = c.health.value, morale = c.morale.value;
+  const heal = (track, to, source) => {
+    const cur = track === "health" ? health : morale;
+    const next = Math.min(c[track].max, to);
+    if (next > cur) { if (track === "health") health = next; else morale = next; }
+    const label = track === "health" ? "Здоровье" : "Мораль";
+    notes.push(`${source}: ${label} ${next > cur ? `${signed(next - cur)} (${next})` : "и так на максимуме"}.`);
+  };
+  if (kind === "passive" && success) {
+    if (skillKey === "encyclopedia" && on("trivia")) { heal("morale", morale + 1, on("trivia")); notes.push("Ещё 2 реала."); }
+    if (skillKey === "conceptualization" && on("artDegree")) heal("morale", morale + 1, on("artDegree"));
+  }
+  if (kind === "white" && !success) {
+    if (on("mazov")) heal("morale", c.morale.max, on("mazov"));
+    if (ability === "int" && on("bankruptcy")) notes.push(`${on("bankruptcy")}: +1 реал.`);
+  }
+  if (kind === "red" && !success && on("selfCritique")) {
+    if (ability === "int" || ability === "psy") heal("morale", morale + 1, on("selfCritique"));
+    else heal("health", health + 1, on("selfCritique"));
+  }
+  return { health: health !== c.health.value ? health : null, morale: morale !== c.morale.value ? morale : null, notes };
+}
+
+const notesHtml = (notes) => (notes ?? []).map((n) => `<div class="disco-card-crit">${esc(n)}</div>`).join("");
 
 export const CHECK_KINDS = {
   white: { label: "Белая", hint: "провал ничего не ломает; вернуться можно, когда что-то изменится" },
@@ -286,12 +442,12 @@ export function portraitHtml(img, name) {
 export const skillArtSlot = (key) => `<div class="disco-card-skillart" data-skill="${esc(key)}"></div>`;
 
 /** HTML карточки проверки в чате. */
-export function checkCardHtml({ skillKey, skillValue, dice, mods, difficulty, kind, result, actorName, img }) {
+export function checkCardHtml({ skillKey, skillValue, dice, mods, difficulty, kind, result, actorName, img, notes = [] }) {
   const s = skillInfo(skillKey);
   const ab = abilityInfo(s.ability);
   const verdict = result.success ? "Успех" : "Провал";
-  const critNote = result.crit === "success" ? "Две шестёрки — успех при любой сложности."
-    : result.crit === "fail" ? "Две единицы — провал при любой сложности." : "";
+  const critNote = result.crit === "success" ? `${dice[0] + dice[1] === 12 ? "Две шестёрки" : "11 на кубиках"} — успех при любой сложности.`
+    : result.crit === "fail" ? `${dice[0] + dice[1] === 2 ? "Две единицы" : "3 на кубиках"} — провал при любой сложности.` : "";
   const modsHtml = mods.filter((m) => m.value).map((m) => `<span>${esc(m.label)} ${signed(m.value)}</span>`).join("");
   const kindInfo = CHECK_KINDS[kind];
   return `
@@ -313,14 +469,14 @@ export function checkCardHtml({ skillKey, skillValue, dice, mods, difficulty, ki
     <span class="disco-card-vs">против ${difficulty}</span>
   </div>
   ${modsHtml ? `<div class="disco-card-mods">${modsHtml}</div>` : ""}
-  ${critNote ? `<div class="disco-card-crit">${critNote}</div>` : ""}
+  ${critNote ? `<div class="disco-card-crit">${critNote}</div>` : ""}${notesHtml(notes)}
   </div>
   </div>
 </div>`.trim();
 }
 
 /** HTML пассивной проверки. */
-export function passiveCardHtml({ skillKey, skillValue, difficulty, result, actorName, img }) {
+export function passiveCardHtml({ skillKey, skillValue, difficulty, result, actorName, img, notes = [] }) {
   const s = skillInfo(skillKey);
   const ab = abilityInfo(s.ability);
   return `
@@ -334,6 +490,7 @@ export function passiveCardHtml({ skillKey, skillValue, difficulty, result, acto
     <span class="disco-card-verdict">[${esc(difficultyLabel(difficulty))}: ${result.success ? "Успех" : "Провал"}]</span>
   </div>
   <div class="disco-card-kind">Пассивная проверка: ${skillValue} + 6 = ${result.total} против ${difficulty}</div>
+  ${notesHtml(notes)}
   </div>
   </div>
 </div>`.trim();
@@ -408,15 +565,18 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
       thoughts.push({
         id: it.id, name: it.name, img: it.img, done,
         statusLabel: done ? "усвоена" : "обдумывается",
-        time: s.time ?? "", bonusText: (done ? s.bonus : s.researchBonus) || "",
+        time: s.time ?? "", bonusText: thoughtEffectText(s), when: done ? "" : (s.when ?? ""), about: s.text ?? "",
+        counter: s.size > 0, filled: s.filled ?? 0, size: s.size ?? 0,
+        segments: Array.from({ length: s.size ?? 0 }, (_, i) => ({ n: i + 1, on: i < (s.filled ?? 0) })),
       });
     } else if (it.type === GEAR_TYPE) {
       const consumable = s.kind === "consumable";
       const qty = Number(s.quantity ?? 0);
+      const eff = consumable ? consumableEffect(it.name, s, c.rules) : null;
       gear.push({
         id: it.id, name: it.name, img: it.img, active: !!s.active, damage: s.damage || 0,
         consumable, quantity: qty, empty: consumable && qty <= 0, inEffect: consumable && !!s.inEffect,
-        bonusText: consumable ? [s.effect && `${s.effect} на сцену`, s.cost].filter(Boolean).join("; ") : (s.bonus || ""),
+        bonusText: consumable ? [eff.effect && `${eff.effect} на сцену`, eff.cost, ...eff.sources.map((x) => `мысль «${x}»`)].filter(Boolean).join("; ") : (s.bonus || ""),
       });
     }
   }
@@ -431,7 +591,9 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
     morale: { ...c.morale, boxes: boxes(c.morale), zero: c.morale.value === 0 },
     savoirFaire: c.skills.savoirFaire.passive,
     signatureLabel: c.signature ? skillInfo(c.signature).label : "",
-    thoughts, gear, hasThoughts: thoughts.length > 0, hasGear: gear.length > 0,
+    thoughts, gear, slotsUsed: thoughts.length, slotsMax: THOUGHT_SLOTS, slotsFull: thoughts.length >= THOUGHT_SLOTS,
+    freeSlots: Array.from({ length: Math.max(0, THOUGHT_SLOTS - thoughts.length) }), canTick: thoughts.some((t) => t.counter && !t.done),
+    hasThoughts: thoughts.length > 0, hasGear: gear.length > 0,
     anyInEffect: gear.some((g) => g.inEffect),
     abilitySum: ABILITY_KEYS.reduce((t, k) => t + c.abilities[k], 0),
   };

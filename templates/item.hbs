@@ -9,6 +9,14 @@
 
   {{#if isThought}}
   <div class="disco-field-row">
+    <label>Делений в счётчике
+      <input type="number" name="system.size" value="{{system.size}}" min="0" max="12" data-dtype="Number" title="0 — без счётчика">
+    </label>
+    {{#if hasCounter}}
+    <label>Закрашено
+      <input type="number" name="system.filled" value="{{system.filled}}" min="0" max="12" data-dtype="Number" title="Полный счётчик — мысль усвоена">
+    </label>
+    {{else}}
     <label>Статус
       <select name="system.status">
         <option value="research" {{#if researching}}selected{{/if}}>обдумывается</option>
@@ -18,7 +26,11 @@
     <label>Время обдумывания
       <input type="text" name="system.time" value="{{system.time}}" placeholder="например, 2 сцены">
     </label>
+    {{/if}}
   </div>
+  <label class="disco-field">Деление, когда…
+    <input type="text" name="system.when" value="{{system.when}}" placeholder="Поступок в духе мысли, не чаще раза за сцену">
+  </label>
   <label class="disco-field">Пока обдумывается
     <input type="text" name="system.researchBonus" value="{{system.researchBonus}}" placeholder="Логика −1">
   </label>
@@ -27,6 +39,15 @@
     <input type="text" name="system.bonus" value="{{system.bonus}}" placeholder="Восприятие +2, Мораль +1">
   </label>
   {{#each bonusUnknown}}<p class="disco-warn">Не понял: «{{this}}»</p>{{/each}}
+  <label class="disco-field">Когда усвоена — словами, для мастера
+    <input type="text" name="system.note" value="{{system.note}}" placeholder="Мораль +1 за левую реплику">
+  </label>
+  <label class="disco-field">Особое правило
+    <select name="system.rule">
+      <option value="">нет</option>
+      {{#each ruleOptions}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </label>
   {{else}}
   <label class="disco-field">Вид
     <select name="system.kind">
@@ -38,6 +59,12 @@
   <div class="disco-field-row">
     <label>Осталось
       <input type="number" name="system.quantity" value="{{system.quantity}}" min="0" data-dtype="Number">
+    </label>
+    <label title="Чтобы мысли учитывали этот расходник">Вещество
+      <select name="system.substance">
+        <option value="">по названию</option>
+        {{#each substanceOptions}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
     </label>
     <label class="disco-inline"><input type="checkbox" name="system.inEffect" {{#if system.inEffect}}checked{{/if}}> Действует сейчас</label>
   </div>
@@ -63,7 +90,7 @@
   {{/if}}
   {{/if}}
 
-  <p class="disco-small">Пиши через запятую: навык или способность и число. Ещё понимаю «Здоровье +1» и «Мораль −1».</p>
+  <p class="disco-small">Пиши через запятую: навык или способность и число. Ещё понимаю «Здоровье +1» и «Мораль −1». Если дописать условие («Эмпатия +1 к напарнику»), бонус станет галочкой в окне броска.</p>
 
   <label class="disco-field disco-grow">Описание
     <textarea name="system.text" placeholder="{{textPlaceholder}}">{{system.text}}</textarea>
