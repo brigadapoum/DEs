@@ -175,3 +175,10 @@ test("кадр сам: портрет в широкой рамке — цели�
   assert.ok(pl.querySelector('.dc-zoom[data-case="zoom"][data-id="small1"]'), "игрок открывает арт кликом");
   assert.equal(pl.querySelectorAll('.dc-gm').length, 0);
 });
+
+test("кнопка «открыть крупно» накрывает всю картинку и при стилях Foundry", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../styles/case.css", import.meta.url), "utf8");
+  const rule = css.match(/^\.dc-zoom \{[^}]*\}/m)[0];
+  for (const x of [" width: 100%", " height: 100%", " min-height: 0"]) assert.ok(rule.includes(x), x);
+});

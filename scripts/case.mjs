@@ -435,8 +435,9 @@ function openLightbox({ id, src, title, sub }) {
 // ---------- события слоя ----------
 
 async function onClick(event) {
-  const btn = event.target.closest("[data-case]");
-  if (!btn || btn.disabled) return;
+  // Клик в любое место картинки, мимо кнопок мастера, — то же, что по прозрачной кнопке «открыть крупно».
+  const btn = event.target.closest("[data-case]") ?? event.target.closest(".dc-gm") ?? event.target.closest(".dc-art")?.querySelector(".dc-zoom");
+  if (!btn?.dataset.case || btn.disabled) return;
   event.preventDefault();
   event.stopPropagation();
   const id = btn.dataset.id;
