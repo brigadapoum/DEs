@@ -122,10 +122,11 @@
   -webkit-appearance: none;
   font-family: var(--d-head);
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 12px;
-  line-height: 22px;
-  height: 24px;
+  letter-spacing: 0.05em;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  height: 30px;
   color: var(--d-gold);
   background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23d9a63a'/%3E%3C/svg%3E") no-repeat right 4px center;
   border: 0;
@@ -137,7 +138,8 @@
   cursor: pointer;
 }
 .disco-sheet select.disco-rank:hover { border-bottom-color: #5a5146; }
-.disco-sheet select.disco-rank.is-empty { color: #6b6152; }
+.disco-sheet select.disco-rank.is-long { font-size: 14px; letter-spacing: 0.01em; }
+.disco-sheet select.disco-rank.is-empty { color: #6b6152; font-size: 14px; font-weight: 400; }
 .disco-sheet select.disco-rank option {
   background: #1d1a16;
   color: #e9e0cd;

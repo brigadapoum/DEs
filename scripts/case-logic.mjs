@@ -296,7 +296,7 @@ function lineCount(text, size) {
 /** Кегль звания: самый крупный, при котором оно целиком помещается между именем и клетками. */
 export function rankSize(rank, nameH, pipsH) {
   const free = ID_TEXT_H - nameH - pipsH - 3;
-  return [13, 12, 11, 10, 9, 8].find((s) => lineCount(rank, s) * s * 1.15 <= free) ?? 8;
+  return [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8].find((s) => lineCount(rank, s) * s * 1.1 <= free) ?? 8;
 }
 
 const pipsHeight = (t) => (t.max ? 4 + Math.ceil(t.max / 6) * 14 - 2 : 0); // шесть клеток в ряд

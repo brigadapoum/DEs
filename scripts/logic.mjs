@@ -648,7 +648,7 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
   return {
     name, img, editMode: !!editMode, editable: !!editable,
     money: sys?.money ?? 0,
-    rank: sys?.rank ?? "",
+    rank: sys?.rank ?? "", rankLong: String(sys?.rank ?? "").length > 18,
     rankOptions: [...RANKS, ...(sys?.rank && !RANKS.includes(sys.rank) ? [sys.rank] : [])]
       .map((value) => ({ value, selected: value === sys?.rank })),
     archetype: sys?.archetype ?? "", quote: sys?.quote ?? "", notes: sys?.notes ?? "", state: sys?.state ?? "",

@@ -5,7 +5,7 @@
       <img src="{{img}}" alt="">
     </div>
     <input class="disco-name" type="text" name="name" value="{{name}}" placeholder="Имя" spellcheck="false">
-    <select class="disco-rank{{#unless rank}} is-empty{{/unless}}" name="system.rank" title="Звание">
+    <select class="disco-rank{{#unless rank}} is-empty{{/unless}}{{#if rankLong}} is-long{{/if}}" name="system.rank" title="Звание">
       <option value=""{{#unless rank}} selected{{/unless}}>Звание —</option>
       {{#each rankOptions}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{value}}</option>{{/each}}
       <option value="__custom__">Своё звание…</option>
