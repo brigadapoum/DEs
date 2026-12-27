@@ -1,6 +1,6 @@
 // Превью сцены дела без Foundry: node tools/case-preview.mjs <out.html> [gm|player] [сколько копов, 0–4]
 import { writeFileSync } from "node:fs";
-import { caseStageHtml, musicHtml, CASE_ART } from "../scripts/case-logic.mjs";
+import { caseStageHtml, musicHtml, CASE_ART, fitArt, showWhole } from "../scripts/case-logic.mjs";
 
 const out = process.argv[2] || "case-preview.html";
 const isGM = process.argv[3] !== "player";
@@ -14,7 +14,7 @@ const data = {
     paper: { head: "[заголовок: газета обвиняет Ла Пута Мадре в убийстве стариков]", sub: "то, что слили в газету" },
     big1: { title: "Федерико и Элеонора Лашас", sub: "пропали три дня назад" },
     big2: { title: "Дом", sub: "Рю дю Руа-Сан-Ном" },
-    small1: { title: "Квартет", sub: "мотокарета КУРС 000", shown: true, src: `${R}art/portraits/03-gaston.webp`, fit: "top" },
+    small1: { title: "Квартет", sub: "мотокарета КУРС 000", shown: true, src: `${R}art/portraits/03-gaston.webp` },
     small2: { title: "Манон", sub: "девочка с крыши" },
   },
 };
@@ -28,5 +28,6 @@ writeFileSync(out, `<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <link rel="stylesheet" href="${R}styles/fonts.css"><link rel="stylesheet" href="${R}styles/case.css">
 <style>body{margin:0;background:#000}</style></head><body>
 <div id="disco-case">${caseStageHtml(data, { isGM, cops, art }).replace(/(<span class="dc-player"[^>]*>)/, `$1${musicHtml({ name: "[плейлист дела]", exists: true, isGM, canControl: isGM, playing: true, track: "[название трека, который сейчас играет]", count: 3 })}`).replace('class="dc-stage', 'style="left:0;top:0" class="dc-stage')}</div>
+<script>const artRatios = new Map(); ${showWhole} ${fitArt} fitArt(document);</script>
 </body></html>`);
 console.log(out);

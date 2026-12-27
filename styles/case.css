@@ -70,22 +70,25 @@ button.dc-now:hover, button.dc-day:hover { color: #EF8A55; }
 .dc-card.is-hidden { opacity: .5; outline: 2px dashed #E06A2C; outline-offset: 4px; }
 .dc-card.is-drop { outline: 3px solid #EF8A55; outline-offset: 4px; opacity: 1; }
 .dc-art { position: relative; display: block; width: 100%; overflow: hidden; background: rgba(0,0,0,.32); }
-.dc-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; border: 0; }
-.dc-art img.fit-top { object-position: 50% 0; }
-.dc-art img.fit-bottom { object-position: 50% 100%; }
-.dc-art img.fit-contain { object-fit: contain; }
+.dc-art img.dc-pic { position: relative; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; border: 0; }
+.dc-art img.dc-pic-bg { display: none; position: absolute; left: -8%; top: -8%; width: 116%; height: 116%; max-width: none; object-fit: cover; border: 0; filter: blur(14px) brightness(.6); }
+.dc-art.is-whole img.dc-pic-bg { display: block; }
+.dc-art.is-whole img.dc-pic { object-fit: contain; object-position: 50% 50%; }
 .dc-zoom { position: absolute; inset: 0; background: transparent; border: 0; padding: 0; cursor: zoom-in; }
 .dc-gm { position: absolute; right: 5px; bottom: 5px; display: flex; gap: 3px; }
+/* кнопки мастера на картинке всплывают при наведении, чтобы не закрывать лица; на сенсорном экране видны всегда */
+.dc-art .dc-gm { opacity: 0; }
+.dc-art:hover .dc-gm, .dc-gm:focus-within { opacity: 1; }
+@media (hover: none) { .dc-art .dc-gm { opacity: 1; } }
 .dc-gm .dc-mini { height: 26px; padding: 0 6px; font-size: 11px; }
 .dc-mini { height: 30px; padding: 0 8px; border: 0; background: rgba(14,19,21,.9); color: #F0E4CC; border-radius: 0;
   font: 500 12px "Disco Oswald", Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
 .dc-mini:hover { color: #EF8A55; }
 .dc-empty-wrap { display: block; }
-button.dc-empty { width: 100%; height: 100%; padding: 0 0 30px; border: 2px dashed rgba(244,232,207,.5); background: rgba(0,0,0,.28); color: #F4E8CF;
+button.dc-empty { width: 100%; height: 100%; padding: 0; border: 2px dashed rgba(244,232,207,.5); background: rgba(0,0,0,.28); color: #F4E8CF;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 0;
   font: 600 13px "Disco Oswald", Oswald, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-transform: none; letter-spacing: 0; color: #F2C98A; }
-.dc-empty-actor { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); height: 26px; font-size: 11px; }
 .dc-plus { font: 400 28px/1 "Disco Oswald", Oswald, sans-serif; }
 .dc-nophoto { display: flex; align-items: center; justify-content: center; font-size: 12px; font-style: italic; color: #F2C98A; }
 
@@ -127,7 +130,8 @@ button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-t
 .dc-col i { position: relative; background: repeating-linear-gradient(180deg, rgba(42,34,24,.62) 0 2px, transparent 2px 6px); }
 .dc-col i::after { content: ""; position: absolute; left: 0; top: 100%; width: 62%; height: 2px; background: rgba(42,34,24,.62); }
 .dc-news-photo { height: 116px; border: 1px solid #2A2218; background: #B9AE92; }
-.dc-news-photo img { filter: grayscale(1) contrast(1.35) sepia(.25); }
+.dc-news-photo img.dc-pic { filter: grayscale(1) contrast(1.35) sepia(.25); }
+.dc-news-photo img.dc-pic-bg { filter: grayscale(1) sepia(.25) blur(10px) brightness(.7); }
 .dc-dots { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(27,22,16,.5) 0 .8px, transparent 1.1px) 0 0 / 3px 3px; }
 .dc-news-add { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 
@@ -191,8 +195,8 @@ button.dc-empty .dc-hint { font: italic 400 12px "Disco PT Serif", serif; text-t
 
 /* ── арт крупно ── */
 #disco-case-lightbox { position: fixed; inset: 0; z-index: 10000; background: rgba(6,9,10,.92); display: flex; align-items: center; justify-content: center; }
-#disco-case-lightbox figure { margin: 0; max-width: 88vw; max-height: 88vh; display: flex; flex-direction: column; gap: 10px; }
-#disco-case-lightbox img { max-width: 88vw; max-height: 80vh; object-fit: contain; border: 0; box-shadow: 0 20px 60px rgba(0,0,0,.7); }
+#disco-case-lightbox figure { margin: 0; max-width: 94vw; display: flex; flex-direction: column; gap: 10px; }
+#disco-case-lightbox img { display: block; width: min(94vw, calc(86vh * var(--r, 1.5))); height: auto; max-width: none; align-self: center; cursor: zoom-out; border: 0; box-shadow: 0 20px 60px rgba(0,0,0,.7); }
 #disco-case-lightbox figcaption { display: flex; align-items: center; gap: 12px; color: #F0E4CC; font: 600 16px "Disco Oswald", Oswald, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
 #disco-case-lightbox figcaption .s { font: italic 400 15px "Disco PT Serif", serif; text-transform: none; letter-spacing: 0; color: #F2C98A; flex: 1; }
 #disco-case-lightbox button { height: 34px; padding: 0 12px; border: 1px solid #E06A2C; background: transparent; color: #EF8A55; border-radius: 0;

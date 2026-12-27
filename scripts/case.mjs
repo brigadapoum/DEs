@@ -2,7 +2,7 @@
 // Данные сцены — во флаге disco.case (см. case-logic.mjs). Правит только мастер; игроки видят открытое.
 // Задник во весь экран; сверху диско-шар и лента времени; слева домофон, в центре пять рамок для арта, справа удостоверения по два в ряд и вырезка.
 import { MODULE_ID, COP_TYPE, computeCop, entriesAsItems } from "./logic.mjs";
-import { STAGE, CARDS, normCase, musicHtml, neighbourTrack, caseStageHtml, fitStage, shiftTime, nextFit, hhmm, parseTime, trimSlots, placeCop, DAY, DEADLINE_COLORS, ID_CARD, CASE_ART } from "./case-logic.mjs";
+import { STAGE, CARDS, normCase, musicHtml, neighbourTrack, caseStageHtml, fitStage, shiftTime, fitArt, hhmm, parseTime, trimSlots, placeCop, DAY, DEADLINE_COLORS, ID_CARD, CASE_ART } from "./case-logic.mjs";
 import { fileToDataUrl, pickFiles } from "./files.mjs";
 
 const FLAG = "case";
@@ -205,6 +205,7 @@ export function render() {
   const field = active?.matches?.("input[data-case-field]") ? active.dataset.caseField : null;
   const sel = field ? [active.selectionStart, active.selectionEnd] : null;
   root.innerHTML = html;
+  fitArt(root);
   fillMusic();
   relayout();
   if (field) {
@@ -228,7 +229,7 @@ function pickImage(current, cb) {
   new (FP())({ type: "image", current: current || "", callback: cb }).render({ force: true });
 }
 
-async function chooseActor(title, hint = "Портрет и имя персонажа лягут в рамку. Можно и перетащить актёра из списка прямо на рамку.", skip = []) {
+async function chooseActor(title, hint, skip = []) {
   const actors = [...game.actors].filter((a) => !skip.includes(a.id)).sort((a, b) => (a.type === COP_TYPE) === (b.type === COP_TYPE) ? a.name.localeCompare(b.name, "ru") : a.type === COP_TYPE ? -1 : 1);
   if (!actors.length) { ui.notifications.warn(skip.length ? "Disco: все актёры мира уже на экране." : "Disco: в мире нет актёров."); return null; }
   const rows = actors.map((a, i) => `<label><input type="radio" name="actor" value="${a.id}" ${i ? "" : "checked"}><img src="${esc(a.img)}" alt=""><b>${esc(a.name)}</b><span class="k">${a.type === COP_TYPE ? "коп" : esc(a.type)}</span></label>`).join("");
@@ -250,7 +251,6 @@ function putActor(id, actor) {
     const c = d.cards[id];
     c.src = actor.img || "";
     if (!c.title) c.title = actor.name;
-    c.fit = "top";
   });
 }
 
@@ -396,6 +396,19 @@ async function editPaper() {
 
 // ---------- арт крупно ----------
 
+/** Что открывать крупно с карточки: у газеты подпись — её заголовок. */
+function cardArt(d, id) {
+  const c = d.cards[id], paper = cardDef(id)?.kind === "paper";
+  return { id, src: c.src, title: paper ? c.head : c.title, sub: paper ? "" : c.sub };
+}
+
+/** Мастер: открыть картинку крупно на экранах всех игроков. */
+async function showToPlayers({ id, src, title, sub }) {
+  if (!src) return;
+  await canvas.scene?.setFlag(MODULE_ID, "caseShow", { id, src, title, sub, t: Date.now() });
+  ui.notifications.info("Disco: картинка открыта на экранах игроков.");
+}
+
 let lb = null;
 function closeLightbox() { lb?.remove(); lb = null; document.removeEventListener("keydown", onLbKey, true); }
 function onLbKey(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeLightbox(); } }
@@ -409,6 +422,11 @@ function openLightbox({ id, src, title, sub }) {
   lb.setAttribute("aria-label", title || "Арт");
   lb.innerHTML = `<div class="hint">клик вокруг — закрыть · Esc</div><figure><img src="${esc(src)}" alt="${esc(title)}"><figcaption><span>${esc(title)}</span><span class="s">${esc(sub)}</span>
     ${game.user.isGM ? `<button type="button" data-lb="share">Показать всем</button>` : ""}<button type="button" data-lb="close" aria-label="Закрыть">×</button></figcaption></figure>`;
+  // Маленькая картинка тоже растягивается на экран: ширина считается из её пропорций (см. case.css).
+  const big = lb.querySelector("img");
+  const size = () => { if (big.naturalWidth) big.style.setProperty("--r", String(big.naturalWidth / big.naturalHeight)); };
+  size();
+  big.addEventListener("load", size, { once: true });
   lb.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || e.target.closest("figcaption")) return;
     e.preventDefault(); e.stopPropagation(); closeLightbox();
@@ -418,7 +436,7 @@ function openLightbox({ id, src, title, sub }) {
     if (!b) return;
     e.stopPropagation();
     if (b.dataset.lb === "share") {
-      await canvas.scene?.setFlag(MODULE_ID, "caseShow", { id, src, title, sub, t: Date.now() });
+      await showToPlayers({ id, src, title, sub });
       b.textContent = "Показано"; b.disabled = true;
       return;
     }
@@ -438,7 +456,7 @@ async function onClick(event) {
   const id = btn.dataset.id;
   const d = dataOf(canvas.scene);
   const act = btn.dataset.case;
-  if (act === "zoom") { const c = d.cards[id]; return openLightbox({ id, src: c.src, title: cardDef(id)?.kind === "paper" ? c.head : c.title, sub: cardDef(id)?.kind === "paper" ? "" : c.sub }); }
+  if (act === "zoom") return openLightbox(cardArt(d, id));
   if (act === "cop") {
     const actor = game.actors.get(btn.dataset.actor);
     if (actor?.testUserPermission(game.user, "OBSERVER")) return actor.sheet.render(true);
@@ -451,8 +469,7 @@ async function onClick(event) {
     case "music-pick": return pickPlaylist();
     case "toggle": return change((x) => { x.cards[id].shown = !x.cards[id].shown; });
     case "pick": return pickImage(d.cards[id].src, (path) => change((x) => { x.cards[id].src = path; }));
-    case "actor": return putActor(id, await chooseActor("Персонаж в рамку"));
-    case "fit": return change((x) => { x.cards[id].fit = nextFit(x.cards[id].fit); });
+    case "show": return showToPlayers(cardArt(d, id));
     case "clear": return change((x) => { x.cards[id].src = ""; });
     case "list-edit": return editList();
     case "paper-edit": return editPaper();
@@ -532,7 +549,8 @@ export function registerCase() {
   Hooks.on("canvasTearDown", () => { unmount(); closeLightbox(); });
   Hooks.on("updateScene", (scene, diff) => {
     if (scene.id !== canvas?.scene?.id) return;
-    const show = foundry.utils.getProperty(diff, `flags.${MODULE_ID}.caseShow`);
+    // Повторный показ той же картинки меняет только время, поэтому саму картинку берём со сцены, а не из изменений.
+    const show = foundry.utils.hasProperty(diff, `flags.${MODULE_ID}.caseShow`) ? scene.getFlag(MODULE_ID, "caseShow") : null;
     if (show?.src && !game.user.isGM) openLightbox(show);
     if (foundry.utils.hasProperty(diff, `flags.${MODULE_ID}.${FLAG}`)) render();
     if ("playlist" in diff) fillMusic();

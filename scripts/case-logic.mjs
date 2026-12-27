@@ -21,9 +21,32 @@ export const CARD_IDS = CARDS.map((c) => c.id);
 /** Нити между карточками — постоянные; видны игрокам, когда открыты обе карточки. */
 export const THREADS = [["big1", "big2"], ["big1", "small1"], ["big1", "small2"], ["big2", "small3"], ["list", "big1"]];
 
-export const FITS = ["cover", "top", "bottom", "contain"];
-export const FIT_LABEL = { cover: "по центру", top: "верх", bottom: "низ", contain: "целиком" };
-export const nextFit = (fit) => FITS[(FITS.indexOf(fit) + 1) % FITS.length];
+/**
+ * Кадр сам, без кнопок. Арт близкой к рамке формы заполняет её; если пришлось бы срезать больше четверти
+ * (портрет в широкой рамке), он встаёт целиком, а поля закрывает его же размытая копия.
+ */
+export function showWhole(artRatio, frameRatio) {
+  if (!(artRatio > 0) || !(frameRatio > 0)) return false;
+  return Math.min(artRatio, frameRatio) / Math.max(artRatio, frameRatio) < 0.75;
+}
+const artRatios = new Map(); // адрес → ширина/высота: при перерисовке кадр встаёт сразу, без мигания
+export function fitArt(root) {
+  for (const box of root.querySelectorAll(".dc-art")) {
+    const img = box.querySelector("img.dc-pic");
+    if (!img) continue;
+    const src = img.getAttribute("src");
+    const apply = () => {
+      if (img.naturalWidth) artRatios.set(src, img.naturalWidth / img.naturalHeight);
+      box.classList.toggle("is-whole", showWhole(artRatios.get(src), box.offsetWidth / box.offsetHeight));
+    };
+    apply();
+    if (!img.complete || !img.naturalWidth) img.addEventListener("load", apply, { once: true });
+  }
+}
+/** Картинка в рамке: сзади размытая копия (видна, только когда арт стоит целиком), поверх — кнопка «открыть крупно». */
+const picHtml = (id, src, alt, extra = "") => `<img class="dc-pic-bg" src="${esc(src)}" alt="" aria-hidden="true"><img class="dc-pic" src="${esc(src)}" alt="${esc(alt)}" decoding="sync">${extra}<button type="button" class="dc-zoom" data-case="zoom" data-id="${id}" aria-label="Открыть крупно"></button>`;
+/** Кнопки мастера на поставленной картинке. */
+const picGm = (id, label) => `<span class="dc-gm"><button type="button" class="dc-mini" data-case="show" data-id="${id}" title="Открыть крупно на экранах игроков">Показать</button><button type="button" class="dc-mini" data-case="pick" data-id="${id}" title="Заменить картинку">${label}</button><button type="button" class="dc-mini" data-case="clear" data-id="${id}" title="Убрать картинку" aria-label="Убрать картинку">×</button></span>`;
 
 /** Шкала дня. */
 export const DAY = { start: 8 * 60, end: 20 * 60, step: 30 };
@@ -78,10 +101,8 @@ export function normCase(raw) {
       base.city = str(s.city, "Ревашоль");
       base.issue = str(s.issue, "Вечерний выпуск");
       base.src = str(s.src);
-      base.fit = FITS.includes(s.fit) ? s.fit : "cover";
     } else {
       base.src = str(s.src);
-      base.fit = FITS.includes(s.fit) ? s.fit : "cover";
     }
     cards[def.id] = base;
   }
@@ -207,10 +228,10 @@ function cardBody(def, card, isGM) {
   if (def.kind === "paper") {
     const edit = isGM ? `<button type="button" class="dc-mini dc-edit" data-case="paper-edit" aria-label="Править вырезку">Правка</button>` : "";
     const gm = isGM ? (card.src
-      ? `<span class="dc-gm"><button type="button" class="dc-mini" data-case="pick" data-id="${def.id}">Фото</button><button type="button" class="dc-mini" data-case="fit" data-id="${def.id}" data-tooltip="Кадр: ${esc(FIT_LABEL[card.fit])}">Кадр</button><button type="button" class="dc-mini" data-case="clear" data-id="${def.id}" aria-label="Убрать фото">×</button></span>`
+      ? picGm(def.id, "Фото")
       : `<button type="button" class="dc-mini dc-news-add" data-case="pick" data-id="${def.id}">+ Фото</button>`) : "";
     const photo = card.src
-      ? `<img class="fit-${card.fit}" src="${esc(card.src)}" alt="Снимок в газете" decoding="sync"><i class="dc-dots"></i><button type="button" class="dc-zoom" data-case="zoom" data-id="${def.id}" aria-label="Открыть фото крупно"></button>`
+      ? picHtml(def.id, card.src, "Снимок в газете", `<i class="dc-dots"></i>`)
       : `<i class="dc-dots"></i>`;
     // Длинное название и заголовок — мельче, чтобы полоса не разъезжалась.
     const mast = Math.min(46, Math.floor(644 / Math.max(1, card.mast.length)));
@@ -223,13 +244,11 @@ function cardBody(def, card, isGM) {
   }
   const h = `height: ${def.ih}px`;
   if (card.src) {
-    const gm = isGM ? `<span class="dc-gm"><button type="button" class="dc-mini" data-case="pick" data-id="${def.id}">Арт</button><button type="button" class="dc-mini" data-case="actor" data-id="${def.id}" aria-label="Портрет персонажа">Перс.</button><button type="button" class="dc-mini" data-case="fit" data-id="${def.id}" data-tooltip="Кадр: ${esc(FIT_LABEL[card.fit])}">Кадр</button><button type="button" class="dc-mini" data-case="clear" data-id="${def.id}" aria-label="Убрать арт">×</button></span>` : "";
-    return `<span class="dc-art" style="${h}"><img class="fit-${card.fit}" src="${esc(card.src)}" alt="${esc(card.title)}"><button type="button" class="dc-zoom" data-case="zoom" data-id="${def.id}" aria-label="Открыть крупно"></button>${gm}</span>`;
+    return `<span class="dc-art" style="${h}">${picHtml(def.id, card.src, card.title)}${isGM ? picGm(def.id, "Арт") : ""}</span>`;
   }
   if (isGM) {
     return `<span class="dc-art dc-empty-wrap" style="${h}">
       <button type="button" class="dc-empty" data-case="pick" data-id="${def.id}"><span class="dc-plus">+</span><span>Арт</span></button>
-      <button type="button" class="dc-mini dc-empty-actor" data-case="actor" data-id="${def.id}">Персонаж</button>
     </span>`;
   }
   return `<span class="dc-art dc-nophoto" style="${h}">снимка нет</span>`;

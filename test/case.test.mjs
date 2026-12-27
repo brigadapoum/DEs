@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
-import {
-  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copGrid, musicHtml, neighbourTrack, placedCards, INTERCOM, SHARDS, placeCop, trimSlots, pips, nextFit, CARDS, DAY, TRACK, CASE_ART, nameLines, nameSize, rankSize } from "../scripts/case-logic.mjs";
+import { showWhole,
+  normCase, caseStageHtml, hhmm, parseTime, xOfTime, shiftTime, threadLines, copGrid, musicHtml, neighbourTrack, placedCards, INTERCOM, SHARDS, placeCop, trimSlots, pips, CARDS, DAY, TRACK, CASE_ART, nameLines, nameSize, rankSize } from "../scripts/case-logic.mjs";
 
 const dom = (html) => new JSDOM(`<body>${html}</body>`).window.document;
 
@@ -19,11 +19,11 @@ test("сцена дела: умолчания и чистка мусора", () 
   assert.equal(c.cards.paper.mast, "Слово Джемрока");
   assert.equal(c.cards.big1.shown, true);
   assert.equal(c.cards.small1.shown, false);
-  const r = normCase({ now: 99999, cops: ["a", 5, ""], deadlines: [{ label: " Капитан ", m: 760 }, { label: "", m: 800 }, { label: "x", m: "zz" }], cards: { big1: { fit: "weird", src: 3 } } });
+  const r = normCase({ now: 99999, cops: ["a", 5, ""], deadlines: [{ label: " Капитан ", m: 760 }, { label: "", m: 800 }, { label: "x", m: "zz" }], cards: { big1: { fit: "top", src: 3 } } });
   assert.equal(r.now, DAY.end);
   assert.deepEqual(r.cops, ["a"]);
   assert.deepEqual(r.deadlines.map((d) => [d.label, d.m]), [["Капитан", 760], ["x", DAY.start]]);
-  assert.equal(r.cards.big1.fit, "cover");
+  assert.equal("fit" in r.cards.big1, false, "старое ручное кадрирование отброшено");
   assert.equal(r.cards.big1.src, "");
 });
 
@@ -67,7 +67,6 @@ test("удостоверения справа по два в ряд, вырез�
   assert.equal(d.querySelectorAll(".dc-shards i").length, SHARDS.length);
   assert.equal(d.querySelectorAll(".dc-row").length, 7);
   assert.deepEqual(pips(3, 2).map((p) => p.on), [true, true, false]);
-  assert.equal(nextFit("contain"), "cover");
 });
 
 test("места удостоверений: пустое в середине остаётся, новый встаёт куда нажали", () => {
@@ -111,7 +110,7 @@ const cops = [
 ];
 
 test("слой мастера: кнопки, поля подписей, скрытые карточки видны", () => {
-  const data = { cards: { big1: { title: "Дом", sub: "Рю <дю>" } }, deadlines: [{ label: "Капитан ждёт ответов", m: 760 }] };
+  const data = { cards: { big1: { title: "Дом", sub: "Рю <дю>" }, small2: { src: "m.webp" } }, deadlines: [{ label: "Капитан ждёт ответов", m: 760 }] };
   const d = dom(caseStageHtml(data, { isGM: true, cops }));
   assert.equal(d.querySelectorAll(".dc-card").length, CARDS.length);
   assert.equal(d.querySelectorAll(".dc-card.is-hidden").length, 3);
@@ -119,7 +118,8 @@ test("слой мастера: кнопки, поля подписей, скры
   assert.ok(d.querySelector('[data-case="time-fwd"]').textContent.includes("+30"));
   assert.ok(d.querySelector('[data-case="time-back"]').textContent.includes("−30"));
   assert.ok(d.querySelector(".dc-flag").textContent.includes("Капитан ждёт ответов · 12:40"));
-  assert.ok(d.querySelector('[data-case="actor"][data-id="small1"]'), "в пустой рамке есть «Персонаж»");
+  assert.equal(d.querySelectorAll('[data-case="actor"], [data-case="fit"]').length, 0, "кнопок «Персонаж» и «Кадр» больше нет");
+  assert.deepEqual([...d.querySelectorAll('[data-card="small2"] .dc-gm button')].map((b) => b.dataset.case), ["show", "pick", "clear"]);
   assert.equal(d.querySelectorAll(".dc-cop").length, 2);
   assert.equal(d.querySelectorAll('.dc-cop[data-actor="a1"] .dc-pips.m i.on').length, 1);
   assert.equal(d.querySelectorAll('.dc-cop[data-actor="a2"] .dc-pips i').length, 0, "у не-копа клеток нет");
@@ -161,4 +161,17 @@ test("удостоверение: имя в две строки, звание, �
   assert.deepEqual([...d.querySelectorAll('[data-actor="a1"] .dc-cop-name span')].map((x) => x.textContent), ["Хлоя", "Верне"]);
   assert.doesNotMatch(d.querySelector('[data-actor="a1"]').textContent, /Здоровье|Мораль|коп/);
   assert.equal(d.querySelectorAll(".k-paper .dc-cap").length, 0);
+});
+
+test("кадр сам: портрет в широкой рамке — целиком, близкое по форме — на всю рамку", () => {
+  const frame = 446 / 285;
+  assert.equal(showWhole(512 / 768, frame), true, "портрет");
+  assert.equal(showWhole(1, frame), true, "квадрат");
+  assert.equal(showWhole(16 / 9, frame), false);
+  assert.equal(showWhole(4 / 3, frame), false);
+  assert.equal(showWhole(3.2, frame), true, "панорама");
+  assert.equal(showWhole(undefined, frame), false, "ещё не загружена");
+  const pl = dom(caseStageHtml({ cards: { small1: { shown: true, src: "a.webp" } } }, { isGM: false }));
+  assert.ok(pl.querySelector('.dc-zoom[data-case="zoom"][data-id="small1"]'), "игрок открывает арт кликом");
+  assert.equal(pl.querySelectorAll('[data-case="show"], .dc-gm').length, 0);
 });
