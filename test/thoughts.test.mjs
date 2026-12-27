@@ -155,10 +155,14 @@ test("кнопки: деление, выбор мыслей, предел в т�
   const boi = actor.system.thoughts[1];
   boi.filled = boi.size; boi.status = "done";
   await act("useItem", { itemId: "Сигареты" });
+  assert.equal(actor.system.gear[0].quantity, 2, "в пачке было три применения");
   assert.equal(actor.system.gear[0].inEffect, true);
   assert.match(chat.at(-1).content, /Интеллект \+2 до конца сцены.*мысль «Боядейро»/);
   assert.equal(calc(actor.system).skills.logic.total, 5);
 
+  answer = () => CONS.filter((c) => ["Сигареты", "Нозафед"].includes(c.name));
+  await act("pickGear", { list: "consumables" });
+  assert.deepEqual(actor.system.gear.map((g) => [g.name, g.quantity]), [["Сигареты", 5], ["Нозафед", 1]]);
   actor.system.thoughts[2] = thought("Никаких гарантий");
   answer = () => ({ difficulty: 6, mod: 0, advice: false, kind: "red", conds: [] });
   await rollSkill(actor, "logic");

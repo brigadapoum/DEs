@@ -390,19 +390,27 @@ export function makeCopSheet(Base) {
         title: consumables ? "Расходники" : "Предметы дела",
         icon: `fa-solid ${consumables ? "fa-wine-bottle" : "fa-list"}`,
         hint: consumables
-          ? "Каждый — одна порция. Количество меняется в окне вещи (клик по названию)."
+          ? "Пачка, бутылка или упаковка целиком. Если такой расходник уже есть, применения прибавятся."
           : "Обычно игрок берёт 1–2 вещи. Свои вещи — «Вещь (Disco)» в разделе «Предметы».",
         docs,
-        has: new Set((this.actor.system.gear ?? []).map((e) => e.name)),
+        has: new Set(consumables ? [] : (this.actor.system.gear ?? []).map((e) => e.name)),
         stacked: true,
         describe: (g) => [
           consumables
-            ? [g.system?.effect && `${g.system.effect} на сцену`, g.system?.cost].filter(Boolean).join("; ")
+            ? [g.system?.quantity > 1 && `×${g.system.quantity}`, g.system?.effect && `${g.system.effect} на сцену`, g.system?.cost].filter(Boolean).join("; ")
             : g.system?.bonus || (g.system?.damage ? `урон ${g.system.damage}` : ""),
           (g.system?.text ?? "").replace(/^Предмет дела\.\s*/, ""),
         ].filter(Boolean).join(" · "),
       });
-      if (picked.length) return this.#add("gear", picked.map((g) => entryFromDoc(g, foundry.utils.randomID()).entry));
+      if (!picked.length) return;
+      const arr = this.#list("gear");
+      for (const g of picked) {
+        const entry = entryFromDoc(g, foundry.utils.randomID()).entry;
+        const same = consumables && arr.find((e) => e.kind === "consumable" && e.name === entry.name);
+        if (same) same.quantity = (same.quantity ?? 0) + entry.quantity;
+        else arr.push(entry);
+      }
+      return this.#save("gear", arr);
     }
 
     /** Мысли на выбор: список модуля (data/thoughts.json) и «Мысль (Disco)» из раздела «Предметы» мира. */
