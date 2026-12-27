@@ -13,7 +13,7 @@
       "cost": "Мораль −1",
       "quantity": 1,
       "inEffect": false,
-      "text": "",
+      "text": "Цена: пиво 3 реала, вино 5, выдержанная водка 30. Действуют одинаково.",
       "props": {}
     },
     "flags": {
@@ -36,7 +36,7 @@
       "cost": "Здоровье −1",
       "quantity": 1,
       "inEffect": false,
-      "text": "",
+      "text": "Цена: 3 реала.",
       "props": {}
     },
     "flags": {
@@ -59,7 +59,7 @@
       "cost": "Здоровье −1",
       "quantity": 1,
       "inEffect": false,
-      "text": "Даёт галлюцинации.",
+      "text": "Даёт галлюцинации. Цена: 10 реалов, из-под полы.",
       "props": {}
     },
     "flags": {
@@ -82,7 +82,7 @@
       "cost": "Мораль −1",
       "quantity": 1,
       "inEffect": false,
-      "text": "",
+      "text": "Цена: 8 реалов, из-под полы.",
       "props": {}
     },
     "flags": {
@@ -105,7 +105,7 @@
       "cost": "Здоровье +1",
       "quantity": 1,
       "inEffect": false,
-      "text": "",
+      "text": "Цена: 1 реал.",
       "props": {}
     },
     "flags": {
@@ -128,7 +128,7 @@
       "cost": "Мораль +1",
       "quantity": 1,
       "inEffect": false,
-      "text": "",
+      "text": "Цена: 1 реал.",
       "props": {}
     },
     "flags": {
@@ -151,7 +151,7 @@
       "cost": "Здоровье +3",
       "quantity": 1,
       "inEffect": false,
-      "text": "",
+      "text": "Цена: 3 реала.",
       "props": {}
     },
     "flags": {
@@ -174,7 +174,7 @@
       "cost": "Здоровье +1 или Мораль +1",
       "quantity": 1,
       "inEffect": false,
-      "text": "",
+      "text": "Цена: 2 реала.",
       "props": {}
     },
     "flags": {

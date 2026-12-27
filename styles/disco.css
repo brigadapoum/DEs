@@ -505,6 +505,26 @@
   color: var(--d-paper);
 }
 
+/* кошелёк */
+.disco-gear-title { display: flex; align-items: center; gap: 14px; }
+.disco-money { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; letter-spacing: 0.06em; color: #5f5547; }
+.disco-sheet .disco-money input {
+  width: 64px;
+  height: 22px;
+  min-height: 0;
+  padding: 0 6px;
+  text-align: right;
+  font: 700 14px/20px var(--d-serif);
+  color: var(--d-paper-ink);
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid #8b7a5c;
+  border-radius: 0;
+  box-shadow: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.disco-money input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+
 /* счётчик мысли, места в шкафчике */
 .disco-slots { color: #6b6152; letter-spacing: 0.04em; margin-left: 4px; }
 .disco-slots.is-full { color: #a3271d; }

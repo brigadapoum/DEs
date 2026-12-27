@@ -574,6 +574,7 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
       const qty = Number(s.quantity ?? 0);
       const eff = consumable ? consumableEffect(it.name, s, c.rules) : null;
       gear.push({
+        about: s.text ?? "",
         id: it.id, name: it.name, img: it.img, active: !!s.active, damage: s.damage || 0,
         consumable, quantity: qty, empty: consumable && qty <= 0, inEffect: consumable && !!s.inEffect,
         bonusText: consumable ? [eff.effect && `${eff.effect} на сцену`, eff.cost, ...eff.sources.map((x) => `мысль «${x}»`)].filter(Boolean).join("; ") : (s.bonus || ""),
@@ -582,6 +583,7 @@ export function buildCopContext({ name, img, sys, items, editMode, editable, art
   }
   return {
     name, img, editMode: !!editMode, editable: !!editable,
+    money: sys?.money ?? 0,
     rank: sys?.rank ?? "",
     rankOptions: [...RANKS, ...(sys?.rank && !RANKS.includes(sys.rank) ? [sys.rank] : [])]
       .map((value) => ({ value, selected: value === sys?.rank })),

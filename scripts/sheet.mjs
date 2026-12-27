@@ -394,9 +394,13 @@ export function makeCopSheet(Base) {
           : "Обычно игрок берёт 1–2 вещи. Свои вещи — «Вещь (Disco)» в разделе «Предметы».",
         docs,
         has: new Set((this.actor.system.gear ?? []).map((e) => e.name)),
-        describe: (g) => consumables
-          ? [g.system?.effect && `${g.system.effect} на сцену`, g.system?.cost].filter(Boolean).join("; ")
-          : g.system?.bonus || (g.system?.damage ? `урон ${g.system.damage}` : ""),
+        stacked: true,
+        describe: (g) => [
+          consumables
+            ? [g.system?.effect && `${g.system.effect} на сцену`, g.system?.cost].filter(Boolean).join("; ")
+            : g.system?.bonus || (g.system?.damage ? `урон ${g.system.damage}` : ""),
+          (g.system?.text ?? "").replace(/^Предмет дела\.\s*/, ""),
+        ].filter(Boolean).join(" · "),
       });
       if (picked.length) return this.#add("gear", picked.map((g) => entryFromDoc(g, foundry.utils.randomID()).entry));
     }

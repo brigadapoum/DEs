@@ -13,7 +13,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Не продаётся: с рук — от 100 реалов.",
       "props": {}
     },
     "flags": {
@@ -36,7 +36,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Цена: 12 реалов.",
       "props": {}
     },
     "flags": {
@@ -59,7 +59,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Цена: 3 реала.",
       "props": {}
     },
     "flags": {
@@ -82,7 +82,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Цена: 8 реалов.",
       "props": {}
     },
     "flags": {
@@ -105,7 +105,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Цена: 40 реалов.",
       "props": {}
     },
     "flags": {
@@ -128,7 +128,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Цена: 15 реалов.",
       "props": {}
     },
     "flags": {
@@ -151,7 +151,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Цена: 2 реала.",
       "props": {}
     },
     "flags": {
@@ -174,7 +174,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Цена: 3 реала.",
       "props": {}
     },
     "flags": {
@@ -197,7 +197,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Цена: 6 реалов.",
       "props": {}
     },
     "flags": {
@@ -220,7 +220,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Казённая, не продаётся.",
       "props": {}
     },
     "flags": {
@@ -243,7 +243,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Казённое, не продаётся.",
       "props": {}
     },
     "flags": {
@@ -266,7 +266,7 @@
       "cost": "",
       "quantity": 1,
       "inEffect": false,
-      "text": "Предмет дела.",
+      "text": "Предмет дела. Цена: 2 реала.",
       "props": {}
     },
     "flags": {

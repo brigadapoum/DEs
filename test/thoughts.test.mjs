@@ -165,3 +165,11 @@ test("кнопки: деление, выбор мыслей, предел в т�
   assert.equal(chat.at(-1).flags.disco.check.success, false);
   assert.match(chat.at(-1).content, /красная проверка провалена/);
 });
+
+test("реалы: окошко на листе, цены в описаниях вещей и расходников", () => {
+  const sys = cop([], [cons("Нозафед")], { money: 17 });
+  const doc = new JSDOM(Handlebars.compile(readFileSync(new URL("templates/cop.hbs", ROOT), "utf8"))(buildCopContext({ name: "X", img: "", sys, items: entriesAsItems(sys), editable: true }))).window.document;
+  assert.equal(doc.querySelector(".disco-gear input[name='system.money']").value, "17");
+  assert.match(doc.querySelector(".disco-gear .disco-row-name").title, /1 реал/);
+  for (const d of [...json("data/gear.json"), ...CONS]) assert.match(d.system.text, /реал|не продаётся/, d.name);
+});

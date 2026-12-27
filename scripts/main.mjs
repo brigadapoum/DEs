@@ -57,6 +57,7 @@ Hooks.once("init", async () => {
           inEffect: new f.BooleanField({ initial: false }),
           text: text(),
         })),
+        money: new f.NumberField({ required: false, nullable: true, min: 0, initial: 0 }), // реалы; пустое окошко — null
         rank: text(),
         archetype: text(),
         quote: text(),
